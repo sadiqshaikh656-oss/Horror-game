@@ -2557,6 +2557,501 @@ function lkTarget(){
  return HLK.seen||NUN.lkCheck===h.l?h.l:null
 }
 
+/* three.js r147 SkeletonUtils (MIT) - used to give the basement scare its own copy of the clown */
+( function () {
+
+	function retarget( target, source, options = {} ) {
+
+		const pos = new THREE.Vector3(),
+			quat = new THREE.Quaternion(),
+			scale = new THREE.Vector3(),
+			bindBoneMatrix = new THREE.Matrix4(),
+			relativeMatrix = new THREE.Matrix4(),
+			globalMatrix = new THREE.Matrix4();
+		options.preserveMatrix = options.preserveMatrix !== undefined ? options.preserveMatrix : true;
+		options.preservePosition = options.preservePosition !== undefined ? options.preservePosition : true;
+		options.preserveHipPosition = options.preserveHipPosition !== undefined ? options.preserveHipPosition : false;
+		options.useTargetMatrix = options.useTargetMatrix !== undefined ? options.useTargetMatrix : false;
+		options.hip = options.hip !== undefined ? options.hip : 'hip';
+		options.names = options.names || {};
+		const sourceBones = source.isObject3D ? source.skeleton.bones : getBones( source ),
+			bones = target.isObject3D ? target.skeleton.bones : getBones( target );
+		let bindBones, bone, name, boneTo, bonesPosition;
+
+		// reset bones
+
+		if ( target.isObject3D ) {
+
+			target.skeleton.pose();
+
+		} else {
+
+			options.useTargetMatrix = true;
+			options.preserveMatrix = false;
+
+		}
+
+		if ( options.preservePosition ) {
+
+			bonesPosition = [];
+			for ( let i = 0; i < bones.length; i ++ ) {
+
+				bonesPosition.push( bones[ i ].position.clone() );
+
+			}
+
+		}
+
+		if ( options.preserveMatrix ) {
+
+			// reset matrix
+
+			target.updateMatrixWorld();
+			target.matrixWorld.identity();
+
+			// reset children matrix
+
+			for ( let i = 0; i < target.children.length; ++ i ) {
+
+				target.children[ i ].updateMatrixWorld( true );
+
+			}
+
+		}
+
+		if ( options.offsets ) {
+
+			bindBones = [];
+			for ( let i = 0; i < bones.length; ++ i ) {
+
+				bone = bones[ i ];
+				name = options.names[ bone.name ] || bone.name;
+				if ( options.offsets[ name ] ) {
+
+					bone.matrix.multiply( options.offsets[ name ] );
+					bone.matrix.decompose( bone.position, bone.quaternion, bone.scale );
+					bone.updateMatrixWorld();
+
+				}
+
+				bindBones.push( bone.matrixWorld.clone() );
+
+			}
+
+		}
+
+		for ( let i = 0; i < bones.length; ++ i ) {
+
+			bone = bones[ i ];
+			name = options.names[ bone.name ] || bone.name;
+			boneTo = getBoneByName( name, sourceBones );
+			globalMatrix.copy( bone.matrixWorld );
+			if ( boneTo ) {
+
+				boneTo.updateMatrixWorld();
+				if ( options.useTargetMatrix ) {
+
+					relativeMatrix.copy( boneTo.matrixWorld );
+
+				} else {
+
+					relativeMatrix.copy( target.matrixWorld ).invert();
+					relativeMatrix.multiply( boneTo.matrixWorld );
+
+				}
+
+				// ignore scale to extract rotation
+
+				scale.setFromMatrixScale( relativeMatrix );
+				relativeMatrix.scale( scale.set( 1 / scale.x, 1 / scale.y, 1 / scale.z ) );
+
+				// apply to global matrix
+
+				globalMatrix.makeRotationFromQuaternion( quat.setFromRotationMatrix( relativeMatrix ) );
+				if ( target.isObject3D ) {
+
+					const boneIndex = bones.indexOf( bone ),
+						wBindMatrix = bindBones ? bindBones[ boneIndex ] : bindBoneMatrix.copy( target.skeleton.boneInverses[ boneIndex ] ).invert();
+					globalMatrix.multiply( wBindMatrix );
+
+				}
+
+				globalMatrix.copyPosition( relativeMatrix );
+
+			}
+
+			if ( bone.parent && bone.parent.isBone ) {
+
+				bone.matrix.copy( bone.parent.matrixWorld ).invert();
+				bone.matrix.multiply( globalMatrix );
+
+			} else {
+
+				bone.matrix.copy( globalMatrix );
+
+			}
+
+			if ( options.preserveHipPosition && name === options.hip ) {
+
+				bone.matrix.setPosition( pos.set( 0, bone.position.y, 0 ) );
+
+			}
+
+			bone.matrix.decompose( bone.position, bone.quaternion, bone.scale );
+			bone.updateMatrixWorld();
+
+		}
+
+		if ( options.preservePosition ) {
+
+			for ( let i = 0; i < bones.length; ++ i ) {
+
+				bone = bones[ i ];
+				name = options.names[ bone.name ] || bone.name;
+				if ( name !== options.hip ) {
+
+					bone.position.copy( bonesPosition[ i ] );
+
+				}
+
+			}
+
+		}
+
+		if ( options.preserveMatrix ) {
+
+			// restore matrix
+
+			target.updateMatrixWorld( true );
+
+		}
+
+	}
+
+	function retargetClip( target, source, clip, options = {} ) {
+
+		options.useFirstFramePosition = options.useFirstFramePosition !== undefined ? options.useFirstFramePosition : false;
+		options.fps = options.fps !== undefined ? options.fps : 30;
+		options.names = options.names || [];
+		if ( ! source.isObject3D ) {
+
+			source = getHelperFromSkeleton( source );
+
+		}
+
+		const numFrames = Math.round( clip.duration * ( options.fps / 1000 ) * 1000 ),
+			delta = 1 / options.fps,
+			convertedTracks = [],
+			mixer = new THREE.AnimationMixer( source ),
+			bones = getBones( target.skeleton ),
+			boneDatas = [];
+		let positionOffset, bone, boneTo, boneData, name;
+		mixer.clipAction( clip ).play();
+		mixer.update( 0 );
+		source.updateMatrixWorld();
+		for ( let i = 0; i < numFrames; ++ i ) {
+
+			const time = i * delta;
+			retarget( target, source, options );
+			for ( let j = 0; j < bones.length; ++ j ) {
+
+				name = options.names[ bones[ j ].name ] || bones[ j ].name;
+				boneTo = getBoneByName( name, source.skeleton );
+				if ( boneTo ) {
+
+					bone = bones[ j ];
+					boneData = boneDatas[ j ] = boneDatas[ j ] || {
+						bone: bone
+					};
+					if ( options.hip === name ) {
+
+						if ( ! boneData.pos ) {
+
+							boneData.pos = {
+								times: new Float32Array( numFrames ),
+								values: new Float32Array( numFrames * 3 )
+							};
+
+						}
+
+						if ( options.useFirstFramePosition ) {
+
+							if ( i === 0 ) {
+
+								positionOffset = bone.position.clone();
+
+							}
+
+							bone.position.sub( positionOffset );
+
+						}
+
+						boneData.pos.times[ i ] = time;
+						bone.position.toArray( boneData.pos.values, i * 3 );
+
+					}
+
+					if ( ! boneData.quat ) {
+
+						boneData.quat = {
+							times: new Float32Array( numFrames ),
+							values: new Float32Array( numFrames * 4 )
+						};
+
+					}
+
+					boneData.quat.times[ i ] = time;
+					bone.quaternion.toArray( boneData.quat.values, i * 4 );
+
+				}
+
+			}
+
+			mixer.update( delta );
+			source.updateMatrixWorld();
+
+		}
+
+		for ( let i = 0; i < boneDatas.length; ++ i ) {
+
+			boneData = boneDatas[ i ];
+			if ( boneData ) {
+
+				if ( boneData.pos ) {
+
+					convertedTracks.push( new THREE.VectorKeyframeTrack( '.bones[' + boneData.bone.name + '].position', boneData.pos.times, boneData.pos.values ) );
+
+				}
+
+				convertedTracks.push( new THREE.QuaternionKeyframeTrack( '.bones[' + boneData.bone.name + '].quaternion', boneData.quat.times, boneData.quat.values ) );
+
+			}
+
+		}
+
+		mixer.uncacheAction( clip );
+		return new THREE.AnimationClip( clip.name, - 1, convertedTracks );
+
+	}
+
+	function getHelperFromSkeleton( skeleton ) {
+
+		const source = new THREE.SkeletonHelper( skeleton.bones[ 0 ] );
+		source.skeleton = skeleton;
+		return source;
+
+	}
+
+	function getSkeletonOffsets( target, source, options = {} ) {
+
+		const targetParentPos = new THREE.Vector3(),
+			targetPos = new THREE.Vector3(),
+			sourceParentPos = new THREE.Vector3(),
+			sourcePos = new THREE.Vector3(),
+			targetDir = new THREE.Vector2(),
+			sourceDir = new THREE.Vector2();
+		options.hip = options.hip !== undefined ? options.hip : 'hip';
+		options.names = options.names || {};
+		if ( ! source.isObject3D ) {
+
+			source = getHelperFromSkeleton( source );
+
+		}
+
+		const nameKeys = Object.keys( options.names ),
+			nameValues = Object.values( options.names ),
+			sourceBones = source.isObject3D ? source.skeleton.bones : getBones( source ),
+			bones = target.isObject3D ? target.skeleton.bones : getBones( target ),
+			offsets = [];
+		let bone, boneTo, name, i;
+		target.skeleton.pose();
+		for ( i = 0; i < bones.length; ++ i ) {
+
+			bone = bones[ i ];
+			name = options.names[ bone.name ] || bone.name;
+			boneTo = getBoneByName( name, sourceBones );
+			if ( boneTo && name !== options.hip ) {
+
+				const boneParent = getNearestBone( bone.parent, nameKeys ),
+					boneToParent = getNearestBone( boneTo.parent, nameValues );
+				boneParent.updateMatrixWorld();
+				boneToParent.updateMatrixWorld();
+				targetParentPos.setFromMatrixPosition( boneParent.matrixWorld );
+				targetPos.setFromMatrixPosition( bone.matrixWorld );
+				sourceParentPos.setFromMatrixPosition( boneToParent.matrixWorld );
+				sourcePos.setFromMatrixPosition( boneTo.matrixWorld );
+				targetDir.subVectors( new THREE.Vector2( targetPos.x, targetPos.y ), new THREE.Vector2( targetParentPos.x, targetParentPos.y ) ).normalize();
+				sourceDir.subVectors( new THREE.Vector2( sourcePos.x, sourcePos.y ), new THREE.Vector2( sourceParentPos.x, sourceParentPos.y ) ).normalize();
+				const laterialAngle = targetDir.angle() - sourceDir.angle();
+				const offset = new THREE.Matrix4().makeRotationFromEuler( new THREE.Euler( 0, 0, laterialAngle ) );
+				bone.matrix.multiply( offset );
+				bone.matrix.decompose( bone.position, bone.quaternion, bone.scale );
+				bone.updateMatrixWorld();
+				offsets[ name ] = offset;
+
+			}
+
+		}
+
+		return offsets;
+
+	}
+
+	function renameBones( skeleton, names ) {
+
+		const bones = getBones( skeleton );
+		for ( let i = 0; i < bones.length; ++ i ) {
+
+			const bone = bones[ i ];
+			if ( names[ bone.name ] ) {
+
+				bone.name = names[ bone.name ];
+
+			}
+
+		}
+
+		return this;
+
+	}
+
+	function getBones( skeleton ) {
+
+		return Array.isArray( skeleton ) ? skeleton : skeleton.bones;
+
+	}
+
+	function getBoneByName( name, skeleton ) {
+
+		for ( let i = 0, bones = getBones( skeleton ); i < bones.length; i ++ ) {
+
+			if ( name === bones[ i ].name ) return bones[ i ];
+
+		}
+
+	}
+
+	function getNearestBone( bone, names ) {
+
+		while ( bone.isBone ) {
+
+			if ( names.indexOf( bone.name ) !== - 1 ) {
+
+				return bone;
+
+			}
+
+			bone = bone.parent;
+
+		}
+
+	}
+
+	function findBoneTrackData( name, tracks ) {
+
+		const regexp = /\[(.*)\]\.(.*)/,
+			result = {
+				name: name
+			};
+		for ( let i = 0; i < tracks.length; ++ i ) {
+
+			// 1 is track name
+			// 2 is track type
+			const trackData = regexp.exec( tracks[ i ].name );
+			if ( trackData && name === trackData[ 1 ] ) {
+
+				result[ trackData[ 2 ] ] = i;
+
+			}
+
+		}
+
+		return result;
+
+	}
+
+	function getEqualsBonesNames( skeleton, targetSkeleton ) {
+
+		const sourceBones = getBones( skeleton ),
+			targetBones = getBones( targetSkeleton ),
+			bones = [];
+		search: for ( let i = 0; i < sourceBones.length; i ++ ) {
+
+			const boneName = sourceBones[ i ].name;
+			for ( let j = 0; j < targetBones.length; j ++ ) {
+
+				if ( boneName === targetBones[ j ].name ) {
+
+					bones.push( boneName );
+					continue search;
+
+				}
+
+			}
+
+		}
+
+		return bones;
+
+	}
+
+	function clone( source ) {
+
+		const sourceLookup = new Map();
+		const cloneLookup = new Map();
+		const clone = source.clone();
+		parallelTraverse( source, clone, function ( sourceNode, clonedNode ) {
+
+			sourceLookup.set( clonedNode, sourceNode );
+			cloneLookup.set( sourceNode, clonedNode );
+
+		} );
+		clone.traverse( function ( node ) {
+
+			if ( ! node.isSkinnedMesh ) return;
+			const clonedMesh = node;
+			const sourceMesh = sourceLookup.get( node );
+			const sourceBones = sourceMesh.skeleton.bones;
+			clonedMesh.skeleton = sourceMesh.skeleton.clone();
+			clonedMesh.bindMatrix.copy( sourceMesh.bindMatrix );
+			clonedMesh.skeleton.bones = sourceBones.map( function ( bone ) {
+
+				return cloneLookup.get( bone );
+
+			} );
+			clonedMesh.bind( clonedMesh.skeleton, clonedMesh.bindMatrix );
+
+		} );
+		return clone;
+
+	}
+
+	function parallelTraverse( a, b, callback ) {
+
+		callback( a, b );
+		for ( let i = 0; i < a.children.length; i ++ ) {
+
+			parallelTraverse( a.children[ i ], b.children[ i ], callback );
+
+		}
+
+	}
+
+	THREE.SkeletonUtils = {};
+	THREE.SkeletonUtils.clone = clone;
+	THREE.SkeletonUtils.findBoneTrackData = findBoneTrackData;
+	THREE.SkeletonUtils.getBoneByName = getBoneByName;
+	THREE.SkeletonUtils.getBones = getBones;
+	THREE.SkeletonUtils.getEqualsBonesNames = getEqualsBonesNames;
+	THREE.SkeletonUtils.getHelperFromSkeleton = getHelperFromSkeleton;
+	THREE.SkeletonUtils.getNearestBone = getNearestBone;
+	THREE.SkeletonUtils.getSkeletonOffsets = getSkeletonOffsets;
+	THREE.SkeletonUtils.renameBones = renameBones;
+	THREE.SkeletonUtils.retarget = retarget;
+	THREE.SkeletonUtils.retargetClip = retargetClip;
+
+} )();
+
 /* =====================================================================
    PENNYWISE JUMPSCARE (user-supplied rigged model + retargeted animations)
    - once per run, 10-15 s after you start playing (practice included)
@@ -2583,6 +3078,9 @@ function pwLoad(){
   PWS.L={intensity:0,position:new THREE.Vector3()};
   try{const s=PWS.acts.sprint;if(s&&PWS.head){s.play();let best=-1e9;const D=s.getClip().duration;for(let k=0;k<24;k++){s.time=D*k/24;PWS.mx.update(0);G.updateMatrixWorld(true);PWS.head.getWorldPosition(_pv1);if(_pv1.y>best){best=_pv1.y;PWS.bestT=s.time}}s.stop()}}catch(e){}
   try{pwGlow(false)}catch(e){}try{G.visible=true;G.position.set(0,-50,0);R.compile(scene,cam);G.visible=false}catch(e){}
+  try{const sc2=THREE.SkeletonUtils.clone(sc);const in2=new THREE.Group;in2.add(sc2);in2.position.copy(inner.position);in2.scale.copy(inner.scale);const G2=new THREE.Group;G2.add(in2);G2.visible=false;scene.add(G2);
+   const mx2=new THREE.AnimationMixer(sc2),ac2={};for(const c of g.animations)ac2[c.name.toLowerCase().replace(/_rt.*$/,"")]=mx2.clipAction(c);let hd2=null;sc2.traverse(o=>{if(o.isBone&&/mixamorigHead$/.test(o.name))hd2=o});
+   PWS.rigA={g:G,inner,mx:PWS.mx,acts:PWS.acts,head:PWS.head,gm:null};PWS.rigS={g:G2,inner:in2,mx:mx2,acts:ac2,head:hd2,gm:null}}catch(e){console.error("[pw] scare rig",e)}
   try{pwKnife(D2.knife)}catch(e){console.error("[pw] knife",e)}PWS.ready=true;console.log("[pw] ready, clips: "+Object.keys(PWS.acts).join(", "))}catch(e){console.error("[pw]",e)}},e=>console.error("[pw] glb",e))}catch(e){console.error("[pw]",e)}
 }
 function pwZone(){
@@ -2657,11 +3155,14 @@ function pwKnife(b64){if(!b64)return;const B={};PWS.inner.traverse(o=>{if(o.isBo
   hand.add(wrap);PWS.knife=wrap;PWS.gripA=A.clone();{const tip=new THREE.Vector3(...hc);tip.setComponent(la,handleLow?mx[la]:mn[la]);const butt=new THREE.Vector3(...hc);butt.setComponent(la,handleLow?mn[la]:mx[la]);PWS.kdbg={tip,butt,hc:new THREE.Vector3(...hc)}}console.log("[pw] knife ready (grip sign "+best.sg+")")}catch(e){console.error("[pw] knife",e)}},e=>console.error("[pw] knife glb",e))}
 function pwGrip(){if(!PWS.curl)return;for(const [b,q] of PWS.curl)b.quaternion.copy(q)}
 function pwKnifePose(){}
+function pwRig(r){if(!r||PWS.g===r.g)return;const cur=PWS.g===(PWS.rigA&&PWS.rigA.g)?PWS.rigA:PWS.rigS;if(cur){cur.gm=PWS.gm}
+ PWS.g=r.g;PWS.inner=r.inner;PWS.mx=r.mx;PWS.acts=r.acts;PWS.head=r.head;PWS.gm=r.gm}
 function pwScare(why){
  if(!PWS.ready||PWS.on)return false;
+ const keepA=PWS.rigA&&PWS.rigA.g.visible;pwRig(PWS.rigS||PWS.rigA);
  const f=_nC.set(0,0,-1).applyQuaternion(cam.quaternion);f.y=0;if(f.lengthSq()<1e-4)return false;f.normalize();
  const lay=typeof plLayer=="function"?plLayer():0;let free=0;for(let s=.4;s<=6.5;s+=.2){if(!nlFree(lay,cam.position.x+f.x*s,cam.position.z+f.z*s))break;free=s}
- if(free<4.5)return false;const d0=clamp(free-.5,4.5,9);
+ if(free<4.5){pwRig(PWS.rigA);return false}const d0=clamp(free-.5,4.5,9);
  PWS.on=true;PWS.t=0;PWS.d0=d0;PWS.f=f.clone();PWS.o=cam.position.clone();PWS.wp=new THREE.Vector3(cam.position.x+f.x*d0,0,cam.position.z+f.z*d0);PWS.y0=typeof layerY=="function"?layerY(lay):0;PWS.why=why;
  PWS.g.visible=true;PWS.ph=0;PWS.wp2=null;PWS.hit=0;pwAllOff();const a=PWS.acts.drunk_walk||PWS.acts.sprint;if(a){a.reset();a.setEffectiveWeight(1);a.timeScale=.25;a.play()}
  try{nsbPlay("pw2",.45)}catch(e){}
@@ -2713,7 +3214,7 @@ function pwStep0(dt){
   PWS.g.position.y+=Math.min(.9,Math.max(0,cam.position.y-.16-_pv1.y));
   shake=Math.max(shake,.09);try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=Math.random()<.35?.32:.05}catch(e){}NUN.fear=Math.max(NUN.fear,1)}
  if(PWS.ph==4){PWS.L.position.set(cam.position.x+f.x*.2,cam.position.y-.15,cam.position.z+f.z*.2);PWS.L.intensity=1.1}else{PWS.L.position.set(x,PWS.y0+1.6,z);PWS.L.intensity=PWS.ph==1?0:.3}
- if(t>=T5){if(PWS.glow)pwGlow(false);PWS.on=false;PWS.g.visible=false;PWS.L.intensity=0;pwAllOff();try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=0}catch(e){}pwBlack(1);setTimeout(()=>pwBlack(0),220);if(PWS.why=="catch"){PWS.why="";try{jsHide()}catch(e){}try{qCaught("clown")}catch(e){console.error(e)}}}
+ if(t>=T5){if(PWS.glow)pwGlow(false);PWS.on=false;PWS.g.visible=false;if(PWS.why!="catch")pwRig(PWS.rigA);PWS.L.intensity=0;pwAllOff();try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=0}catch(e){}pwBlack(1);setTimeout(()=>pwBlack(0),220);if(PWS.why=="catch"){PWS.why="";try{jsHide()}catch(e){}try{qCaught("clown")}catch(e){console.error(e)}}}
 }
 /* =====================================================================
    BASEMENT WASHROOM (user-supplied "the_restroom.glb") replaces the old box washroom
@@ -2940,7 +3441,7 @@ function clArm(k){
  if(B.Spine2){const lean=k<.5?-.12*k/.5:-.12+(k-.5)/.5*.45;B.Spine2.rotateX(lean)}
 }
 function clCatch(){
- clLaughStop();CL2.st="off";CL2.cd=ENEMY=="clown"?18:30;
+ pwRig(PWS.rigA);clLaughStop();CL2.st="off";CL2.cd=ENEMY=="clown"?18:30;
  const f=_nC.set(CL2.x-P.pos.x,0,CL2.z-P.pos.z);if(f.lengthSq()<1e-4)f.set(0,0,1);f.normalize();yaw=Math.atan2(f.x,f.z);pitch=0;
  PWS.on=true;PWS.t=2.0;PWS.ph=3;PWS.f=f.clone();PWS.o=cam.position.clone();PWS.wp=new THREE.Vector3(CL2.x,0,CL2.z);PWS.wp2=PWS.wp.clone();PWS.d0=1.2;PWS.dn=0;PWS.why="catch";PWS.hold={x:P.pos.x,z:P.pos.z};PWS.y0=layerY(CL2.L);
  pwAllOff();const a=PWS.acts.sprint;if(a){a.reset();a.setEffectiveWeight(1);a.play();a.timeScale=1.9}PWS.cur=null;
