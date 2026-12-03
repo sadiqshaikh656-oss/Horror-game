@@ -22,8 +22,6 @@ the game is published, sold or monetised.
   assets/models/flashglb.js) is shared under the same CC BY-SA 3.0 licence.
 - "Bloody Baseball Bat" by Pablo88 (Sketchfab), CC BY 4.0 - the nun's weapon.
   https://sketchfab.com/3d-models/bloody-baseball-bat-48095b439ec5464db93337b2c3457fcc
-- "Iron chain" by Adamante (Sketchfab), CC BY 4.0 - chain on the exit door.
-  https://sketchfab.com/3d-models/iron-chain-6d079f01c7c142e0be54d7f2d33b33e6
 - "A bloody kitchen knife" by blacksheeptal (Sketchfab), CC BY 4.0 - the clown's knife.
   https://sketchfab.com/3d-models/a-bloody-kitchen-knife-01d6d4906ed749329f37c4929a4846aa
 - Procedural content made in code for this game (no licence issue): spawn-room
@@ -53,7 +51,7 @@ the game is published, sold or monetised.
 - "Key" by eucocker (Sketchfab), CC BY-NC-SA 4.0 - the padlock key. NON-COMMERCIAL licence:
   replace it before selling or monetising the game.
   https://sketchfab.com/3d-models/key-a4aca11a2259462f8735a60eead33962
-- "Rusty steel door lock" (padlock on the exit chain): supplied by the user as a .blend, licence not stated.
+- Chain + padlock "QLPKALT" (OBJ, 3ds Max export): supplied by the user, licence not stated. Used for the exit chain.
 - "Worn Key" OBJ + Key_Material.png (used for both room keys): supplied by the user, licence not stated.
 - "oak_wood_planks_2k" texture (table in the spawn room): file naming matches Poly Haven, which
   publishes under CC0. Please confirm the download source.

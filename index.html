@@ -1847,7 +1847,7 @@ function qHud(){
  QUI.day.innerHTML=DIFF.off?"PRACTICE <small>no nun</small>":"DAY "+QST.day+" <small>/ "+QST.MAXD+" · "+DIFF.n.toUpperCase()+(ENEMY=="nun"?" · PATIENT ONLY":ENEMY=="clown"?" · CLOWN ONLY":ENEMY=="none"?" · NO ENEMIES":"")+"</small>";
  const ex=QST.ex,left=ex?qNailsLeft():4;
  let o;
- if(!left&&CHN.on&&CHN.g)o=CHN.hk?"Unlock the padlock on the exit chain":"The exit is chained shut — find the padlock key";
+ if(CHN.on&&CHN.g)o=CHN.hk?"Unlock the padlock on the exit chain":"The exit is chained shut — find the padlock key";
  else if(!left&&QST.hasK)o="Unlock the exit door and escape";
  else if(!left)o="Find the exit key — search drawers & cabinets";
  else if(QST.hasH)o="Pull the 4 nails out of the planks on the EXIT door ("+(4-left)+"/4)";
@@ -1879,8 +1879,8 @@ function qAim(){
   if(open&&Math.abs(P.pos.y-_nA.y)<2&&qFacing(_nA.x,_nA.y,_nA.z,2.2,.72))return{k:"k",t:"Take the EXIT KEY"}}
  if(ex&&!QST.won&&P.pos.y>-1&&qFacing(ex.face+.2,1.2,EXR.dz,2.9,.55)){
   const left=qNailsLeft();
-  if(left)return QST.hasH?{k:"p",t:"Pull the nails out (hammer)"}:{k:"x",t:"Nailed shut — you need a hammer"};
   if(CHN.on&&CHN.g)return CHN.hk?{k:"cu",t:"Unlock the padlock"}:{k:"x",t:"Chained shut — find the padlock key"};
+  if(left)return QST.hasH?{k:"p",t:"Pull the nails out (hammer)"}:{k:"x",t:"Nailed shut — you need a hammer"};
   return QST.hasK?{k:"u",t:"Unlock the EXIT"}:{k:"x",t:"Locked — find the key"}
  }
  {const dw=qDrwAim();if(dw)return{k:"dw",d:dw,t:dw.tgt?"Close drawer":"Open drawer"}}
@@ -3569,33 +3569,45 @@ function chnPrep(src,len,axisOut){const o=src.clone(true);o.updateMatrixWorld(tr
  o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;[].concat(m.material).forEach(t=>{if(!t)return;t.envMap=env;t.envMapIntensity=.6;t.needsUpdate=true})}});return g}
 /* one continuous chain of oval links: it wraps round each pull handle and both ends meet in the middle,
    where the padlock's shackle goes through the two end links. On unlock the links become a verlet rope and fall. */
-function chnLinkGeo(){return CHN.lg||(CHN.lg=(()=>{const t=new THREE.TorusGeometry(.022,.0062,8,14);t.scale(1,1.6,1);return t})())}
+/* the user's chain + padlock (QLPKALT): heavy links run across the front of the exit, over the planks,
+   between two iron barricade brackets bolted to the wall either side of the doors. The padlock's shackle
+   closes the last link onto the right-hand bracket ring. */
+function chnTpl(){if(CHN.tpl)return CHN.tpl;const A=QST.asset.qlp;if(!A)return null;let link=null,lock=null;A.traverse(o=>{if(o.name=='link'&&o.isMesh)link=o;if(o.name=='padlock')lock=o});
+ if(!link)return null;let env=null;try{env=metalEnv()}catch(e){}
+ const lm=new THREE.MeshStandardMaterial({color:0x8e8f8c,roughness:.38,metalness:.95,envMap:env,envMapIntensity:1.1});
+ link.geometry.computeBoundingBox();const lb=link.geometry.boundingBox,ls=lb.getSize(new THREE.Vector3());
+ const geo=link.geometry.clone();geo.translate(-(lb.min.x+lb.max.x)/2,-(lb.min.y+lb.max.y)/2,-(lb.min.z+lb.max.z)/2);
+ /* long axis -> y, wide axis -> x, thin axis -> z */
+ const ax=[["x",ls.x],["y",ls.y],["z",ls.z]].sort((a,b)=>b[1]-a[1]);const m=new THREE.Matrix4(),col={x:new THREE.Vector3(1,0,0),y:new THREE.Vector3(0,1,0),z:new THREE.Vector3(0,0,1)};
+ m.makeBasis(col[ax[1][0]],col[ax[0][0]],col[ax[2][0]]).invert();geo.applyMatrix4(m);const k=.075/ax[0][1];geo.scale(k,k,k);
+ let lockG=null;if(lock){const lg=lock.clone(true);lg.position.set(0,0,0);lg.rotation.set(0,0,0);lg.scale.set(1,1,1);lg.updateMatrixWorld(true);
+  const P=[],v=new THREE.Vector3();lg.traverse(o=>{if(o.isMesh){const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=2)P.push(v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld).clone())}});
+  const S2=spAxis(P);/* a: thin end (shackle) -> fat end (body); the shackle must point up */
+  const q=new THREE.Quaternion().setFromUnitVectors(S2.a.clone().negate(),new THREE.Vector3(0,1,0));const w=new THREE.Group,inn=new THREE.Group;inn.add(lg);lg.position.copy(S2.c).negate();lg.updateMatrixWorld(true);inn.quaternion.copy(q);inn.scale.setScalar(.11/S2.L);w.add(inn);
+  /* top of the shackle at the group origin */
+  w.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(w);inn.position.y-=bb.max.y;
+  lg.traverse(o=>{if(o.isMesh){[].concat(o.material).forEach(t=>{if(t){t.envMap=env;t.envMapIntensity=.7;t.metalness=Math.max(t.metalness||0,.6);t.roughness=.45;t.needsUpdate=true}})}});lockG=w}
+ return CHN.tpl={geo,lm,lockG,pitch:.052}}
 function chnBuild(){
- if(CHN.g||!QST.ex||!QST.asset||!QST.asset.chain)return;const ex=QST.ex,z=EXR.dz;
- /* the real front of the two leaves */
- let F=ex.face+.15;try{const b=new THREE.Box3();for(const k of["lA","lB"])if(ex[k])b.expandByObject(ex[k]);if(!b.isEmpty())F=b.max.x}catch(e){}CHN.F=F;const X=F;
+ if(CHN.g||!QST.ex||!QST.asset||!QST.asset.qlp)return;const T=chnTpl();if(!T)return;const ex=QST.ex,z=EXR.dz,W=ex.face;
+ let F=W+.15;try{const b=new THREE.Box3();for(const k of["lA","lB"])if(ex[k])b.expandByObject(ex[k]);if(!b.isEmpty())F=b.max.x}catch(e){}CHN.F=F;
+ /* in front of the planks */
+ let PX=F+.13;try{for(const p of ex.planks){const b=new THREE.Box3().setFromObject(p.g);PX=Math.max(PX,b.max.x+.035)}}catch(e){}CHN.PX=PX;
  const g=new THREE.Group;grp.add(g);CHN.g=g;
- /* steel pull handles on both leaves (the chain needs something to go round) */
- if(!CHN.handles){CHN.handles=1;const hm=new THREE.MeshStandardMaterial({color:0x8a8d8f,roughness:.35,metalness:.95});try{hm.envMap=metalEnv();hm.envMapIntensity=.8}catch(e){}
-  for(const [sz,leaf] of [[-1,ex.lA],[1,ex.lB]]){const h=new THREE.Group;const bar=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.32,12),hm);h.add(bar);
-   for(const sy of[-1,1]){const post=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.05,10),hm);post.rotation.z=Math.PI/2;post.position.set(-.025,sy*.14,0);h.add(post);const pl=new THREE.Mesh(new THREE.BoxGeometry(.006,.05,.035),hm);pl.position.set(-.05,sy*.14,0);h.add(pl)}
-   h.position.set(X+.05,1.07,z+sz*.115);grp.add(h);if(leaf&&leaf.parent){leaf.updateWorldMatrix(true,false);leaf.attach(h)}}}
- let mat=null;QST.asset.chain.traverse(o=>{if(o.isMesh&&!mat)mat=o.material});mat=mat?mat.clone():new THREE.MeshStandardMaterial({color:0x555555});
- try{mat.envMap=metalEnv();mat.envMapIntensity=.7}catch(e){}mat.roughness=.5;mat.metalness=.9;mat.side=THREE.FrontSide;CHN.mat=mat;
- const V=(x,y,zz)=>new THREE.Vector3(X+x,y,z+zz);
- /* pull-handle bars stand ~5 cm off the leaves at z = ±0.095; the chain goes behind each bar */
- const bx=.05,r=.03,hz=.115,yb=1.06;
- const loop=(sz,y0,dir)=>{const P=[];for(let k=0;k<=8;k++){const a=k/8*Math.PI*2*dir;P.push(V(bx+Math.cos(a)*r*1.15,y0+k*.006,sz*hz+Math.sin(a)*r))}return P};
- const pts=[V(.075,yb-.1,-.012),V(.08,yb-.06,-hz*.55),...loop(-1,yb-.025,-1),V(.085,yb-.06,-hz*.4),V(.09,yb-.11,0),V(.085,yb-.06,hz*.4),...loop(1,yb-.025,1),V(.08,yb-.06,hz*.55),V(.075,yb-.1,.012)];
- const curve=new THREE.CatmullRomCurve3(pts),Lc=curve.getLength(),n=Math.round(Lc/.04);
- CHN.links=[];const geo=chnLinkGeo();
- for(let i=0;i<=n;i++){const u=i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u).normalize();const m=new THREE.Mesh(geo,mat);m.position.copy(p);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),t);m.rotateY(i%2?Math.PI/2:0);m.receiveShadow=true;g.add(m);CHN.links.push(m)}
- /* the padlock: shackle through both end links, body hanging below */
- if(QST.asset.padlock){const L=chnPrep(QST.asset.padlock,.13);
-  /* stand it up: its longest axis (shackle to body) vertical, its thin side facing out from the door */
-  L.rotation.set(0,0,Math.PI/2);L.updateMatrixWorld(true);{const bb=new THREE.Box3().setFromObject(L),sz=bb.getSize(new THREE.Vector3());if(sz.z<sz.x)L.rotation.set(0,Math.PI/2,Math.PI/2,'YXZ')}
-  L.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(L);const w=new THREE.Group;w.add(L);L.position.y=-(b.max.y-b.min.y)/2;w.position.copy(V(.075,yb-.105,0));g.add(w);CHN.lock=w}
+ /* two iron barricade brackets on the wall, each ending in a forged ring */
+ const im=new THREE.MeshStandardMaterial({color:0x3a3632,roughness:.6,metalness:.8});try{im.envMap=metalEnv();im.envMapIntensity=.5}catch(e){}
+ const yb=1.12,zL=z-1.34,zR=z+1.34;CHN.br=[];
+ for(const zz of[zL,zR]){const b=new THREE.Group;const plate=new THREE.Mesh(new THREE.BoxGeometry(.015,.2,.12),im);plate.position.set(W+.008,yb,zz);b.add(plate);
+  for(const [dy,dz] of [[.07,.04],[.07,-.04],[-.07,.04],[-.07,-.04]]){const bo=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,.012,8),im);bo.rotation.z=Math.PI/2;bo.position.set(W+.018,yb+dy,zz+dz);b.add(bo)}
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(PX-W-.03,.035,.035),im);arm.position.set((W+PX-.03)/2,yb,zz);b.add(arm);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.03,.008,8,18),im);ring.position.set(PX,yb,zz);ring.rotation.y=Math.PI/2;b.add(ring);
+  b.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});grp.add(b);CHN.br.push({x:PX,y:yb,z:zz})}
+ /* chain hanging between the rings under its own weight (catenary), links alternating 90° */
+ const span=zR-zL,sag=.2,pts=[];for(let k=0;k<=24;k++){const u=k/24,zz=zL+span*u,y=yb-.03-sag*(1-Math.pow(2*u-1,2))*.95-.02*Math.sin(u*Math.PI*3)*0;pts.push(new THREE.Vector3(PX+.005*Math.sin(u*7),y,zz))}
+ const curve=new THREE.CatmullRomCurve3(pts),Lc=curve.getLength(),n=Math.round(Lc/T.pitch);CHN.links=[];
+ for(let i=0;i<=n;i++){const u=i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u).normalize();const m=new THREE.Mesh(T.geo,T.lm);m.position.copy(p);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),t);m.rotateY(i%2?Math.PI/2:0);m.receiveShadow=true;g.add(m);CHN.links.push(m)}
+ /* the padlock closes the last link onto the right-hand ring */
+ if(T.lockG){const L=T.lockG.clone(true);L.rotation.y=Math.PI/2;L.position.set(PX+.01,yb-.01,zR-.025);g.add(L);CHN.lock=L}
  chnKeyPlace();chnApply()}
 function chnKeyPlace(){
  if(CHN.key||!QST.asset||!QST.asset.ckey||typeof RR=="undefined"||!RR.g)return;
@@ -3624,15 +3636,16 @@ function chnAim(){
  return qFacing(p.x,p.y+.02,p.z,2.1,.8)?{k:"chk",t:"Pick up padlock key"}:null}
 function chnUnlock(){CHN.on=false;const ex=QST.ex;try{snd("latch",1,{x:ex.face,z:EXR.dz});setTimeout(()=>{try{snd("imp",.7,{x:ex.face,z:EXR.dz},0,1.4)}catch(e){}},180)}catch(e){}
  /* verlet rope: every link is a particle; the padlock opens and drops on its own */
- const P=CHN.links.map(m=>m.position.clone());CHN.sim={p:P,o:P.map(v=>v.clone()),t:0,hit:0,lk:CHN.lock?{v:new THREE.Vector3(.35,.2,(Math.random()-.5)*.4),w:new THREE.Vector3(2,1,3),on:1}:null};
+ const P=CHN.links.map(m=>m.position.clone());CHN.sim={pin:P[0].clone(),p:P,o:P.map(v=>v.clone()),t:0,hit:0,lk:CHN.lock?{v:new THREE.Vector3(.35,.2,(Math.random()-.5)*.4),w:new THREE.Vector3(2,1,3),on:1}:null};
  /* the ends slip out of the shackle first, the rest unwinds from the handles */
- for(let i=0;i<P.length;i++){CHN.sim.o[i].x-=.006+Math.random()*.006;CHN.sim.o[i].y+=.001}
+ /* the freed end jerks out of the ring */
+ {const n=P.length;CHN.sim.o[n-1].z+=.02;CHN.sim.o[n-1].x-=.01}
  chnApply();banner("The chain falls away",1500);try{qSave()}catch(e){}}
-function chnSimStep(dt){const S=CHN.sim;if(!S)return;S.t+=dt;const X=(CHN.F||QST.ex.face+.15),F=.012,D=.04,P=S.p,O=S.o,n=P.length,h=Math.min(dt,1/30);
+function chnSimStep(dt){const S=CHN.sim;if(!S)return;S.t+=dt;const X=(CHN.PX?CHN.PX-.04:(CHN.F||QST.ex.face+.15)),F=.012,D=(CHN.tpl&&CHN.tpl.pitch)||.04,P=S.p,O=S.o,n=P.length,h=Math.min(dt,1/30);
  for(let i=0;i<n;i++){const p=P[i],o=O[i],vx=(p.x-o.x)*.995,vy=(p.y-o.y)*.995,vz=(p.z-o.z)*.995;o.copy(p);p.x+=vx;p.y+=vy-9.8*h*h;p.z+=vz;
   if(p.y<F){if(o.y>F+.01&&!S.hit&&S.t>.2){S.hit=1;try{snd("imp",.6,{x:p.x,z:p.z},0,1.6)}catch(e){}}p.y=F;o.x=p.x-(p.x-o.x)*.35;o.z=p.z-(p.z-o.z)*.35}
   if(p.x<X+.006){p.x=X+.006}}
- for(let it=0;it<6;it++)for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz)||1e-6,k=(l-D)/l*.5;a.x+=dx*k;a.y+=dy*k;a.z+=dz*k;b.x-=dx*k;b.y-=dy*k;b.z-=dz*k}
+ const pin=CHN.links&&S.pin;for(let it=0;it<8;it++){for(let i=0;i<n-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z,l=Math.hypot(dx,dy,dz)||1e-6,k=(l-D)/l*.5;a.x+=dx*k;a.y+=dy*k;a.z+=dz*k;b.x-=dx*k;b.y-=dy*k;b.z-=dz*k}if(pin){P[0].copy(pin);O[0].copy(pin)}}
  const up=new THREE.Vector3(0,1,0),t=new THREE.Vector3();
  for(let i=0;i<n;i++){const m=CHN.links[i];m.position.copy(P[i]);t.copy(P[Math.min(n-1,i+1)]).sub(P[Math.max(0,i-1)]);if(t.lengthSq()>1e-8){m.quaternion.setFromUnitVectors(up,t.normalize());m.rotateY(i%2?Math.PI/2:0)}}
  const L=S.lk;if(L&&CHN.lock){const w=CHN.lock;L.v.y-=9.8*h;w.position.addScaledVector(L.v,h);w.rotation.x+=L.w.x*h;w.rotation.z+=L.w.z*h;
