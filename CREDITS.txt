@@ -46,6 +46,8 @@ the game is published, sold or monetised.
 - NEW nun model (patient in a bloody gown, "exported-model_3.glb") and its extra animations
   ("exported-model_5.glb": Zombie Idle / Scratch / Walk): supplied by the user, licence not
   stated. The old Evil Nun fan model is no longer used in the game.
+  Its texture atlas was upscaled to 4K and detailed in code (assets/source/patient_tex_4k, fabric weave, pores,
+  grime, roughness and normal detail); this derived texture carries the same unknown licence as the original.
 - Nun texture (habit, collar, face, hands) supplied by the user as an image, aligned to the
   nun model's UV layout: licence not stated.
 - "Key" by eucocker (Sketchfab), CC BY-NC-SA 4.0 - the padlock key. NON-COMMERCIAL licence:

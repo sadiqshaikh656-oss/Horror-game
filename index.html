@@ -271,6 +271,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/models/lv_wchair.js"></script>
 <script src="assets/models/lv_teddy.js"></script>
 <script src="assets/models/evilnun.js"></script>
+<script src="assets/models/nuntex.js"></script>
 <script src="assets/models/questglb.js"></script>
 <script src="assets/models/questglb2.js"></script>
 <script src="assets/models/flashglb.js"></script>
@@ -286,7 +287,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -454,6 +455,15 @@ function nunLoad(){
  el.textContent="";
  new THREE.GLTFLoader().parse(buf,"",g=>{try{nunSetup(g)}catch(e){NUN.err=e.message;console.error("[EvilNun] setup",e)}},e=>{NUN.err="parse";console.error("[EvilNun] GLB parse failed",e)})
 }
+/* enhanced 2K skin/gown texture set (same UV layout as the model): base colour, normal, roughness */
+function nunTex(sc){const el=$("nuntex");if(!el||!el.textContent)return;let D;try{D=JSON.parse(el.textContent)}catch(e){return}el.textContent="";
+ const ms=[];sc.traverse(o=>{if(o.isMesh)[].concat(o.material).forEach(m=>{if(m&&m.map&&!m.transparent&&ms.indexOf(m)<0)ms.push(m)})});if(!ms.length)return;
+ const mk=(k,srgb,cb)=>{const im=new Image();im.onload=()=>{const t=new THREE.Texture(im);t.flipY=false;t.encoding=srgb?THREE.sRGBEncoding:THREE.LinearEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=Math.min(8,(R&&R.capabilities.getMaxAnisotropy())||1);t.needsUpdate=true;cb(t)};im.src="data:image/jpeg;base64,"+D[k]};
+ mk("basecolor",1,t=>ms.forEach(m=>{m.map=t;m.needsUpdate=true}));
+ mk("normal",0,t=>ms.forEach(m=>{if(m.normalMap){m.normalMap=t;m.normalScale.set(1,1)}m.needsUpdate=true}));
+ mk("roughness",0,t=>ms.forEach(m=>{m.roughnessMap=t;m.roughness=1;m.needsUpdate=true}));
+ console.log("[EvilNun] enhanced textures on "+ms.length+" materials")}
 function nunSetup(gl){
  const sc=gl.scene;
  sc.traverse(o=>{
@@ -465,6 +475,7 @@ function nunSetup(gl){
    if(m.map){m.map.anisotropy=8;m.map.encoding=THREE.sRGBEncoding;m.map.needsUpdate=true}
    m.needsUpdate=true})
  });
+ try{nunTex(sc)}catch(e){console.warn("[EvilNun] tex",e)}
  const mx0=new THREE.AnimationMixer(sc),idl=gl.animations.find(a=>a.name=="idle1"||a.name=="Zombie_Idle");
  if(idl){mx0.clipAction(idl).play();mx0.update(.01)}
  sc.updateMatrixWorld(true);
