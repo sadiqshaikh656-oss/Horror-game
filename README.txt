@@ -159,3 +159,5 @@ Round 40: nun never stuck: her floor follows her height, a stair descent interru
 Round 41: drawer picking is exact: a ray from the screen centre is tested against every nearby drawer's box (current position) and the nearest hit is the drawer that opens; same for the spawn-room night-stand. The old angle-based guess could pick the drawer above/below.
 
 Round 42: the nun is replaced by the user's model (exported-model_3.glb) with the extra animations from exported-model_5.glb merged in (same skeleton, mapped by bone name). The game's clip names are mapped onto hers: patrol = Zombie Walk, fast walk / chase = Walk (sped up), attack and locker open = Zombie Scratch, idles = Zombie Idle. Textures reduced to 1024 px. The bat is now held in her right hand bone. The whole enemy system (AI, navigation, stairs, lockers, sounds, jumpscare) is unchanged.
+
+Round 43: the shattered-glass jumpscare screen is removed; every catch uses the blood-on-the-lens screen (all four screams still rotate).

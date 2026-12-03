@@ -977,10 +977,10 @@ function jsStep(dt){
 function nunCatch(){
  if(NUN.st=="catch")return;
  P.dead=true;NUN.st="catch";NUN.catchT=2.6;NUN.t=0;firing=false;NUN.stair=null;
- NUN.jsType=Math.random()<.5?0:1;
+ NUN.jsType=0;  /* blood on the lens only: the shattered-screen effect is removed */
  nunPlay("attack",.06,1.45,true);
  cmStop(true);
- const k=NUN.jsType?(Math.random()<.5?"js3":"js4"):(Math.random()<.5?"js1":"js2");
+ const k=["js1","js2","js3","js4"][Math.random()*4|0];
  if(!nsbPlay(k,1.15))snd3("scream",1.3,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,.75,3);
  nsbPlay("hit",.9,1,.05);
  try{snd("thud",1)}catch(e){}
