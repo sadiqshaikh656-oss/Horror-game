@@ -3567,13 +3567,28 @@ function chnPrep(src,len,axisOut){const o=src.clone(true);o.updateMatrixWorld(tr
  /* long axis -> local x */ if(ax==="y")a.rotation.z=-Math.PI/2;else if(ax==="z")a.rotation.y=Math.PI/2;
  const g=new THREE.Group;g.add(a);g.scale.setScalar(len/L);let env=null;try{env=metalEnv()}catch(e){}
  o.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true;[].concat(m.material).forEach(t=>{if(!t)return;t.envMap=env;t.envMapIntensity=.6;t.needsUpdate=true})}});return g}
+/* a real chain made of separate oval links: looped through both door handles, hanging under its own weight to a padlock */
+function chnLinks(g,pts,mat,step){
+ const geo=CHN.lg||(CHN.lg=(()=>{const t=new THREE.TorusGeometry(.024,.0068,8,14);t.scale(1,1.55,1);return t})());
+ const curve=new THREE.CatmullRomCurve3(pts);const L=curve.getLength(),n=Math.max(2,Math.round(L/step));
+ for(let i=0;i<=n;i++){const u=i/n,p=curve.getPointAt(u),t=curve.getTangentAt(u).normalize();
+  const m=new THREE.Mesh(geo,mat);m.position.copy(p);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),t);m.rotateY(i%2?Math.PI/2:0);m.rotateY(.35*Math.sin(i*1.7));m.castShadow=false;m.receiveShadow=true;g.add(m)}}
 function chnBuild(){
- if(CHN.g||!QST.ex||!QST.asset||!QST.asset.chain)return;const ex=QST.ex,x=ex.face+.075,z=EXR.dz;
+ if(CHN.g||!QST.ex||!QST.asset||!QST.asset.chain)return;const ex=QST.ex,X=ex.face+.085,z=EXR.dz;
  const g=new THREE.Group;grp.add(g);CHN.g=g;
- for(const s of[1,-1]){const c=chnPrep(QST.asset.chain,1.55);c.rotation.set(0,Math.PI/2,0);const w=new THREE.Group;w.add(c);w.rotation.x=s*.62;w.position.set(x+(s>0?0:.02),1.05,z);g.add(w)}
- /* a short slack loop hanging from the crossing */
- {const c=chnPrep(QST.asset.chain,.42);c.rotation.set(0,Math.PI/2,Math.PI/2);c.position.set(x+.04,.82,z);g.add(c)}
- if(QST.asset.padlock){const L=chnPrep(QST.asset.padlock,.13);L.rotation.set(0,Math.PI/2,0);L.position.set(x+.07,.96,z);g.add(L);CHN.lock=L}
+ /* the chain material comes from the user's chain model */
+ let mat=null;QST.asset.chain.traverse(o=>{if(o.isMesh&&!mat)mat=o.material});mat=mat?mat.clone():new THREE.MeshStandardMaterial({color:0x555555,metalness:.9,roughness:.45});
+ try{mat.envMap=metalEnv();mat.envMapIntensity=.7}catch(e){}mat.roughness=.5;mat.metalness=.9;mat.side=THREE.FrontSide;
+ const V=(dx,y,dz)=>new THREE.Vector3(X+dx,y,z+dz),hy=1.03,hz=.095,lockY=.64;
+ /* wrapped twice round the two pull handles */
+ chnLinks(g,[V(.0,hy+.02,-hz-.03),V(.03,hy+.035,-hz),V(.035,hy+.03,0),V(.03,hy+.035,hz),V(0,hy+.02,hz+.03)],mat,.045);
+ chnLinks(g,[V(-.005,hy-.02,-hz-.03),V(.03,hy-.04,-hz),V(.04,hy-.06,0),V(.03,hy-.04,hz),V(-.005,hy-.02,hz+.03)],mat,.045);
+ /* both ends drop and sag together to the padlock */
+ chnLinks(g,[V(0,hy-.02,-hz-.03),V(.03,hy-.15,-hz-.06),V(.045,lockY+.16,-.06),V(.05,lockY+.05,-.012)],mat,.045);
+ chnLinks(g,[V(0,hy-.02,hz+.03),V(.03,hy-.15,hz+.06),V(.045,lockY+.16,.06),V(.05,lockY+.05,.012)],mat,.045);
+ /* a loose tail hanging from the lock */
+ chnLinks(g,[V(.05,lockY-.03,.02),V(.05,lockY-.12,.035),V(.048,lockY-.22,.03)],mat,.045);
+ if(QST.asset.padlock){const L=chnPrep(QST.asset.padlock,.12);L.rotation.set(0,Math.PI/2,0);L.position.set(X+.055,lockY,z);g.add(L);CHN.lock=L}
  chnKeyPlace();chnApply()}
 function chnKeyPlace(){
  if(CHN.key||!QST.asset||!QST.asset.ckey||typeof RR=="undefined"||!RR.g)return;
@@ -3585,8 +3600,16 @@ function chnKeyPlace(){
   let pick=null;for(let i=0;i<S.length;i++){if(S[i][1]<top-.04){for(let j=i-1;j>=0;j--){if(S[j][1]>top-.01){const jj=Math.max(0,j-3);if(S[jj][1]>top-.01){pick=S[jj][0];break}}}if(pick==null){for(let j=i+1;j<S.length;j++){if(S[j][1]>top-.01){const jj=Math.min(S.length-1,j+3);if(S[jj][1]>top-.01){pick=S[jj][0];break}}}}break}}
   if(pick!=null)z=pick}
  const y0=hy(x,z),y=y0>-90?y0:BSM.Y+.88;
- const k=chnPrep(QST.asset.ckey,.11);k.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshStandardMaterial({color:0x6b5844,roughness:.5,metalness:.85,envMapIntensity:.8});try{m.material.envMap=metalEnv()}catch(e){}}});
- k.rotation.set(0,.6,0);k.position.set(x,y+.008,z);grp.add(k);CHN.key=k;CHN.kp={x,y,z};chnApply()}
+ const k=chnPrep(QST.asset.ckey,.2);
+ /* lie flat: the thinnest axis of the key goes up */
+ {k.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(k),sz=b.getSize(new THREE.Vector3());if(sz.z<sz.y)k.rotation.x=Math.PI/2}
+ k.traverse(m=>{if(m.isMesh){m.material=new THREE.MeshStandardMaterial({color:0x8a7356,roughness:.42,metalness:.9,envMapIntensity:1,emissive:0x1a120a});try{m.material.envMap=metalEnv()}catch(e){}}});
+ const w=new THREE.Group;w.add(k);
+ /* a little brown paper tag on a string, like a real spare key */
+ {const tg=new THREE.Mesh(new THREE.PlaneGeometry(.045,.07),new THREE.MeshStandardMaterial({map:qCanvasTex(64,96,(c,W,H)=>{c.fillStyle="#b89a6a";c.fillRect(0,0,W,H);c.fillStyle="#3a2a1a";c.font="bold 22px 'Courier New'";c.textAlign="center";c.fillText("B1",W/2,58);c.beginPath();c.arc(W/2,14,5,0,6.3);c.fillStyle="#222";c.fill()},0),roughness:.9}));
+  tg.rotation.set(-Math.PI/2,0,.5);tg.position.set(-.11,.002,.03);w.add(tg)}
+ w.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(w);
+ w.rotation.y=.6+Math.PI/2;w.position.set(x,y-bb.min.y+.002,z);grp.add(w);CHN.key=w;CHN.kp={x,y,z};chnApply()}
 function chnApply(){if(CHN.g)CHN.g.visible=CHN.on;if(CHN.key)CHN.key.visible=CHN.on&&!CHN.hk}
 function chnReset(){CHN.on=true;CHN.hk=false;if(CHN.drop){grp.remove(CHN.drop.o);CHN.drop=null}chnApply()}
 function chnAim(){
