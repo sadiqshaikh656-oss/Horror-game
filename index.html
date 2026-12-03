@@ -475,7 +475,7 @@ function nunSetup(gl){
  mx0.stopAllAction();mx0.uncacheRoot(sc);
  if(headY==null||!n)throw Error("Nun skeleton not found");
  cx/=n;cz/=n;
- const s=NUN.leafY!=null?1.57/(headY-footY):(NUN_H*.855-.08)/(headY-footY),groundRaw=footY-.08/s;
+ const s=NUN.leafY!=null?1.34/(headY-footY):(NUN_H*.855-.08)/(headY-footY),groundRaw=footY-.08/s;
  const inner=new THREE.Group,g=new THREE.Group;
  sc.position.set(-cx,-groundRaw,-cz);inner.scale.setScalar(s);
  inner.rotation.y=lx<rx?Math.PI:0;
@@ -500,7 +500,7 @@ function nunPlay(n,fade=.25,ts=1,once=false){
  if(!NUN.clips[n])n="idle1";
  const a=nunAct(n);if(!a)return;ts*=(NUN.tsMul&&NUN.tsMul[n])||1;
  if(NUN.cur==n&&!once){a.setEffectiveTimeScale(ts);return}
- a.reset();a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);
+ a.reset();a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);if(n=="attack")NUN.atkAt=performance.now();
  a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;
  for(const k in NUN.acts){const o=NUN.acts[k];if(o!==a&&o.isRunning())o.fadeOut(fade)}
  a.fadeIn(fade).play();NUN.cur=n;NUN.once=once
@@ -979,7 +979,8 @@ function nunCatch(){
  if(NUN.st=="catch")return;
  P.dead=true;NUN.st="catch";NUN.catchT=2.6;NUN.t=0;firing=false;NUN.stair=null;
  NUN.jsType=0;  /* blood on the lens only: the shattered-screen effect is removed */
- nunPlay("attack",.06,1.45,true);
+ /* one blow only: if the swing that caught the player is still playing, let it finish instead of swinging again */
+ if(!(NUN.cur=="attack"&&performance.now()-(NUN.atkAt||0)<1600))nunPlay("attack",.06,1.45,true);
  cmStop(true);
  const k=["js1","js2","js3","js4"][Math.random()*4|0];
  if(!nsbPlay(k,1.15))snd3("scream",1.3,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,.75,3);
@@ -1144,7 +1145,7 @@ function nunPose(dt){
  g.visible=Math.abs(NUN.pos.y-P.pos.y)<2.6||NUN.stair||NUN.st=="catch";
  NUN.blob.visible=!NUN.stair;
  NUN.mixDt+=dt;
- if(far<20||NUN.mixDt>(touch?.1:.05)){NUN.mx.update(NUN.mixDt);NUN.mixDt=0}
+ if(far<20||NUN.mixDt>(touch?.1:.05)){NUN.mx.update(NUN.mixDt);NUN.mixDt=0;if(NUN.curl)for(const[b,q]of NUN.curl)b.quaternion.copy(q)}
 }
 
 /* ======================  PARANORMAL ACTIVITY DIRECTOR  ====================== */
@@ -1335,7 +1336,7 @@ function nunAlways(dt){
  try{jsStep(dt)}catch(e){}
  if(st!="play"){if(NUN.br)nunBreath(false,0);NUN.fear*=Math.max(0,1-dt*2);if(CM.on)cmStop();if(JS.on&&st!="over")jsHide()}
  if(AC&&!NSB.loading)nsbLoad();
- if(st=="over"&&NUN.ok&&NUN.g.visible){if(NUN.cur=="attack"&&!NUN.acts.attack.isRunning())nunPlay("idle_look",.4);NUN.mx.update(dt)}
+ if(st=="over"&&NUN.ok&&NUN.g.visible){if(NUN.cur=="attack"&&!NUN.acts.attack.isRunning())nunPlay("idle_look",.4);NUN.mx.update(dt);if(NUN.curl)for(const[b,q]of NUN.curl)b.quaternion.copy(q)}
  NUN.flash=Math.max(0,NUN.flash-(st=="play"?0:dt*2));
  try{mbStep(dt)}catch(e){}
  try{if(fin&&fin.uniforms.ue5)fin.uniforms.ue5.value=S.ue5?1:0}catch(e){}
@@ -3567,29 +3568,54 @@ function spMats(){
  const ply=spTex(512,512,(x,w,h)=>{spGrain(x,w,h,R,"#a48a68","92,70,46","196,170,132",300,18);
   for(let i=0;i<5;i++){const gx=R()*w,gy=R()*h,r=30+R()*80,g=x.createRadialGradient(gx,gy,0,gx,gy,r);g.addColorStop(0,"rgba(80,62,40,.25)");g.addColorStop(1,"rgba(80,62,40,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
   for(let i=0;i<3000;i++){x.fillStyle=`rgba(${R()<.5?70:220},${R()<.5?60:210},${R()<.5?44:190},.06)`;x.fillRect(R()*w,R()*h,1,1)}});
- /* real ceiling: old skim-coat plaster, faint trowel marks, hairline cracks, brown water-damage rings, mould in a corner, soot above the lamp */
- const ceilDraw=(x,w,h,bump)=>{const Rr=sgRnd(bump?331:330);x.fillStyle=bump?"#808080":"#c8c4b8";x.fillRect(0,0,w,h);
-  for(let i=0;i<60000;i++){const v=Rr();x.fillStyle=bump?`rgba(${v<.5?100:160},${v<.5?100:160},${v<.5?100:160},.25)`:`rgba(${v<.5?150:235},${v<.5?146:232},${v<.5?136:224},${.03+Rr()*.05})`;x.fillRect(Rr()*w,Rr()*h,1+Rr()*1.5,1+Rr()*1.5)}
-  for(let i=0;i<70;i++){const cx=Rr()*w,cy=Rr()*h,r=40+Rr()*120;x.strokeStyle=bump?"rgba(150,150,150,.25)":"rgba(255,252,244,.06)";x.lineWidth=6+Rr()*10;x.beginPath();x.arc(cx,cy,r,Rr()*6,Rr()*6+.8+Rr());x.stroke()}
-  /* cracks */
-  for(let i=0;i<9;i++){let px=Rr()*w,py=Rr()*h,a=Rr()*6.28;x.strokeStyle=bump?"rgba(20,20,20,.9)":"rgba(70,62,52,.55)";x.lineWidth=bump?1.6:1.1;x.beginPath();x.moveTo(px,py);
-   for(let k=0;k<26;k++){a+=(Rr()-.5)*.9;const L=6+Rr()*16;px+=Math.cos(a)*L;py+=Math.sin(a)*L;x.lineTo(px,py);if(Rr()<.12){x.moveTo(px,py)}}x.stroke()}
+ /* real ceiling: an old suspended ceiling - 60 cm mineral-fibre tiles with fissured faces in a painted steel T-grid,
+    yellowed with age, water-stained and sagging round a leak, one tile cracked, one missing (dark void above), soot over the lamp.
+    The texture covers 7.2 m x 7.2 m of ceiling at 1:1 (uvs are world metres / 7.2), so tiles are the right size. */
+ const ceilDraw=(x,w,h,bump)=>{const Rr=sgRnd(bump?331:330),N=12,T=w/N,G=Math.max(3,T*.025);
+  const lp=(px,py,r,c0,c1)=>{const g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,c0);g.addColorStop(1,c1);x.fillStyle=g;x.fillRect(px-r,py-r,r*2,r*2)};
+  x.fillStyle=bump?"#808080":"#b9b4a6";x.fillRect(0,0,w,h);
+  const miss=[7,4],crack=[3,6],sag=[[8,3],[8,4],[7,3],[2,8]];
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++){const x0=i*T,y0=j*T;
+   if(i==miss[0]&&j==miss[1]){x.fillStyle=bump?"#2a2a2a":"#0b0a09";x.fillRect(x0,y0,T,T);
+    if(!bump){x.strokeStyle="rgba(60,56,50,.9)";x.lineWidth=T*.04;x.beginPath();x.moveTo(x0+T*.15,y0);x.bezierCurveTo(x0+T*.4,y0+T*.5,x0+T*.2,y0+T*.7,x0+T*.55,y0+T);x.stroke();
+     x.strokeStyle="rgba(90,40,30,.8)";x.lineWidth=T*.012;x.beginPath();x.moveTo(x0+T*.7,y0);x.quadraticCurveTo(x0+T*.9,y0+T*.6,x0+T*.62,y0+T*.85);x.stroke()}continue}
+   /* tile face: slight per-tile tone and age */
+   const tv=(Rr()-.5)*10,yl=Rr()*8;x.fillStyle=bump?"#868686":`rgb(${182+tv+yl|0},${177+tv+yl*.6|0},${163+tv|0})`;x.fillRect(x0,y0,T,T);
+   /* fissures: short worm-like pits */
+   const nf=bump?260:220;for(let k=0;k<nf;k++){const px=x0+Rr()*T,py=y0+Rr()*T,a=Rr()*6.3,l=T*(.008+Rr()*.03);
+    x.strokeStyle=bump?`rgba(40,40,40,${.5+Rr()*.4})`:`rgba(${95+Rr()*30|0},${90+Rr()*25|0},${78+Rr()*20|0},${.25+Rr()*.35})`;x.lineWidth=T*(.004+Rr()*.006);
+    x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+Math.cos(a+1)*l*.6,py+Math.sin(a+1)*l*.6,px+Math.cos(a)*l,py+Math.sin(a)*l);x.stroke()}
+   /* fine pinholes */
+   for(let k=0;k<(bump?500:350);k++){x.fillStyle=bump?"rgba(50,50,50,.6)":`rgba(110,104,92,${.2+Rr()*.3})`;x.fillRect(x0+Rr()*T,y0+Rr()*T,1.2,1.2)}
+   /* bevelled edge: tile face sits a little below the grid */
+   if(!bump){const eg=x.createLinearGradient(x0,y0,x0,y0+T*.06);eg.addColorStop(0,"rgba(50,44,36,.3)");eg.addColorStop(1,"rgba(50,44,36,0)");x.fillStyle=eg;x.fillRect(x0,y0,T,T*.06);
+    const eg2=x.createLinearGradient(x0,y0,x0+T*.06,y0);eg2.addColorStop(0,"rgba(50,44,36,.22)");eg2.addColorStop(1,"rgba(50,44,36,0)");x.fillStyle=eg2;x.fillRect(x0,y0,T*.06,T)}
+   else{x.fillStyle="rgba(60,60,60,.5)";x.fillRect(x0,y0,T,T*.03);x.fillRect(x0,y0,T*.03,T)}
+   /* sagging, water-soaked tiles */
+   if(sag.some(([a,b2])=>a==i&&b2==j)){if(bump)lp(x0+T/2,y0+T/2,T*.6,"rgba(40,40,40,.45)","rgba(40,40,40,0)");else{
+    x.save();x.beginPath();x.rect(x0,y0,T,T);x.clip();x.filter="blur(5px)";lp(x0+T*(.3+Rr()*.4),y0+T*(.3+Rr()*.4),T*(.45+Rr()*.3),"rgba(120,88,46,.45)","rgba(120,88,46,0)");x.filter="blur(1.2px)";
+    for(let k=0;k<3;k++){x.strokeStyle=`rgba(96,62,28,${.35+k*.1})`;x.lineWidth=2+Rr()*2;x.beginPath();const cx=x0+T*(.35+Rr()*.3),cy=y0+T*(.35+Rr()*.3),r=T*(.2+k*.12+Rr()*.05);for(let q=0;q<=40;q++){const a=q/40*6.283,rr=r*(1+.15*Math.sin(a*3+k)+(Rr()-.5)*.05);x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr*.9)}x.stroke()}
+    x.filter="none";x.restore()}}
+   /* cracked tile with a broken corner */
+   if(i==crack[0]&&j==crack[1]){x.strokeStyle=bump?"rgba(15,15,15,.95)":"rgba(55,48,40,.85)";x.lineWidth=T*.008;x.beginPath();let px=x0+T*.1,py=y0+T*.9;x.moveTo(px,py);for(let k=0;k<12;k++){px+=T*.07;py-=T*(.04+Rr()*.06);x.lineTo(px+(Rr()-.5)*T*.03,py)}x.stroke();
+    x.fillStyle=bump?"#303030":"#12100e";x.beginPath();x.moveTo(x0+T,y0+T);x.lineTo(x0+T*.78,y0+T);x.lineTo(x0+T*.86,y0+T*.9);x.lineTo(x0+T,y0+T*.74);x.fill()}}
+  /* painted steel T-grid, slightly rusty at the joints */
+  for(let k=0;k<=N;k++){const p=k*T;
+   x.fillStyle=bump?"#e8e8e8":"#cfcbc1";x.fillRect(p-G/2,0,G,h);x.fillRect(0,p-G/2,w,G);
+   if(!bump){x.fillStyle="rgba(40,36,30,.35)";x.fillRect(p+G/2,0,G*.6,h);x.fillRect(0,p+G/2,w,G*.6);
+    for(let m=0;m<=N;m++)if(Rr()<.35){lp(p,m*T,G*(2+Rr()*3),"rgba(110,62,28,.55)","rgba(110,62,28,0)")}}}
   if(!bump){
-   /* water damage: soft blotches with darker, slightly sharper tide lines, drawn blurred like real seepage */
-   const blob=(cx,cy,r,f)=>{x.beginPath();const n=48,ph=Rr()*6;for(let j=0;j<=n;j++){const a=j/n*6.28,q=r*(1+.18*Math.sin(a*3+ph)+.1*Math.sin(a*7+ph*2)+(Rr()-.5)*.06);x.lineTo(cx+Math.cos(a)*q,cy+Math.sin(a)*q*.85)}x.closePath();f()};
-   for(const [sx,sy,sr] of [[.72,.3,.2],[.22,.68,.15],[.55,.82,.09],[.12,.18,.07]]){const cx=sx*w,cy=sy*h,r=sr*w;
-    x.filter="blur(14px)";blob(cx,cy,r*1.05,()=>{x.fillStyle="rgba(150,120,72,.22)";x.fill()});
-    x.filter="blur(6px)";for(let k=0;k<3;k++)blob(cx+(Rr()-.5)*r*.2,cy+(Rr()-.5)*r*.2,r*(.95-k*.22),()=>{x.fillStyle=`rgba(140,104,58,${.1+k*.04})`;x.fill()});
-    x.filter="blur(1.5px)";for(let k=0;k<3;k++)blob(cx+(Rr()-.5)*r*.15,cy+(Rr()-.5)*r*.15,r*(1-k*.25),()=>{x.strokeStyle=`rgba(105,70,32,${.3+k*.08})`;x.lineWidth=2+Rr()*2;x.stroke()});
-    x.filter="none"}
-   /* mould creeping from a corner */
-   for(let i=0;i<1400;i++){const t=Math.pow(Rr(),2.2),a=Rr()*1.57;const px=w-t*w*.32*Math.cos(a),py=t*h*.32*Math.sin(a);x.fillStyle=`rgba(${30+Rr()*30|0},${38+Rr()*30|0},${24+Rr()*14|0},${.12+Rr()*.25})`;x.beginPath();x.arc(px,py,.8+Rr()*2.5,0,6.3);x.fill()}
-   /* soot above the bulb */
-   {const g=x.createRadialGradient(w*.48,h*.5,0,w*.48,h*.5,w*.12);g.addColorStop(0,"rgba(40,34,26,.35)");g.addColorStop(1,"rgba(40,34,26,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
-   /* darker edges where walls meet */
-   for(const [x0,y0,x1,y1] of [[0,0,0,h*.05],[0,h,0,h*.95]]){const g=x.createLinearGradient(x0,y0,x1,y1);g.addColorStop(0,"rgba(60,52,40,.35)");g.addColorStop(1,"rgba(60,52,40,0)");x.fillStyle=g;x.fillRect(0,Math.min(y0,y1),w,h*.05)}
-   for(const [x0,x1] of [[0,w*.04],[w,w*.96]]){const g=x.createLinearGradient(x0,0,x1,0);g.addColorStop(0,"rgba(60,52,40,.35)");g.addColorStop(1,"rgba(60,52,40,0)");x.fillStyle=g;x.fillRect(Math.min(x0,x1),0,w*.04,h)}}};
- const ceil=spTex(1024,1024,(x,w,h)=>ceilDraw(x,w,h,false));ceil.wrapS=ceil.wrapT=THREE.ClampToEdgeWrapping;const ceilB=qCanvasTex(512,512,(x,w,h)=>ceilDraw(x,w,h,true),0);ceilB.encoding=THREE.LinearEncoding;
+   /* big leak: a brown tide-mark spreading across the grid from the sagging tiles */
+   x.filter="blur(18px)";lp(8.2*T,3.6*T,T*1.5,"rgba(118,84,40,.35)","rgba(118,84,40,0)");x.filter="none";
+   /* drip streaks of rust from a grid joint */
+   for(let k=0;k<6;k++){x.strokeStyle=`rgba(105,58,24,${.15+Rr()*.2})`;x.lineWidth=1+Rr()*2;const sx=8*T+(Rr()-.5)*T*.3;x.beginPath();x.moveTo(sx,4*T);x.lineTo(sx+(Rr()-.5)*8,4*T+T*(.2+Rr()*.5));x.stroke()}
+   /* soot and grime over the lamp, and dirt toward the walls (room spans 7.1 x 5.1 m of the texture) */
+   lp(w*.49,h*.355,T*1.6,"rgba(32,27,20,.42)","rgba(32,27,20,0)");
+   const rw=w*(7.1/7.2),rh=h*(5.1/7.2);for(const [ax,ay,bx,by] of [[0,0,0,T*.5],[0,rh,0,rh-T*.5]]){const g=x.createLinearGradient(ax,ay,bx,by);g.addColorStop(0,"rgba(48,40,30,.45)");g.addColorStop(1,"rgba(48,40,30,0)");x.fillStyle=g;x.fillRect(0,Math.min(ay,by),rw,T*.5)}
+   for(const [ax,bx] of [[0,T*.5],[rw,rw-T*.5]]){const g=x.createLinearGradient(ax,0,bx,0);g.addColorStop(0,"rgba(48,40,30,.45)");g.addColorStop(1,"rgba(48,40,30,0)");x.fillStyle=g;x.fillRect(Math.min(ax,bx),0,T*.5,rh)}
+   /* mould spreading from the corner near the leak */
+   for(let i=0;i<2200;i++){const t=Math.pow(Rr(),2.2),a=Rr()*1.57;const px=rw-t*T*2.2*Math.cos(a),py=t*T*2.2*Math.sin(a);x.fillStyle=`rgba(${28+Rr()*30|0},${36+Rr()*30|0},${22+Rr()*14|0},${.12+Rr()*.3})`;x.beginPath();x.arc(px,py,.8+Rr()*2.8,0,6.3);x.fill()}}};
+ const ceil=spTex(2048,2048,(x,w,h)=>ceilDraw(x,w,h,false));ceil.wrapS=ceil.wrapT=THREE.ClampToEdgeWrapping;ceil.anisotropy=8;const ceilB=qCanvasTex(1024,1024,(x,w,h)=>ceilDraw(x,w,h,true),0);ceilB.encoding=THREE.LinearEncoding;ceil.flipY=ceilB.flipY=false;ceil.needsUpdate=ceilB.needsUpdate=true;
  /* vinyl tiles: warm grey and dusty sage, light wear, clean grout */
  const floor=spTex(1024,1024,(x,w,h)=>{const n=8,c=w/n;x.fillStyle="#3a3934";x.fillRect(0,0,w,h);
   for(let a=0;a<n;a++)for(let b=0;b<n;b++){const dk=(a+b)%2,v=R()*8;x.fillStyle=dk?`rgb(${86+v|0},${92+v|0},${84+v|0})`:`rgb(${150+v|0},${146+v|0},${134+v|0})`;x.fillRect(a*c+2,b*c+2,c-4,c-4);
@@ -3668,7 +3694,7 @@ function spMats(){
   for(let i=0;i<45;i++){x.fillStyle=`rgba(${70+R()*30|0},${52+R()*16|0},${38},.75)`;x.beginPath();x.ellipse(R()*w,R()*h,1+R()*6,1+R()*3,R()*3,0,6.3);x.fill()}});
  const S=(o)=>new THREE.MeshStandardMaterial(Object.assign({roughness:.85,metalness:0,envMap:env,envMapIntensity:.12},o));
  const wm=wall.clone();wm.needsUpdate=true;wm.repeat.set(1,-1);
- const M={wall:S({map:wm,roughness:.93,envMap:null,color:0xc9c9c2}),ceil:S({map:ceil,bumpMap:ceilB,bumpScale:.006,roughness:.95,envMap:null,color:0xf2efe8}),ply:S({map:ply,roughness:.85,envMapIntensity:.05}),plyS:S({map:ply,roughness:.85,color:0xc8c0b4,envMapIntensity:.05}),floor:S({map:floor,roughness:.72,envMapIntensity:.16}),
+ const M={wall:S({map:wm,roughness:.93,envMap:null,color:0xc9c9c2}),ceil:S({map:ceil,bumpMap:ceilB,bumpScale:.012,roughness:.97,envMap:null,color:0xe6e2d8}),ply:S({map:ply,roughness:.85,envMapIntensity:.05}),plyS:S({map:ply,roughness:.85,color:0xc8c0b4,envMapIntensity:.05}),floor:S({map:floor,roughness:.72,envMapIntensity:.16}),
   trim:S({map:trimT,bumpMap:trimB,bumpScale:.003,roughness:.6}),trimH:S({map:trimTH,bumpMap:trimBH,bumpScale:.003,roughness:.6}),door:S({map:door,bumpMap:doorB,bumpScale:.0035,roughness:.6}),
   walnut:S({map:walnut,roughness:.7}),mahog:S({map:mahog,roughness:.68}),cab:S({map:cab,roughness:.75}),
   leather:S({map:leather,roughnessMap:leatherR,roughness:.8,envMapIntensity:.08}),ticking:S({map:ticking,roughness:.95,envMap:null}),blanket:S({map:blanket,roughness:1,envMap:null}),linen:S({map:linen,roughness:1,envMap:null}),
@@ -3810,7 +3836,7 @@ function spBuild(){
   const byName={};src.traverse(o=>{if(!o.isMesh)return;const n=(o.name||"").replace(/[^A-Za-z0-9_]/g,"");byName[n]=o;o.material=spMatFor(n);o.castShadow=false;o.receiveShadow=true});
   /* uv-less meshes (OBJ boxes) get box-projected uvs so the textures show */
   src.traverse(o=>{if(!o.isMesh)return;const g=o.geometry,nn=(o.name||"").replace(/[^A-Za-z0-9_]/g,""),tb=nn=="Cube016",cl=nn=="Cube";if(g.attributes.uv&&g.attributes.uv.count&&!tb&&!cl)return;if(cl)g.computeBoundingBox();const p=g.attributes.position,n=g.attributes.normal,uv=new Float32Array(p.count*2);
-   for(let i=0;i<p.count;i++){const ax=Math.abs(n?n.getX(i):0),ay=Math.abs(n?n.getY(i):1);let u,v;if(ay>.6){u=p.getX(i);v=p.getZ(i)}else if(ax>.6){u=p.getZ(i);v=p.getY(i)}else{u=p.getX(i);v=p.getY(i)}if(cl){if(!o.__wb){o.updateWorldMatrix(true,false);const W=[];const v=new THREE.Vector3();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);W.push(v.x,v.z);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}o.__wb={W,x0,x1,z0,z1}}const B=o.__wb;uv[i*2]=(B.W[i*2]-B.x0)/(B.x1-B.x0);uv[i*2+1]=(B.W[i*2+1]-B.z0)/(B.z1-B.z0)}else{uv[i*2]=u*(tb?.4:.8);uv[i*2+1]=v*(tb?.4:.8)}}
+   for(let i=0;i<p.count;i++){const ax=Math.abs(n?n.getX(i):0),ay=Math.abs(n?n.getY(i):1);let u,v;if(ay>.6){u=p.getX(i);v=p.getZ(i)}else if(ax>.6){u=p.getZ(i);v=p.getY(i)}else{u=p.getX(i);v=p.getY(i)}if(cl){if(!o.__wb){o.updateWorldMatrix(true,false);const W=[];const v=new THREE.Vector3();let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k).applyMatrix4(o.matrixWorld);W.push(v.x,v.z);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}o.__wb={W,x0,x1,z0,z1}}const B=o.__wb;uv[i*2]=(B.W[i*2]-B.x0)/7.2;uv[i*2+1]=(B.W[i*2+1]-B.z0)/7.2}else{uv[i*2]=u*(tb?.4:.8);uv[i*2+1]=v*(tb?.4:.8)}}
    g.setAttribute("uv",new THREE.BufferAttribute(uv,2))});
   /* 3. a wider doorway (1.06 m) cut through both the hospital wall and the room's own wall, lined and cased: no gaps */
   {const near=[];for(const r of[typeof HOSPG!=="undefined"?HOSPG:null,grp])if(r)r.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;for(let q=o;q;q=q.parent)if(q===root)return;const b=new THREE.Box3().setFromObject(o);if(b.max.x>SP_DOOR.x0&&b.min.x<SP_DOOR.x1&&b.max.z>3.7&&b.min.z<4.3&&b.min.y<SP_DOOR.h)near.push(o)});
@@ -4046,8 +4072,26 @@ function spNunBatHand(){const hand=NUN.handR;if(!hand||!hand.parent||NUN.bat)ret
  const bn=n=>{let r=null;hand.traverse(o=>{if(o.isBone&&o.name==n)r=o});return r?r.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv):null};
  const I1=bn("index_01_r"),P1=bn("pinky_01_r"),M1=bn("middle_01_r")||tl;
  const side=I1&&P1?I1.clone().sub(P1).normalize():new THREE.Vector3(0,0,1);
+ /* close the fist: curl each finger round the knuckle line (sign picked so the tips come back toward the palm), thumb wraps over */
+ let centre=hl.clone().lerp(M1,.6);
+ try{const B={};hand.traverse(o=>{if(o.isBone)B[o.name]=o});const loc=n=>B[n]?B[n].getWorldPosition(new THREE.Vector3()).applyMatrix4(new THREE.Matrix4().copy(hand.matrixWorld).invert()):null;
+  const R1=bn("ring_01_r")||M1,kn=I1.clone().add(M1).add(R1).add(P1).multiplyScalar(.25),F=kn.clone().sub(hl).normalize();
+  const fg=["index","middle","ring","pinky"],ang=[1.35,1.5,1.2];
+  const curl=sg=>{const out=[];for(const f of fg)for(let j=1;j<=3;j++){const b=B[f+"_0"+j+"_r"];if(!b)continue;b.updateWorldMatrix(true,false);
+    const axW=side.clone().transformDirection(hand.matrixWorld),pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),axL=axW.applyQuaternion(pq).normalize();
+    const q0=b.quaternion.clone(),q1=new THREE.Quaternion().setFromAxisAngle(axL,sg*ang[j-1]).multiply(q0);out.push([b,q1,q0]);b.quaternion.copy(q1)}return out};
+  const tipD=()=>{hand.updateWorldMatrix(true,true);const t=loc("middle_04_leaf_r")||loc("middle_03_r");return t.distanceTo(hl)};
+  let best=null;for(const sg of[1,-1]){const r=curl(sg);const d=tipD();for(const [b,,q0] of r.slice().reverse())b.quaternion.copy(q0);hand.updateWorldMatrix(true,true);if(!best||d<best.d)best={sg,d}}
+  NUN.curl=curl(best.sg).map(([b,q])=>[b,q]);hand.updateWorldMatrix(true,true);
+  const c=new THREE.Vector3();let n=0;for(const f of fg)for(let j=1;j<=3;j++){const p=loc(f+"_0"+j+"_r");if(p){c.add(p);n++}}c.multiplyScalar(1/n);centre=c.lerp(kn,.2);
+  const T1=loc("thumb_02_r");
+  for(const j of[2,3]){const b=B["thumb_0"+j+"_r"];if(!b)continue;b.updateWorldMatrix(true,false);const axW=F.clone().transformDirection(hand.matrixWorld),pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),axL=axW.applyQuaternion(pq).normalize();
+   const q0=b.quaternion.clone(),qs=[.55,-.55].map(a=>new THREE.Quaternion().setFromAxisAngle(axL,a).multiply(q0));let bq=null,bd=1e9;
+   for(const q1 of qs){b.quaternion.copy(q1);hand.updateWorldMatrix(true,true);const d=loc("thumb_04_leaf_r")?loc("thumb_04_leaf_r").distanceTo(centre):0;if(d<bd){bd=d;bq=q1}}
+   b.quaternion.copy(bq);NUN.curl.push([b,bq])}
+  hand.updateWorldMatrix(true,true)}catch(e){console.warn("[nun] fist",e);NUN.curl=null}
  const q=new THREE.Quaternion().setFromUnitVectors(Bx.a,side);const g=new THREE.Group;g.add(bat);g.quaternion.copy(q);g.scale.setScalar(sc);
- const grip=Bx.c.clone().addScaledVector(Bx.a,Bx.lo+Bx.L*.12),centre=hl.clone().lerp(M1,.6);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc));
+ const grip=Bx.c.clone().addScaledVector(Bx.a,Bx.lo+Bx.L*.14);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc));
  hand.add(g);
  bat.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;[].concat(o.material).forEach(m=>{m.transparent=false;m.alphaTest=.4;m.depthWrite=true;if(m.emissive)m.emissiveIntensity=.12;m.envMapIntensity=.4;m.needsUpdate=true})}});
  NUN.bat=g;console.log("[nun] bat in hand")}
