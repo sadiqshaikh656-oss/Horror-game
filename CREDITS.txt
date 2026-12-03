@@ -30,7 +30,7 @@ the game is published, sold or monetised.
 
 2. RISK - based on someone else's character or film (replace before release)
 --------------------------------------------------------------------------
-- The nun model: "Evil Nun" by Mr.Prizz (Sketchfab), CC BY 4.0 as a file, but it is a
+- (No longer used) The old nun model: "Evil Nun" by Mr.Prizz (Sketchfab), CC BY 4.0 as a file, but it is a
   fan model of the nun from the commercial game "Evil Nun" (Keplerians). The file licence
   does not clear the character design. Replace with an original nun design.
 - The clown model (assets/models/pwglb.js, source assets/source/pennywise_animated.glb)
@@ -43,6 +43,9 @@ the game is published, sold or monetised.
 
 3. UNKNOWN LICENCE (supplied by the user, no licence info included)
 -------------------------------------------------------------------
+- NEW nun model (patient in a bloody gown, "exported-model_3.glb") and its extra animations
+  ("exported-model_5.glb": Zombie Idle / Scratch / Walk): supplied by the user, licence not
+  stated. The old Evil Nun fan model is no longer used in the game.
 - Nun texture (habit, collar, face, hands) supplied by the user as an image, aligned to the
   nun model's UV layout: licence not stated.
 - "Worn Key" OBJ + Key_Material.png (used for both room keys): supplied by the user, licence not stated.

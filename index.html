@@ -464,13 +464,13 @@ function nunSetup(gl){
    if(m.map){m.map.anisotropy=8;m.map.encoding=THREE.sRGBEncoding;m.map.needsUpdate=true}
    m.needsUpdate=true})
  });
- const mx0=new THREE.AnimationMixer(sc),idl=gl.animations.find(a=>a.name=="idle1")||gl.animations[0];
+ const mx0=new THREE.AnimationMixer(sc),idl=gl.animations.find(a=>a.name=="idle1"||a.name=="Zombie_Idle");
  if(idl){mx0.clipAction(idl).play();mx0.update(.01)}
  sc.updateMatrixWorld(true);
  let headY=null,footY=1e9,cx=0,cz=0,n=0,lx=0,rx=0;
  sc.traverse(o=>{if(!o.isBone)return;o.getWorldPosition(_nA);
-  if(/Head_018$/.test(o.name)){headY=_nA.y;NUN.head=o}
-  if(/(Left|Right)Foot_0\d$/.test(o.name)){footY=Math.min(footY,_nA.y);cx+=_nA.x;cz+=_nA.z;n++;if(/Left/.test(o.name))lx=_nA.x;else rx=_nA.x}});
+  if(/Head_018$|^head$/.test(o.name)){headY=_nA.y;NUN.head=o}if(/^hand_r$|RightHand_0\d+$/.test(o.name))NUN.handR=o;
+  if(/(Left|Right)Foot_0\d$|^foot_[lr]$/.test(o.name)){footY=Math.min(footY,_nA.y);cx+=_nA.x;cz+=_nA.z;n++;if(/Left|_l$/.test(o.name))lx=_nA.x;else rx=_nA.x}});
  mx0.stopAllAction();mx0.uncacheRoot(sc);
  if(headY==null||!n)throw Error("Nun skeleton not found");
  cx/=n;cz/=n;
@@ -485,6 +485,9 @@ function nunSetup(gl){
  bl.rotation.x=-Math.PI/2;bl.position.y=.015;bl.renderOrder=1;g.add(bl);NUN.blob=bl;
  NUN.g=g;NUN.inner=inner;NUN.mx=new THREE.AnimationMixer(sc);
  for(const a of gl.animations)NUN.clips[a.name]=a;
+ /* the new patient-nun model: map the game's clip names onto her clips (own copies so each has its own action) */
+ NUN.tsMul={};{const AL={walk:['Zombie_Walk',1.45],walk_fast:['Walk',1.5],run:['Walk',2.45],attack:['Zombie_Scratch',.85],open:['Zombie_Scratch',1.2],idle1:['Zombie_Idle',1],idle_look:['Zombie_Idle',.8],idle_pray:['Zombie_Idle',.6],hit_wall:['Zombie_Idle',1.4]};
+  for(const k in AL){const [src,mul]=AL[k];if(!NUN.clips[k]&&NUN.clips[src]){const c=NUN.clips[src].clone();c.name=k;NUN.clips[k]=c;NUN.tsMul[k]=mul}}}
  NUN.names=gl.animations.map(a=>a.name);
  NUN.ok=true;
  console.log("[EvilNun] loaded: scale "+s.toFixed(3)+", clips: "+NUN.names.join(", "));
@@ -494,7 +497,7 @@ function nunAct(n){if(NUN.acts[n])return NUN.acts[n];const c=NUN.clips[n];if(!c)
 function nunPlay(n,fade=.25,ts=1,once=false){
  if(!NUN.ok)return;
  if(!NUN.clips[n])n="idle1";
- const a=nunAct(n);if(!a)return;
+ const a=nunAct(n);if(!a)return;ts*=(NUN.tsMul&&NUN.tsMul[n])||1;
  if(NUN.cur==n&&!once){a.setEffectiveTimeScale(ts);return}
  a.reset();a.setEffectiveTimeScale(ts);a.setEffectiveWeight(1);
  a.setLoop(once?THREE.LoopOnce:THREE.LoopRepeat,Infinity);a.clampWhenFinished=once;
@@ -3484,9 +3487,27 @@ function spAxis(pts){const c=new THREE.Vector3();pts.forEach(p=>c.add(p));c.mult
  const sp=(t0,t1)=>{let s=0,n=0;for(const p of pts){const d=p.clone().sub(c),t=d.dot(a);if(t>=t0&&t<=t1){s+=d.addScaledVector(a,-t).length();n++}}return n?s/n:0};
  const L=hi-lo;if(sp(lo,lo+L*.2)>sp(hi-L*.2,hi)){a.negate();const t=lo;lo=-hi;hi=-t}
  return{c,a,lo,hi,L}}   /* a points from the thin end (grip) to the fat end */
+/* new nun model: no hammer mesh, so the bat goes straight into her right hand bone (handle along the forearm->hand line, head pointing down/out) */
+function spNunBatHand(){const hand=NUN.handR;if(!hand||!hand.parent||NUN.bat)return;
+ const bat=QST.asset.bat.clone(true);bat.updateMatrixWorld(true);const Q=[],v=new THREE.Vector3();bat.traverse(o=>{if(o.isMesh){const p=o.geometry.attributes.position;for(let i=0;i<p.count;i+=2)Q.push(v.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld).clone())}});
+ const Bx=spAxis(Q);hand.updateWorldMatrix(true,true);
+ /* hand's own long axis: from the hand bone to its middle finger */
+ let tipB=null;hand.traverse(o=>{if(o.isBone&&/middle_01/.test(o.name))tipB=o});const hp=hand.getWorldPosition(new THREE.Vector3());const tp=tipB?tipB.getWorldPosition(new THREE.Vector3()):hp.clone().add(new THREE.Vector3(0,-.1,0));
+ const inv=new THREE.Matrix4().copy(hand.matrixWorld).invert();const hl=hp.clone().applyMatrix4(inv),tl=tp.clone().applyMatrix4(inv),fing=tl.clone().sub(hl).normalize();
+ const hs=new THREE.Vector3();hand.getWorldScale(hs);const sc=.82/Bx.L/hs.x;
+ /* bat axis across the palm: perpendicular to the fingers, choose the side that points the barrel downward in rest pose */
+ let side=new THREE.Vector3(0,0,1);if(Math.abs(side.dot(fing))>.8)side.set(1,0,0);side.addScaledVector(fing,-side.dot(fing)).normalize();
+ const q=new THREE.Quaternion().setFromUnitVectors(Bx.a,side);const g=new THREE.Group;g.add(bat);g.quaternion.copy(q);g.scale.setScalar(sc);
+ const grip=Bx.c.clone().addScaledVector(Bx.a,Bx.lo+Bx.L*.1),centre=hl.clone().lerp(tl,.55);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc));
+ hand.add(g);hand.updateWorldMatrix(true,true);
+ /* barrel should hang below the grip: test, flip if it points up */
+ const barrel=Bx.c.clone().addScaledVector(Bx.a,Bx.hi);const bw=g.localToWorld(barrel.clone()),gw=g.localToWorld(grip.clone());
+ if(bw.y>gw.y){q.premultiply(new THREE.Quaternion().setFromAxisAngle(fing,Math.PI));g.quaternion.copy(q);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc))}
+ bat.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;[].concat(o.material).forEach(m=>{m.transparent=false;m.alphaTest=.4;m.depthWrite=true;if(m.emissive)m.emissiveIntensity=.12;m.envMapIntensity=.4;m.needsUpdate=true})}});
+ NUN.bat=g;console.log("[nun] bat in hand")}
 function spNunBat(){
  if(NUN.batDone||!NUN.ok||!NUN.g||!QST.asset||!QST.asset.bat)return;NUN.batDone=true;
- try{let hm=null;NUN.g.traverse(o=>{if(o.isMesh&&/hammer/i.test(o.name))hm=o});if(!hm)return;
+ try{let hm=null;NUN.g.traverse(o=>{if(o.isMesh&&/hammer/i.test(o.name))hm=o});if(!hm){spNunBatHand();return}
   const host=hm.parent;host.updateWorldMatrix(true,true);const inv=new THREE.Matrix4().copy(host.matrixWorld).invert();
   const P=[],v=new THREE.Vector3();const pa=hm.geometry.attributes.position;hm.updateWorldMatrix(true,false);for(let i=0;i<pa.count;i++)P.push(v.fromBufferAttribute(pa,i).applyMatrix4(hm.matrixWorld).applyMatrix4(inv).clone());
   const H=spAxis(P);
