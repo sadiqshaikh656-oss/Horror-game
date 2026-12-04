@@ -3894,8 +3894,47 @@ function spMats(){
  /* the user's oak planks texture: table only */
  try{const oa=QST.asset.oakm;let om=null;oa.traverse(o=>{if(o.isMesh)om=o.material});if(om){M.oak=S({map:om.map,normalMap:om.normalMap||null,roughness:.62,envMapIntensity:.15});if(M.oak.map){M.oak.map.wrapS=M.oak.map.wrapT=THREE.RepeatWrapping;M.oak.map.anisotropy=8}M.oak.normalMap=null;}}catch(e){}
  if(!M.oak)M.oak=M.walnut;
+ /* better wood: real grain maps with relief, satin varnish (clearcoat) */
+ try{const P=(o)=>new THREE.MeshPhysicalMaterial(Object.assign({metalness:0,envMap:env,envMapIntensity:.18,clearcoat:.35,clearcoatRoughness:.35},o));
+  const wn=spWood(41,{a:[58,36,22],b:[22,12,7],c:"#d8cfc6",planks:3,rings:7});M.walnut=P({map:wn.map,bumpMap:wn.bump,bumpScale:.0025,roughness:.62,clearcoat:0,envMapIntensity:0,color:0xfff2e6});
+  const mh=spWood(57,{a:[112,46,28],b:[52,18,10],planks:2,rings:8});M.mahog=P({map:mh.map,bumpMap:mh.bump,bumpScale:.002,roughness:.42,clearcoat:.6,clearcoatRoughness:.22});
+  const ok=spWood(73,{a:[168,126,82],b:[104,70,40],c:"#e8dccb",planks:4,rings:10});M.cab=P({map:ok.map,bumpMap:ok.bump,bumpScale:.002,roughness:.5,clearcoat:.4,clearcoatRoughness:.3,color:0xcabdb0});
+  if(M.oak&&M.oak.map&&M.oak!==M.walnut){M.oak=P({map:M.oak.map,bumpMap:M.oak.map,bumpScale:.0018,roughness:.5,clearcoat:.45,clearcoatRoughness:.28,color:0xe2d6c8})}
+  M.door=P({map:M.door.map,bumpMap:M.door.bumpMap,bumpScale:.006,roughness:.48,clearcoat:.25,clearcoatRoughness:.4,envMapIntensity:.15});
+  M.trim=P({map:M.trim.map,bumpMap:M.trim.bumpMap,bumpScale:.004,roughness:.5,clearcoat:.2,clearcoatRoughness:.4});M.trimH=P({map:M.trimH.map,bumpMap:M.trimH.bumpMap,bumpScale:.004,roughness:.5,clearcoat:.2,clearcoatRoughness:.4})
+ }catch(e){console.error("[spawn] wood",e)}
  return SPN.M=M
 }
+/* realistic wood: warped growth rings (flat-sawn cathedral figure), long fibres, open pores, plank-to-plank colour shifts, varnish wear.
+   returns {map, bump} canvases-as-textures; grain runs along u */
+function spWood(seed,o){const S=touch?512:1024,n=spVN(seed),n2=spVN(seed+7),Rw=sgRnd(seed);
+ const cv=document.createElement("canvas");cv.width=cv.height=S;const x=cv.getContext("2d"),id=x.createImageData(S,S),D=id.data;
+ const bc=document.createElement("canvas");bc.width=bc.height=S;const bx=bc.getContext("2d"),bd=bx.createImageData(S,S),B=bd.data;
+ const A=o.a,Bc=o.b,Cc=o.c,PL=o.planks||1,RF=o.rings||9;
+ const plank=[];for(let i=0;i<PL;i++)plank.push({t:(Rw()-.5)*.16,off:Rw()*40,sc:.8+Rw()*.5});
+ for(let py=0;py<S;py++){const v=py/S,pi=Math.min(PL-1,Math.floor(v*PL)),P=plank[pi],vl=v*PL-pi;
+  for(let px=0;px<S;px++){const u=px/S;
+   const warp=spFbm(n,u*3+P.off,vl*2,4)*1.6+Math.sin(u*6.283*1.0+P.off)*.08;
+   /* cathedral: rings as distance from a slowly wandering centre line */
+   const d=Math.abs(vl-.5+ (spFbm(n2,u*1.3+P.off,.5,3)-.5)*.6)*RF*P.sc+warp*1.4+u*.6;
+   const r=d-Math.floor(d),late=Math.pow(Math.min(1,r*1.6),3)*(r<.75?1:Math.max(0,1-(r-.75)*4));
+   const fib=spFbm(n2,u*90,vl*S*.35/PL,2);
+   let k=.55*late+.25*fib+.2*spFbm(n,u*8,vl*30,2);
+   const t=P.t+(spFbm(n2,u*2,vl*3+P.off,2)-.5)*.12;
+   let rr=A[0]+(Bc[0]-A[0])*k,gg=A[1]+(Bc[1]-A[1])*k,b2=A[2]+(Bc[2]-A[2])*k;
+   rr*=1+t;gg*=1+t;b2*=1+t;
+   const pore=(Rw()<(.012+late*.03))?.55:1;
+   /* edges of each plank: a thin dark seam */
+   const seam=PL>1&&(vl<.006||vl>.994)?.45:1;
+   const wear=1-.12*Math.max(0,spFbm(n,u*4,v*4,3)-.55)*3;
+   const m=pore*seam*wear;const i4=(py*S+px)*4;
+   D[i4]=Math.min(255,rr*m);D[i4+1]=Math.min(255,gg*m);D[i4+2]=Math.min(255,b2*m);D[i4+3]=255;
+   const bv=150-70*late-40*(1-pore)-90*(1-seam)+fib*30;B[i4]=B[i4+1]=B[i4+2]=Math.max(0,Math.min(255,bv));B[i4+3]=255}}
+ x.putImageData(id,0,0);bx.putImageData(bd,0,0);
+ if(Cc){x.globalCompositeOperation="multiply";const g=x.createLinearGradient(0,0,S,0);g.addColorStop(0,Cc);g.addColorStop(.5,"#ffffff");g.addColorStop(1,Cc);x.fillStyle=g;x.fillRect(0,0,S,S);x.globalCompositeOperation="source-over"}
+ const map=new THREE.CanvasTexture(cv),bump=new THREE.CanvasTexture(bc);
+ map.encoding=THREE.sRGBEncoding;for(const t of[map,bump]){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.generateMipmaps=true}
+ return{map,bump}}
 function spMatFor(n){const M=spMats();
  if(/^Wall_Mesh/.test(n))return M.wall;if(n=="Cube")return M.ceil;if(n=="Cube001")return M.floor;
  if(n=="Cube002")return M.blanket;if(n=="Cube010")return M.ticking;if(n=="Cube011")return M.linen;if(/^Cube00[2-9]$/.test(n))return M.enamel;
