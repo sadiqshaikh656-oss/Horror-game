@@ -3894,14 +3894,13 @@ function spMats(){
  /* the user's oak planks texture: table only */
  try{const oa=QST.asset.oakm;let om=null;oa.traverse(o=>{if(o.isMesh)om=o.material});if(om){M.oak=S({map:om.map,normalMap:om.normalMap||null,roughness:.62,envMapIntensity:.15});if(M.oak.map){M.oak.map.wrapS=M.oak.map.wrapT=THREE.RepeatWrapping;M.oak.map.anisotropy=8}M.oak.normalMap=null;}}catch(e){}
  if(!M.oak)M.oak=M.walnut;
- /* better wood: real grain maps with relief, satin varnish (clearcoat) */
- try{const P=(o)=>new THREE.MeshPhysicalMaterial(Object.assign({metalness:0,envMap:env,envMapIntensity:.18,clearcoat:.35,clearcoatRoughness:.35},o));
-  const wn=spWood(41,{a:[58,36,22],b:[22,12,7],c:"#d8cfc6",planks:3,rings:7});M.walnut=P({map:wn.map,bumpMap:wn.bump,bumpScale:.0025,roughness:.62,clearcoat:0,envMapIntensity:0,color:0xfff2e6});
-  const mh=spWood(57,{a:[112,46,28],b:[52,18,10],planks:2,rings:8});M.mahog=P({map:mh.map,bumpMap:mh.bump,bumpScale:.002,roughness:.42,clearcoat:.6,clearcoatRoughness:.22});
-  const ok=spWood(73,{a:[168,126,82],b:[104,70,40],c:"#e8dccb",planks:4,rings:10});M.cab=P({map:ok.map,bumpMap:ok.bump,bumpScale:.002,roughness:.5,clearcoat:.4,clearcoatRoughness:.3,color:0xcabdb0});
-  if(M.oak&&M.oak.map&&M.oak!==M.walnut){M.oak=P({map:M.oak.map,bumpMap:M.oak.map,bumpScale:.0018,roughness:.5,clearcoat:.45,clearcoatRoughness:.28,color:0xe2d6c8})}
-  M.door=P({map:M.door.map,bumpMap:M.door.bumpMap,bumpScale:.006,roughness:.48,clearcoat:.25,clearcoatRoughness:.4,envMapIntensity:.15});
-  M.trim=P({map:M.trim.map,bumpMap:M.trim.bumpMap,bumpScale:.004,roughness:.5,clearcoat:.2,clearcoatRoughness:.4});M.trimH=P({map:M.trimH.map,bumpMap:M.trimH.bumpMap,bumpScale:.004,roughness:.5,clearcoat:.2,clearcoatRoughness:.4})
+ /* better wood: real grain, matte oiled finish (no metallic shine, no clearcoat, no edge sparkles) */
+ try{const P=(o)=>new THREE.MeshStandardMaterial(Object.assign({metalness:0,envMap:env,envMapIntensity:.03},o));
+  const wn=spWood(41,{a:[58,36,22],b:[22,12,7],c:"#d8cfc6",planks:3,rings:7});M.walnut=P({map:wn.map,roughness:.86,envMapIntensity:0,color:0xfff2e6});
+  const mh=spWood(57,{a:[112,46,28],b:[52,18,10],planks:2,rings:8});M.mahog=P({map:mh.map,roughness:.78});
+  const ok=spWood(73,{a:[168,126,82],b:[104,70,40],c:"#e8dccb",planks:4,rings:10});M.cab=P({map:ok.map,roughness:.8,color:0xcabdb0});
+  if(M.oak&&M.oak.map&&M.oak!==M.walnut){M.oak=P({map:M.oak.map,roughness:.8,color:0xe2d6c8})}
+  M.door=P({map:M.door.map,bumpMap:M.door.bumpMap,bumpScale:.004,roughness:.62,envMapIntensity:.08});
  }catch(e){console.error("[spawn] wood",e)}
  return SPN.M=M
 }
