@@ -3141,7 +3141,8 @@ function pwZone(){
 /* called right after the game's lamp update each frame */
 function pwDark(dt){
  try{const w=RR.inside?.22:.6;FOGU.uBD.value+=(w-FOGU.uBD.value)*Math.min(1,dt*3)}catch(e){}
- try{if(!RR.hc0)RR.hc0=[HEMI.color.clone(),HEMI.groundColor.clone()];const k=Math.min(1,dt*3);if(RR.inside){HEMI.color.lerp(_pv1.set(0,0,0)&&new THREE.Color(0xd9d0c2),k);HEMI.groundColor.lerp(new THREE.Color(0x3a332c),k)}else{HEMI.color.lerp(RR.hc0[0],k);HEMI.groundColor.lerp(RR.hc0[1],k)}}catch(e){}
+ try{if(!RR.hc0)RR.hc0=[HEMI.color.clone(),HEMI.groundColor.clone()];const k=Math.min(1,dt*3),gk=typeof ghLightK=="function"?ghLightK():1;if(RR.inside&&gk<.5){HEMI.color.lerp(new THREE.Color(0x15161c),Math.min(1,dt*8));HEMI.groundColor.lerp(new THREE.Color(0x050506),Math.min(1,dt*8))}else if(RR.inside){HEMI.color.lerp(_pv1.set(0,0,0)&&new THREE.Color(0xd9d0c2),k);HEMI.groundColor.lerp(new THREE.Color(0x3a332c),k)}else{HEMI.color.lerp(RR.hc0[0],k);HEMI.groundColor.lerp(RR.hc0[1],k)}}catch(e){}
+ try{const gk=typeof ghLightK=="function"?ghLightK():1;if(gk<1)lamps.forEach(l=>{const q=l.position;if(q.x>13.8&&q.x<20.2&&q.z>9.8&&q.z<18.2&&q.y<-1)l.intensity*=gk})}catch(e){}
  if((PWS.sdT=(PWS.sdT||0)-dt)<=0){PWS.sdT=2;try{grp.traverse(o=>{if(o.isMesh&&/^stair_/.test(o.name)&&!o.material.userData.dim){const m=o.material;m.userData.dim=1;const k={stair_tread:.5,stair_riser:.55,stair_land:.62,stair_nose:.45,stair_side:.7,stair_slab:.7,stair_skirt:.6,stair_wall:.8}[o.name]||.7;m.color.multiplyScalar(k);if(m.envMapIntensity!=null)m.envMapIntensity*=.4}})}catch(e){}}
  return;
  const z=pwZone();if(!z||st!="play"||P.pos.y<-1.5){PWS.dk=0;return}
@@ -3343,7 +3344,7 @@ function rrBuild(){
      const hold=new THREE.Mesh(new THREE.BoxGeometry(alongX?.07:.05,.05,alongX?.05:.07),hm);hold.position.set(cx+(alongX?s*len/2:0)+nx*.05,ty,cz+(alongX?0:s*len/2)+nz*.05);g.add(hold)}
     /* soft glow halo on the tiles behind the tube */
     {const t=qCanvasTex(256,128,(x,w,h)=>{const gr=x.createRadialGradient(w/2,h/2,4,w/2,h/2,w/2);gr.addColorStop(0,"rgba(255,250,240,.38)");gr.addColorStop(.45,"rgba(250,245,235,.12)");gr.addColorStop(1,"rgba(250,245,235,0)");x.fillStyle=gr;x.fillRect(0,0,w,h)},1);
-     const gm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});const gp=new THREE.Mesh(new THREE.PlaneGeometry(len*1.4,.9),gm);
+     const gm=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false});(RR.halo=RR.halo||[]).push(gm);const gp=new THREE.Mesh(new THREE.PlaneGeometry(len*1.4,.9),gm);
      gp.position.set(cx+nx*.012,ty+.22,cz+nz*.012);gp.rotation.y=Math.atan2(nx,nz);g.add(gp)}
     if(!HOSP.lights.some(l=>l.rr)){const L1=[cx+nx*.35,ty-.05,cz+nz*.35,0,2.6,7.5,0xfff2e0];L1.rr=1;const L2=[(X0+X1)/2,Y+2.3,(Z0+Z1)/2+1.2,1,.45,8,0xf0e6d6];L2.rr=1;HOSP.lights.push(L1,L2)}
     RR.mirrorLight=[cx,cz,nx,nz]}}
@@ -3379,7 +3380,7 @@ function rrStep(dt){
  if(!RR.lt||!RR.g||!RR.g.parent)return;
  const near=Math.abs(P.pos.y-BSM.Y)<1.5&&P.pos.x>12&&P.pos.x<21&&P.pos.z>8&&P.pos.z<19;
  const f=Math.sin(T*23)*Math.sin(T*7.7)>.55||Math.random()<.02?.08:1;
- RR.lt.intensity=near?1.6*f:0;for(const m of RR.lm)m.emissiveIntensity=.9*f
+ const gk=typeof ghLightK=="function"?ghLightK():1;RR.lt.intensity=near?1.6*f*gk:0;for(const m of RR.lm)m.emissiveIntensity=.9*f*gk;if(RR.tube)for(const m of RR.tube)m.color.setRGB(2.6*gk,2.7*gk,2.7*gk);if(RR.halo)for(const m of RR.halo)m.opacity=gk
 }
 /* =====================================================================
    THE CLOWN: his own AI, separate from the nun.
@@ -3544,14 +3545,14 @@ function clStep(dt){
    she rushes -> her face in yours. The player is held in place (and turned to her) for the whole scare.
    Trigger: after taking the padlock key, opening the washroom door (it slams shut when the key is taken).
    ===================================================================== */
-const GH={ready:false,loading:false,g:null,inner:null,mx:null,acts:{},head:null,on:false,t:0,used:false,ph:0,hold:null,h:1.95};
+const GH={ready:false,loading:false,g:null,inner:null,mx:null,acts:{},head:null,on:false,t:0,used:false,ph:0,hold:null,h:2.15};
 function ghLoad(){
  if(GH.loading)return;GH.loading=true;const el=$("ghostglb");if(!el){console.warn("[ghost] asset missing");return}
  let buf;try{buf=b64buf(el.textContent);el.textContent=""}catch(e){console.error("[ghost] decode",e);return}
  new THREE.GLTFLoader().parse(buf,"",g=>{try{
   const sc=g.scene;sc.updateMatrixWorld(true);
   let top=-1e9,bot=1e9,hd=null;const v=new THREE.Vector3();
-  sc.traverse(o=>{if(!o.isBone)return;o.getWorldPosition(v);if(/^Head_end/.test(o.name))top=Math.max(top,v.y);if(/^Head_06$|^Head_\d+$/.test(o.name))hd=o;bot=Math.min(bot,v.y)});
+  sc.traverse(o=>{if(!o.isBone)return;o.getWorldPosition(v);if(/^Head_end/.test(o.name)){top=Math.max(top,v.y);GH.headEnd=o}if(/^Head_06$|^Head_\d+$/.test(o.name))hd=o;bot=Math.min(bot,v.y)});
   if(top<-1e8){const b=new THREE.Box3().setFromObject(sc);top=b.max.y;bot=b.min.y}
   const k=GH.h/Math.max(.01,top-bot);const inner=new THREE.Group;inner.add(sc);sc.scale.multiplyScalar(k);sc.position.y=-bot*k;
   sc.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;
@@ -3562,6 +3563,7 @@ function ghLoad(){
     else{m.transparent=false;m.depthWrite=true}
     if(m.map&&"emissive" in m){m.emissiveMap=m.map;m.emissive=new THREE.Color(0,0,0);(GH.em=GH.em||[]).push(m)}
     if(m.color)m.color.multiplyScalar(.85);m.roughness=Math.max(m.roughness||.7,.55);m.needsUpdate=true})});
+  if(hd){GH.hq0=hd.getWorldQuaternion(new THREE.Quaternion())} /* bind pose: head facing straight ahead */
   const G=new THREE.Group;G.add(inner);G.visible=false;scene.add(G);GH.g=G;GH.inner=inner;GH.head=hd;
   GH.mx=new THREE.AnimationMixer(sc);
   for(const c of g.animations){const n=c.name.replace(/^Armature\|/,"").toLowerCase().replace(/\s+/g,"");GH.acts[n]=GH.mx.clipAction(c)}
@@ -3570,59 +3572,90 @@ function ghLoad(){
   try{G.visible=true;G.position.set(0,-50,0);R.compile(scene,cam);G.visible=false}catch(e){}
   GH.ready=true;console.log("[ghost] ready, clips: "+Object.keys(GH.acts).join(", "))}catch(e){console.error("[ghost]",e)}},e=>console.error("[ghost] glb",e))
 }
+/* her eyes: 45% of the way from the head joint (base of skull) to the top of the head, a little forward; group-local while she is at the origin */
+function ghEye(out){if(!GH.head){return out.set(0,1.9,0)}GH.head.getWorldPosition(out);if(GH.headEnd){const e=GH.headEnd.getWorldPosition(_pv3);out.lerp(e,.45)}return out}
 function ghAllOff(){for(const k in GH.acts){const a=GH.acts[k];a.enabled=false;a.setEffectiveWeight(0)}}
 function ghPlay(n,ts,t0){const a=GH.acts[n];if(!a)return null;ghAllOff();a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(t0!=null)a.time=t0;a.timeScale=ts;return a}
-/* where she stands: out in the corridor beyond the washroom door, on the line through the door */
+/* where she stands: right outside the washroom door, on the line through it, feet on the floor */
 function ghScare(why){
  if(!GH.ready||GH.on)return false;
  const D=RR.door;let wx,wz;
- if(why=="door"&&D){const cx=(D.x0+D.x1)/2,sgn=P.pos.z>D.z?-1:1;let free=1.2;for(let s=1.2;s<=4.2;s+=.2){if(!nlFree(typeof plLayer=="function"?plLayer():1,cx,D.z+sgn*s))break;free=s}
-  wx=cx;wz=D.z+sgn*Math.max(1.2,free-.3)}
- else{const f=_nC.set(0,0,-1).applyQuaternion(cam.quaternion);f.y=0;f.normalize();wx=cam.position.x+f.x*3.5;wz=cam.position.z+f.z*3.5}
+ if(why=="door"&&D){const cx=(D.x0+D.x1)/2,sgn=P.pos.z>D.z?-1:1;wx=cx;wz=D.z+sgn*.62}
+ else{const f=_nC.set(0,0,-1).applyQuaternion(cam.quaternion);f.y=0;f.normalize();wx=cam.position.x+f.x*1.6;wz=cam.position.z+f.z*1.6}
  const f=new THREE.Vector3(wx-cam.position.x,0,wz-cam.position.z);GH.d0=f.length();f.normalize();
- GH.on=true;GH.t=why=="door"?-.4:0;GH.ph=0;GH.f=f;GH.o=cam.position.clone();GH.wp=new THREE.Vector3(wx,0,wz);GH.wp2=null;GH.y0=Math.abs(P.pos.y-BSM.Y)<1.2?BSM.Y:0;
- GH.hold={x:P.pos.x,z:P.pos.z};GH.g.visible=true;ghPlay("stalking1",.35);
+ GH.on=true;GH.t=why=="door"?-.35:0;GH.ph=0;GH.f=f;GH.wp=new THREE.Vector3(wx,0,wz);GH.y0=Math.abs(P.pos.y-BSM.Y)<1.2?BSM.Y:0;GH.jit=0;GH.jq=[0,0,0];
+ GH.hold={x:P.pos.x,z:P.pos.z};GH.g.visible=true;GH.g.rotation.set(0,0,0);ghPlay("stalking1",.12);
  try{clHide(40)}catch(e){}
- try{nsbPlay("riser",.55)}catch(e){}
  return true
 }
+/* the scare, beat by beat (t starts at -0.35 while the door swings open):
+   -0.35..0.95  she is just THERE in the doorway, tall, still, head cocked; silence, then a low riser; your torch starts to fail
+    0.95..1.12  black. nothing.
+    1.12..2.40  she is bent over you, face in yours, head twitching; two screams + hit, red flash, shake, glitch
+    2.40..2.80  cut to black, then you are let go */
 function ghStep(dt){
  if(!GH.ready){if(!GH.loading&&T>4)ghLoad();return}
- if(st=="play"&&GH.lastSt!="play"&&GH.lastSt!="pause"&&!GH.on){GH.used=false}
+ if(st=="play"&&GH.lastSt!="play"&&GH.lastSt!="pause"&&!GH.on){GH.used=false;GH.darkT=null}
  GH.lastSt=st;
+ try{ghRoom(dt)}catch(e){}
  if(!GH.on)return;
  GH.t+=dt;const t=GH.t,f=GH.f;
- const T1=.85,T2=1.15,T3=1.75,T4=2.25,T5=2.8;
- /* the player is frozen to the spot and his head is turned to her */
+ const T1=.95,T2=1.12,T3=2.4,T4=2.8;
  if(GH.hold){P.pos.x=GH.hold.x;P.pos.z=GH.hold.z;vX=vZ=0}
- if(t>=T1&&GH.ph==0){GH.ph=1;pwBlack(1);try{snd("click",.5)}catch(e){}}
- if(t>=T2&&GH.ph==1){GH.ph=2;pwBlack(0);GH.dn=Math.min(2.2,GH.d0*.5);ghPlay("chasing",0,GH.bestT||0)}
- if(GH.ph==2){pwBlack(Math.random()<.18?1:0)}
- if(t>=T3&&GH.ph==2){GH.ph=3;pwBlack(0);const a=GH.acts.chasing;if(a)a.timeScale=1.9}
- if(t>=T4-.05&&GH.ph==3){GH.ph=4;const k=["js1","js2","js3","js4"][Math.random()*4|0];try{nsbPlay(k,1.2);nsbPlay("hit",.95)}catch(e){}NUN.flash=.45;try{S.vib&&navigator.vibrate&&navigator.vibrate([250,40,350])}catch(e){}
-  const a=GH.acts.chasing;if(a&&GH.bestT!=null){a.time=GH.bestT;a.timeScale=0}}
- /* cold glow on her so the face reads in your torch-less dark: faint when she stands, strong in your face */
- {const e=GH.ph>=4?.55:GH.ph==3?.32:GH.ph==2?.12:.06;for(const m of GH.em||[])m.emissive.setRGB(e*.85,e*.9,e)}
+ if(t>=0&&!GH.rs){GH.rs=1;try{nsbPlay("riser",.75)}catch(e){}}
+ if(GH.ph==0&&t>.45){pwBlack(Math.random()<(t-.45)*.7?1:0)}
+ if(t>=T1&&GH.ph==0){GH.ph=1;pwBlack(1);try{snd("click",.6)}catch(e){}}
+ if(t>=T2&&GH.ph==1){GH.ph=2;pwBlack(0);ghPlay("chasing",0,GH.bestT||0);
+  const k=["js1","js2","js3","js4"],a=Math.random()*4|0;try{nsbPlay(k[a],1.3);nsbPlay(k[(a+2)%4],.9,.82);nsbPlay("hit",1)}catch(e){}
+  NUN.flash=.6;try{dmgF=1}catch(e){}try{S.vib&&navigator.vibrate&&navigator.vibrate([300,40,200,40,400])}catch(e){}}
+ if(t>=T3&&GH.ph==2){GH.ph=3;pwBlack(1);GH.g.visible=false}
+ {const e=GH.ph==2?.6:.09;for(const m of GH.em||[])m.emissive.setRGB(e*.85,e*.9,e)}
  GH.mx.update(dt);
- if(GH.ph==2&&!GH.wp2){GH.wp2=new THREE.Vector3(GH.o.x+f.x*(GH.d0-GH.dn),0,GH.o.z+f.z*(GH.d0-GH.dn))}
- let x,z;
- if(GH.ph<2){x=GH.wp.x;z=GH.wp.z}
- else if(GH.ph==2){x=GH.wp2.x;z=GH.wp2.z}
- else{const tx=cam.position.x,tz=cam.position.z,vx=GH.wp2.x-tx,vz=GH.wp2.z-tz,vl=Math.hypot(vx,vz)||1,ux=vx/vl,uz=vz/vl;
-  const dd=GH.ph==3?Math.max(.75,vl-(vl-.75)*Math.pow(clamp((t-T3)/(T4-T3),0,1),1.15)):.75-Math.min(.1,(t-T4)*.35);x=tx+ux*dd;z=tz+uz*dd}
- const wy=Math.atan2(x-cam.position.x,z-cam.position.z);yaw+=Math.atan2(Math.sin(wy-yaw),Math.cos(wy-yaw))*Math.min(1,dt*(GH.ph>=3?14:6));
- pitch+=(0-pitch)*Math.min(1,dt*4);
- GH.g.position.set(x,GH.y0,z);GH.g.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z);
- GH.g.rotation.z=GH.ph==0?.06+Math.sin(t*.9)*.05:GH.ph==2?.1:0;
- if(GH.ph==4&&GH.head){const a=GH.acts.chasing;if(a)a.time=(GH.bestT||0)+Math.sin(t*44)*.014;GH.mx.update(0);GH.g.updateMatrixWorld(true);GH.head.getWorldPosition(_pv1);
-  GH.g.position.y+=Math.max(-.6,Math.min(.6,cam.position.y-.12-_pv1.y));
-  shake=Math.max(shake,.09);try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=Math.random()<.35?.32:.05}catch(e){}NUN.fear=Math.max(NUN.fear,1)}
- if(t>=T5){GH.on=false;GH.hold=null;GH.g.visible=false;ghAllOff();for(const m of GH.em||[])m.emissive.setRGB(0,0,0);try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=0}catch(e){}pwBlack(1);setTimeout(()=>pwBlack(0),220)}
+ let x=GH.wp.x,z=GH.wp.z,lean=0;
+ if(GH.ph==2){
+  /* bent over you: she leans from the ankles so her face comes down to yours, feet stay on the floor */
+  lean=0;GH.g.rotation.set(0,0,0);GH.g.position.set(0,0,0);GH.g.updateMatrixWorld(true);
+  ghEye(_pv1);
+  const want=.46;x=cam.position.x+f.x*(want+_pv1.z);z=cam.position.z+f.z*(want+_pv1.z)}
+ /* in your face only her face fills the view: drop her so her eyes are level with yours (never lifted off the floor) */
+ let yo=0;if(GH.ph==2){ghEye(_pv1);yo=clamp(cam.position.y-(GH.y0+_pv1.y),-.8,0)}
+ GH.g.position.set(x,GH.y0+yo,z);GH.g.rotation.order="YXZ";GH.g.rotation.y=Math.atan2(cam.position.x-x,cam.position.z-z);GH.g.rotation.x=lean;
+ GH.g.rotation.z=GH.ph==0?.05:0;
+ GH.g.updateMatrixWorld(true);
+ /* head: cocked while she waits; in your face it is turned to look straight down into your eyes, twitching violently */
+ if(GH.head){const H=GH.head;
+  const rot=(axis,ang)=>{if(!ang)return;const pq=H.parent.getWorldQuaternion(_pq1);const qW=_pq2.setFromAxisAngle(axis,ang);const loc=_pq3.copy(pq).invert().multiply(qW).multiply(pq);H.quaternion.premultiply(loc);H.updateMatrixWorld(true)};
+  const right=_pv3.set(1,0,0).applyQuaternion(GH.g.quaternion).normalize();
+  if(GH.ph==0){rot(new THREE.Vector3().copy(cam.position).sub(H.getWorldPosition(new THREE.Vector3())).setY(0).normalize(),.38)}
+  else if(GH.ph==2){H.getWorldPosition(_pv1);const down=Math.atan2(_pv1.y-cam.position.y,Math.max(.15,Math.hypot(_pv1.x-cam.position.x,_pv1.z-cam.position.z)));
+   if(GH.hq0){const pq=H.parent.getWorldQuaternion(_pq1);const want=_pq2.copy(GH.g.quaternion).multiply(GH.hq0);H.quaternion.copy(pq.invert().multiply(want));H.updateMatrixWorld(true)}
+   GH.jit-=dt;if(GH.jit<=0){GH.jit=.03+Math.random()*.05;GH.jq=[(Math.random()-.5)*.22,(Math.random()-.5)*.18,(Math.random()-.5)*.3]}
+   rot(right.clone(),GH.jq[0]);rot(new THREE.Vector3(0,1,0),GH.jq[1]);rot(new THREE.Vector3().copy(cam.position).sub(_pv1).normalize(),GH.jq[2])}}
+ /* look at her face */
+ const hp=GH.head?GH.head.getWorldPosition(_pv2):_pv2.set(x,GH.y0+1.9,z);
+ const wy=Math.atan2(hp.x-cam.position.x,hp.z-cam.position.z),hd=Math.hypot(hp.x-cam.position.x,hp.z-cam.position.z);
+ yaw+=Math.atan2(Math.sin(wy-yaw),Math.cos(wy-yaw))*Math.min(1,dt*(GH.ph==2?18:5));
+ const wp=-Math.atan2(hp.y-cam.position.y,Math.max(.2,hd))*.85;pitch+=(wp-pitch)*Math.min(1,dt*(GH.ph==2?14:2.5));
+ if(GH.ph==2){shake=Math.max(shake,.13);try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=Math.random()<.22?.3:.03}catch(e){}NUN.fear=Math.max(NUN.fear,1);try{dmgF=Math.max(dmgF,.35)}catch(e){}}
+ if(t>=T4){GH.on=false;GH.rs=0;GH.hold=null;GH.g.visible=false;GH.g.rotation.set(0,0,0);ghAllOff();for(const m of GH.em||[])m.emissive.setRGB(0,0,0);try{if(fin&&fin.uniforms.glt)fin.uniforms.glt.value=0}catch(e){}pwBlack(1);setTimeout(()=>pwBlack(0),260)}
 }
-/* taking the padlock key: the washroom door slams shut behind you */
+/* the washroom: the door swings shut by itself once you are inside; after the key, the light dies */
+function ghRoom(dt){
+ const D=RR.door;if(!D)return;
+ const inside=!!RR.inside;
+ if(inside&&!GH.wasIn){GH.inAt=performance.now();GH.shut=false}
+ GH.wasIn=inside;
+ if(inside){const cx=(D.x0+D.x1)/2;
+  if(!GH.shut&&performance.now()-GH.inAt>900&&D.tgt==1&&Math.hypot(P.pos.x-cx,P.pos.z-D.z)>1.35&&!(NUN.st=="chase"||NUN.st=="attack")&&!(Math.abs(NUN.pos.y-BSM.Y)<1&&Math.hypot(NUN.pos.x-cx,NUN.pos.z-D.z)<1.6)){
+   GH.shut=true;D.tgt=0;try{snd("doorclose",1.15,{x:cx,z:D.z},0,.75)}catch(e){}setTimeout(()=>{try{nsbPlay("wknock",.55)}catch(e){}},420)}}
+}
+/* multiplier for the washroom light: flickers and dies after the key is taken */
+function ghLightK(){if(GH.darkT==null)return 1;const d=(performance.now()-GH.darkT)/1000;if(d<1.1)return Math.random()<.45-d*.3?1:.03;return 0}
+/* taking the padlock key: the light flickers out (and the door slams if it was still open) */
 function ghKeyTaken(){
- if(GH.used)return;const D=RR.door;if(!D)return;
- if(D.tgt){const cx=(D.x0+D.x1)/2;if(Math.hypot(P.pos.x-cx,P.pos.z-D.z)>1.3){D.tgt=0;try{snd("doorclose",1.2,{x:cx,z:D.z},0,.7)}catch(e){}try{nsbPlay("wknock",.8)}catch(e){}}}
+ if(GH.used)return;const D=RR.door;
+ if(GH.darkT==null){GH.darkT=performance.now();setTimeout(()=>{try{snd("click",.9)}catch(e){}try{nsbPlay("riser",.35,.7)}catch(e){}},1100)}
+ if(D&&D.tgt){const cx=(D.x0+D.x1)/2;if(Math.hypot(P.pos.x-cx,P.pos.z-D.z)>1.3){D.tgt=0;try{snd("doorclose",1.2,{x:cx,z:D.z},0,.7)}catch(e){}try{nsbPlay("wknock",.8)}catch(e){}}}
 }
 /* opening the washroom door with the key in hand -> the ghost */
 function ghDoorOpened(){
