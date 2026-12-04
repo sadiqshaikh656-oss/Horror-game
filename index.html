@@ -997,10 +997,9 @@ function nunCatch(){
  /* one blow only: if the swing that caught the player is still playing, let it finish instead of swinging again */
  if(!(NUN.cur=="attack"&&performance.now()-(NUN.atkAt||0)<1600))nunPlay("attack",.06,1.45,true);
  cmStop(true);
- const k=["js1","js2","js3","js4"][Math.random()*4|0];
- if(!nsbPlay(k,1.15))snd3("scream",1.3,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,.75,3);
- nsbPlay("hit",.9,1,.05);
- try{snd("thud",1)}catch(e){}
+ /* her blow: one short scream + the bat hit, nothing else */
+ if(!nsbPlay("fscr",1.25))nsbPlay("js1",1.1);
+ nsbPlay("hit",1.0,1,.05);
  jsShow(NUN.jsType);
  try{S.vib&&navigator.vibrate&&navigator.vibrate([200,60,300,60,400])}catch(e){}
  NUN.flash=NUN.jsType?1:.4;shake=.12
@@ -1099,7 +1098,7 @@ function nunStep(dt){
   /* keeps tracking for a moment after losing sight (Granny "knows" where you went) */
   if(NUN.lost<2){NUN.lx=P.pos.x;NUN.lz=P.pos.z;NUN.lL=plLayer();if(onStairs(P.pos.x,P.pos.z))NUN.lL=NUN.L?0:1}
   if(NUN.cool>0){NUN.cool-=dt;spd=NUN_WALK;nunMove(P.pos.x,P.pos.z,spd*.6,dt);break}
-  if(dy<.9&&(dist<1.3&&(NUN.see>0||dist<.95)||dist<1.85&&NUN.see>0&&!nunClear(P.pos.x,P.pos.z,.3,NUN.L))){NUN.st="attack";NUN.t=0;NUN.atkHit=false;NUN.grab=dist<1.05?{x:P.pos.x,z:P.pos.z}:null;NUN.vel=0;nunPlay("attack",.08,1.25,true);snd3("moan",.8,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,1.25);break}
+  if(dy<.9&&(dist<1.3&&(NUN.see>0||dist<.95)||dist<1.85&&NUN.see>0&&!nunClear(P.pos.x,P.pos.z,.3,NUN.L))){NUN.st="attack";NUN.t=0;NUN.atkHit=false;NUN.grab=dist<1.05?{x:P.pos.x,z:P.pos.z}:null;NUN.vel=0;nunPlay("attack",.08,1.25,true);break}
   const gd=Math.hypot(NUN.lx-NUN.pos.x,NUN.lz-NUN.pos.z)+(NUN.lL!==NUN.L?10:0);
   if(NUN.lost>10||(NUN.lost>2&&gd<1)){nunBuildSearch(NUN.lx,NUN.lz,NUN.lL);NUN.st="search";NUN.t=0;NUN.goal=null;break}
   spd=NUN.lost>2?NUN_RUN*.85:dist>12?NUN_RUN*1.07:NUN_RUN;
@@ -3631,7 +3630,7 @@ function ghStep(dt){
  if(GH.ph==0&&t>.45){pwBlack(Math.random()<(t-.45)*.7?1:0)}
  if(t>=T1&&GH.ph==0){GH.ph=1;pwBlack(1);try{snd("click",.6)}catch(e){}}
  if(t>=T2&&GH.ph==1){GH.ph=2;pwBlack(0);ghPlay("chasing",0,GH.bestT||0);
-  try{GH.scr=nsbPlay("gscream",1.45);nsbPlay("hit",1.1);if(!GH.scr)nsbPlay("js1",1.3)}catch(e){}
+  try{GH.scr=nsbPlay("fscr",1.45);nsbPlay("hit",1.0);if(!GH.scr)GH.scr=nsbPlay("js1",1.3)}catch(e){}
   NUN.flash=.6;try{dmgF=1}catch(e){}try{S.vib&&navigator.vibrate&&navigator.vibrate([300,40,200,40,400])}catch(e){}}
  if(t>=T3&&GH.ph==2){GH.ph=3;pwBlack(1);GH.g.visible=false}
  {const e=GH.ph==2?.6:.09;for(const m of GH.em||[])m.emissive.setRGB(e*.85,e*.9,e)}
