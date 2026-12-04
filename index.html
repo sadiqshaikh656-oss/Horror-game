@@ -3141,7 +3141,7 @@ function pwZone(){
 /* called right after the game's lamp update each frame */
 function pwDark(dt){
  try{const w=RR.inside?.22:.6;FOGU.uBD.value+=(w-FOGU.uBD.value)*Math.min(1,dt*3)}catch(e){}
- try{if(!RR.hc0)RR.hc0=[HEMI.color.clone(),HEMI.groundColor.clone()];const k=Math.min(1,dt*3),gk=typeof ghLightK=="function"?ghLightK():1;if(RR.inside&&gk<.5){HEMI.color.lerp(new THREE.Color(0x15161c),Math.min(1,dt*8));HEMI.groundColor.lerp(new THREE.Color(0x050506),Math.min(1,dt*8))}else if(RR.inside){HEMI.color.lerp(_pv1.set(0,0,0)&&new THREE.Color(0xd9d0c2),k);HEMI.groundColor.lerp(new THREE.Color(0x3a332c),k)}else{HEMI.color.lerp(RR.hc0[0],k);HEMI.groundColor.lerp(RR.hc0[1],k)}}catch(e){}
+ try{if(!RR.hc0)RR.hc0=[HEMI.color.clone(),HEMI.groundColor.clone()];const k=Math.min(1,dt*3),gk=typeof ghLightK=="function"?ghLightK():1;if(RR.inside&&GH.darkT!=null){const q=Math.min(1,gk);HEMI.color.setHex(0x0d0f14).lerp(_hcA.setHex(0xb8c4c0),q*.75);HEMI.groundColor.setHex(0x040405).lerp(_hcA.setHex(0x2c2a26),q*.75)}else if(RR.inside){HEMI.color.lerp(_pv1.set(0,0,0)&&new THREE.Color(0xd9d0c2),k);HEMI.groundColor.lerp(new THREE.Color(0x3a332c),k)}else{HEMI.color.lerp(RR.hc0[0],k);HEMI.groundColor.lerp(RR.hc0[1],k)}}catch(e){}
  try{const gk=typeof ghLightK=="function"?ghLightK():1;if(gk<1)lamps.forEach(l=>{const q=l.position;if(q.x>13.8&&q.x<20.2&&q.z>9.8&&q.z<18.2&&q.y<-1)l.intensity*=gk})}catch(e){}
  if((PWS.sdT=(PWS.sdT||0)-dt)<=0){PWS.sdT=2;try{grp.traverse(o=>{if(o.isMesh&&/^stair_/.test(o.name)&&!o.material.userData.dim){const m=o.material;m.userData.dim=1;const k={stair_tread:.5,stair_riser:.55,stair_land:.62,stair_nose:.45,stair_side:.7,stair_slab:.7,stair_skirt:.6,stair_wall:.8}[o.name]||.7;m.color.multiplyScalar(k);if(m.envMapIntensity!=null)m.envMapIntensity*=.4}})}catch(e){}}
  return;
@@ -3577,7 +3577,7 @@ function ghEye(out){if(!GH.head){return out.set(0,1.9,0)}GH.head.getWorldPositio
 function ghAllOff(){for(const k in GH.acts){const a=GH.acts[k];a.enabled=false;a.setEffectiveWeight(0)}}
 function ghPlay(n,ts,t0){const a=GH.acts[n];if(!a)return null;ghAllOff();a.reset();a.enabled=true;a.setEffectiveWeight(1);a.play();if(t0!=null)a.time=t0;a.timeScale=ts;return a}
 /* where she stands: right outside the washroom door, on the line through it, feet on the floor */
-function ghScare(why){ghCut(GH.vio,.05);GH.vio=null;
+function ghScare(why){
  if(!GH.ready||GH.on)return false;
  const D=RR.door;let wx,wz;
  if(why=="door"&&D){const cx=(D.x0+D.x1)/2,sgn=P.pos.z>D.z?-1:1;wx=cx;wz=D.z+sgn*.62}
@@ -3596,14 +3596,13 @@ function ghScare(why){ghCut(GH.vio,.05);GH.vio=null;
 function ghStep(dt){
  if(!GH.ready){if(!GH.loading&&T>4)ghLoad();return}
  if(st=="play"&&GH.lastSt!="play"&&GH.lastSt!="pause"&&!GH.on){GH.used=false;GH.darkT=null}
- if(st!="play"&&st!="pause"&&GH.vio){ghCut(GH.vio,.4);GH.vio=null}
  GH.lastSt=st;
  try{ghRoom(dt)}catch(e){}
  if(!GH.on)return;
  GH.t+=dt;const t=GH.t,f=GH.f;
  const T1=.95,T2=1.12,T3=2.4,T4=2.8;
  if(GH.hold){P.pos.x=GH.hold.x;P.pos.z=GH.hold.z;vX=vZ=0}
- if(t>=0&&!GH.rs){GH.rs=1;ghCut(GH.vio,.06);GH.vio=null;try{nsbPlay("riser",.55,.85)}catch(e){}} /* the violin dies the instant the door opens: dead silence, she is there */
+ if(t>=0&&!GH.rs){GH.rs=1;try{nsbPlay("riser",.55,.85)}catch(e){}}
  if(GH.ph==0&&t>.45){pwBlack(Math.random()<(t-.45)*.7?1:0)}
  if(t>=T1&&GH.ph==0){GH.ph=1;pwBlack(1);try{snd("click",.6)}catch(e){}}
  if(t>=T2&&GH.ph==1){GH.ph=2;pwBlack(0);ghPlay("chasing",0,GH.bestT||0);
@@ -3653,11 +3652,17 @@ function ghRoom(dt){
 /* fade out a playing nsbPlay() sound */
 function ghCut(h,sec){if(!h||!AC)return;try{const n=AC.currentTime;h.g.gain.cancelScheduledValues(n);h.g.gain.setValueAtTime(h.g.gain.value,n);h.g.gain.linearRampToValueAtTime(0,n+sec);h.s.stop(n+sec+.05)}catch(e){}}
 /* multiplier for the washroom light: flickers and dies after the key is taken */
-function ghLightK(){if(GH.darkT==null)return 1;const d=(performance.now()-GH.darkT)/1000;if(d<1.1)return Math.random()<.45-d*.3?1:.03;return 0}
+function ghLightK(){if(GH.darkT==null)return 1;const d=(performance.now()-GH.darkT)/1000;
+ /* the tube never settles again: stuttering bursts, then long stretches of near-dark with a lone stray flash */
+ const h=n=>{const x=Math.sin(n*12.9898+78.233)*43758.5453;return x-Math.floor(x)};
+ const cyc=Math.floor(d/2.6),u=d-cyc*2.6,on=.7+h(cyc)*.9,s=Math.floor(d*17),r=h(s);
+ if(u<on)return r<.55?.7+h(s+.5)*.6:.02;
+ return r<.05?1.1:.012}
+const _hcA=new THREE.Color();
 /* taking the padlock key: the light flickers out (and the door slams if it was still open) */
 function ghKeyTaken(){
  if(GH.used)return;const D=RR.door;
- if(GH.darkT==null){GH.darkT=performance.now();setTimeout(()=>{try{snd("click",.9)}catch(e){}if(!GH.on&&!GH.used){try{GH.vio=nsbPlay("violin",.85)}catch(e){}}},1100)} /* lights die -> screeching violin in the dark */
+ if(GH.darkT==null){GH.darkT=performance.now()} /* the light starts to flicker, nothing else */
  if(D&&D.tgt){const cx=(D.x0+D.x1)/2;if(Math.hypot(P.pos.x-cx,P.pos.z-D.z)>1.3){D.tgt=0;try{snd("doorclose",1.2,{x:cx,z:D.z},0,.7)}catch(e){}try{nsbPlay("wknock",.8)}catch(e){}}}
 }
 /* opening the washroom door with the key in hand -> the ghost */
