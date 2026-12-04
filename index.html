@@ -1013,10 +1013,13 @@ function nunCam(dt){
  const hx=NUN.pos.x,hz=NUN.pos.z,ey=P.pos.y+1.45;
  if(NUN.head){NUN.head.getWorldPosition(_nA);_nA.y+=.05}else _nA.set(hx,NUN.pos.y+1.62,hz);
  const ex=P.pos.x,ez=P.pos.z,l=Math.hypot(hx-ex,hz-ez)||1,k=clamp(NUN.t/.25,0,1);
- _nB.set(hx-(hx-ex)/l*Math.min(l,.7),_nA.y-.08,hz-(hz-ez)/l*Math.min(l,.7));
+ /* frame her face from in front of the HEAD (not the root): the attack lean puts the head far ahead of her feet, so the camera never ends up inside it */
+ const lh=Math.hypot(_nA.x-ex,_nA.z-ez)||1,ux=(ex-_nA.x)/lh,uz=(ez-_nA.z)/lh,KD=.95;
+ _nB.set(_nA.x+ux*KD,_nA.y-.08,_nA.z+uz*KD);
  cam.position.set(ex,ey,ez).lerp(_nB,k*.75);
  const sh=NUN.jsType?.03:.016;
  cam.position.x+=rnd(-1,1)*sh;cam.position.y+=rnd(-1,1)*sh;
+ {const dx=cam.position.x-_nA.x,dz=cam.position.z-_nA.z,dd=Math.hypot(dx,dz);if(dd<.85){const f=dd>.01?.85/dd:0;cam.position.x=_nA.x+(dd>.01?dx*f:ux*.85);cam.position.z=_nA.z+(dd>.01?dz*f:uz*.85)}}
  cam.lookAt(_nA);if(NUN.jsType)cam.rotateZ(rnd(-.06,.06));
  cam.fov+=((NUN.jsType?46:54)-cam.fov)*Math.min(1,dt*7);cam.updateProjectionMatrix();
  NUN.mx.update(0);
@@ -1065,7 +1068,7 @@ function nunStep(dt){
  if(S0!="chase"&&S0!="attack"&&S0!="stun"&&S0!="catch"&&!P.dead&&NUN.see>0&&NUN.aw>=1){
   /* spotted: sting + scream, and she is already running (no stopping) */
   NUN.st="chase";NUN.t=0;NUN.wp=null;NUN.lost=0;
-  if(!CM.on)nsbPlay("hit",.95);if(T-NUN.lastSpot>10){snd3("scream",1,NUN.pos.x,NUN.pos.y+1.65,NUN.pos.z,.9,2);shake=Math.max(shake,.02);
+  if(!CM.on)nsbPlay("hit",.95);if(T-NUN.lastSpot>10){snd3("scream",1,NUN.pos.x,NUN.pos.y+1.65,NUN.pos.z,.62,2);shake=Math.max(shake,.02);
    if(T-NUN.chaseT>20)nsbPlay("riser",.55)}
   NUN.lastSpot=T;NUN.chaseT=T
  }
@@ -1143,7 +1146,7 @@ function nunStep(dt){
  NUN.vocT-=dt;
  if(NUN.vocT<=0&&NUN.st!="attack"&&NUN.st!="catch"){NUN.vocT=NUN.st=="chase"?rnd(3,6):rnd(7,15);
   const k=NUN.st=="chase"?(Math.random()<.5?"moan":"scream"):NUN.st=="stun"?"cry":(Math.random()<.6?"whisper":"moan");
-  snd3(k,NUN.st=="chase"?.75:.5,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,k=="scream"?.7:.85,1.3)}
+  snd3(k,NUN.st=="chase"?.75:.5,NUN.pos.x,NUN.pos.y+1.6,NUN.pos.z,k=="scream"?.58:.66,1.3)}  /* the patient: a slowed, hollow voice, nothing like the washroom ghost */
  const bv=dist<9&&dy<2&&NUN.st!="stun"?clamp(1-dist/9,0,1)*(NUN.st=="chase"?1:.6):0;
  nunBreath(true,bv*.9);
  const tf=P.dead?0:NUN.st=="chase"?clamp(1.15-dist/22,.45,1):NUN.st=="stun"?.1:dy>2?0:clamp(1-dist/14,0,1)*(NUN.occ?.8:.45);
@@ -3630,7 +3633,7 @@ function ghStep(dt){
  if(GH.ph==0&&t>.45){pwBlack(Math.random()<(t-.45)*.7?1:0)}
  if(t>=T1&&GH.ph==0){GH.ph=1;pwBlack(1);try{snd("click",.6)}catch(e){}}
  if(t>=T2&&GH.ph==1){GH.ph=2;pwBlack(0);ghPlay("chasing",0,GH.bestT||0);
-  try{GH.scr=nsbPlay("fscr",1.45);nsbPlay("hit",1.0);if(!GH.scr)GH.scr=nsbPlay("js1",1.3)}catch(e){}
+  try{GH.scr=nsbPlay("gscr",1.4);nsbPlay("hit",1.0);if(!GH.scr)GH.scr=nsbPlay("js1",1.3)}catch(e){}
   NUN.flash=.6;try{dmgF=1}catch(e){}try{S.vib&&navigator.vibrate&&navigator.vibrate([300,40,200,40,400])}catch(e){}}
  if(t>=T3&&GH.ph==2){GH.ph=3;pwBlack(1);GH.g.visible=false}
  {const e=GH.ph==2?.6:.09;for(const m of GH.em||[])m.emissive.setRGB(e*.85,e*.9,e)}
