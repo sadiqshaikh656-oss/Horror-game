@@ -24,6 +24,9 @@ the game is published, sold or monetised.
   https://sketchfab.com/3d-models/bloody-baseball-bat-48095b439ec5464db93337b2c3457fcc
 - "A bloody kitchen knife" by blacksheeptal (Sketchfab), CC BY 4.0 - the clown's knife.
   https://sketchfab.com/3d-models/a-bloody-kitchen-knife-01d6d4906ed749329f37c4929a4846aa
+- "The Unvermeidlich (Ghost) [Darkness Of Eclipse]" by Memorie (Sketchfab), CC BY 4.0 - the ghost in the
+  basement jumpscare. Mesh smoothed (Loop subdivision) and textures re-encoded for the game.
+  https://sketchfab.com/3d-models/the-unvermeidlich-ghost-darkness-of-eclipse-b7ebe2b137454ca88137b636c95f689e
 - Procedural content made in code for this game (no licence issue): spawn-room
   textures, letter/document paper and text, both room keys, the lockers' hollow
   geometry, the forest floor, dust, the synthesised UI/door/drawer sounds.
