@@ -95,3 +95,10 @@ assets/lib/peerjs.min.js — PeerJS 1.5.4 (https://peerjs.com), MIT License,
 Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com.
 Used for the 2-player room-code connection. The game connects to the public PeerJS
 broker (0.peerjs.com) only to find the other player; game data then goes peer-to-peer.
+
+SURVIVOR CHARACTER (multiplayer)
+assets/models/boyglb.js — "3D Character Young Boy" by Sunny (https://sketchfab.com/sanaullahrais),
+https://sketchfab.com/3d-models/3d-character-young-boy-60dfa6ac87e84e7dae8dba220526946d
+License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
+Changed: textures resized to 512 px, colours darkened slightly; walk/run/idle and the torch
+arm are posed by the game's code (the model has no animations); a torch was added in his hand.

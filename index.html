@@ -281,6 +281,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/models/flashglb.js"></script>
 <script src="assets/models/pwglb.js"></script>
 <script src="assets/audio/nunsfx.js"></script>
+<script src="assets/models/boyglb.js"></script>
 <script src="assets/lib/peerjs.min.js"></script>
 <script>window.__f=[];</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="__f.push('three')"></script>
@@ -292,7 +293,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -4821,6 +4822,94 @@ function pwrStep(dt){
  if(QST.cine&&PWR.hum)pwrHum(false,0)}
 
 /* =====================================================================
+   SURVIVOR BODY (what the other player sees): the young boy model.
+   It has no animation clips, so walk / run / idle and the torch arm are
+   posed by code every frame: each limb is aimed along a direction in the
+   character's own space (x = his left, y = up, z = forward).
+   Torch on  -> right arm comes up holding the torch, beam on.
+   Torch off -> arm drops to the pocket and the torch disappears.
+   ===================================================================== */
+const BOY={ok:false,loading:false,src:null};
+function boyLoad(){
+ if(BOY.loading)return;BOY.loading=true;const el=$("boyglb");if(!el){console.warn("[boy] asset missing");return}
+ let buf;try{buf=b64buf(el.textContent);el.textContent=""}catch(e){console.error("[boy] decode",e);return}
+ new THREE.GLTFLoader().parse(buf,"",g=>{try{
+  const sc=g.scene;sc.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(sc),k=1.72/Math.max(.01,b.max.y-b.min.y);
+  const inner=new THREE.Group;inner.add(sc);sc.scale.multiplyScalar(k);sc.position.y=-b.min.y*k;
+  sc.traverse(o=>{if(!o.isMesh)return;o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;
+   [].concat(o.material).forEach(m=>{if(!m)return;m.envMapIntensity=.25;if(m.map)m.map.encoding=THREE.sRGBEncoding;
+    /* a little grime so he sits in the dark hospital */
+    if(m.color&&!/Eye|Teeth/.test(m.name))m.color.multiplyScalar(.82);m.needsUpdate=true})});
+  BOY.src=inner;BOY.ok=true}catch(e){console.error("[boy] build",e)}},e=>console.error("[boy] parse",e))}
+function boyMake(){
+ if(!BOY.ok)return null;
+ const g=new THREE.Group,root=BOY.src; /* one survivor, so the loaded copy is used as is */g.add(root);scene.add(g);
+ const B={};root.traverse(o=>{if(o.isBone){const n=o.name.replace(/_\d+$/,"");if(!B[n])B[n]=o}});
+ const rest=new Map;for(const n in B)rest.set(B[n],B[n].quaternion.clone());
+ /* torch: black body, ribbed head, glass lens */
+ const tor=new THREE.Group,mt=new THREE.MeshStandardMaterial({color:0x151617,roughness:.45,metalness:.7});
+ const body=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.15,12),mt);body.rotation.x=Math.PI/2;body.position.z=.02;tor.add(body);
+ const head=new THREE.Mesh(new THREE.CylinderGeometry(.027,.019,.05,14),mt);head.rotation.x=Math.PI/2;head.position.z=.115;tor.add(head);
+ const lensM=new THREE.MeshBasicMaterial({color:0x332f28});const lens=new THREE.Mesh(new THREE.CircleGeometry(.024,16),lensM);lens.position.z=.141;tor.add(lens);
+ const glow=new THREE.Sprite(new THREE.SpriteMaterial({map:pwrSparkTex(),color:0xfff1d6,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));glow.scale.set(.32,.32,1);glow.position.z=.15;tor.add(glow);
+ const sp=new THREE.SpotLight(0xfff1d6,0,22,.36,.6,1.6);sp.position.z=.15;tor.add(sp);const tg=new THREE.Object3D;tg.position.z=3;tor.add(tg);sp.target=tg;
+ g.add(tor);
+ const c={boy:true,g,root,B,rest,tor,sp,glow,lensM,face:0,ph:0,amp:0,k:0,pit:0,fl:0,
+  upd(dt,v,R){boyPose(c,dt,v,R)}};
+ g.visible=false;return c}
+const _bq=new THREE.Quaternion,_bq2=new THREE.Quaternion,_bq3=new THREE.Quaternion,_bv=new THREE.Vector3,_bv2=new THREE.Vector3,_bv3=new THREE.Vector3,_bX=new THREE.Vector3(1,0,0);
+/* turn bone so the line bone->child points along dir (character space) */
+function boyAim(c,bone,child,dir){
+ if(!bone||!child)return;bone.parent.updateWorldMatrix(true,false);bone.updateWorldMatrix(false,true);
+ bone.getWorldPosition(_bv);child.getWorldPosition(_bv2);const cur=_bv2.sub(_bv).normalize();
+ c.g.getWorldQuaternion(_bq3);const want=_bv3.copy(dir).normalize().applyQuaternion(_bq3);
+ _bq.setFromUnitVectors(cur,want);bone.parent.getWorldQuaternion(_bq2);
+ /* local = P^-1 * R * P * local */
+ const pinv=_bq3.copy(_bq2).invert();bone.quaternion.premultiply(pinv.multiply(_bq).multiply(_bq2))}
+function boyRot(c,bone,axis,ang){
+ if(!bone)return;bone.parent.updateWorldMatrix(true,false);c.g.getWorldQuaternion(_bq3);
+ _bq.setFromAxisAngle(_bv3.copy(axis).applyQuaternion(_bq3),ang);bone.parent.getWorldQuaternion(_bq2);
+ const pinv=_bq3.copy(_bq2).invert();bone.quaternion.premultiply(pinv.multiply(_bq).multiply(_bq2))}
+const _V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function boyPose(c,dt,v,R){
+ const B=c.B;for(const [b,q] of c.rest)b.quaternion.copy(q);
+ /* gait: amplitude from speed, phase from distance walked */
+ const run=clamp((v-2.2)/1.6,0,1),tgtA=v<.25?0:clamp(.55+v*.25,.55,1.25);c.amp+=(tgtA-c.amp)*Math.min(1,dt*6);
+ c.ph+=v*dt*(Math.PI*2)/(1.35+run*.75);const a=c.amp,s=Math.sin(c.ph),s2=Math.sin(c.ph+Math.PI);
+ const T0=performance.now()/1000,br=Math.sin(T0*1.7)*.012;
+ /* body bob and lean */
+ c.root.position.y=-Math.abs(Math.cos(c.ph))*.035*a*(1+run)+.012*a;
+ boyRot(c,B.Spine,_bX,.05*a+.14*run+br);boyRot(c,B.Spine2,_bX,-.03*a);
+ /* legs */
+ const leg=(up,lo,ft,toe,sw,side)=>{const th=_V(side*.04,-1,sw*(.42+.18*run)*a);boyAim(c,up,lo,th);
+  const bend=(.06+Math.max(0,-sw)*.9*a+Math.max(0,sw)*.18*a)*(1+run*.6);
+  boyAim(c,lo,ft,th.clone().normalize().applyAxisAngle(_bX,bend));if(ft&&toe)boyAim(c,ft,toe,_V(side*.08,-.42+Math.max(0,sw)*.25*a,1))};
+ leg(B.LeftUpLeg,B.LeftLeg,B.LeftFoot,B.LeftToeBase,s,1);leg(B.RightUpLeg,B.RightLeg,B.RightFoot,B.RightToeBase,s2,-1);
+ /* torch arm blend: 0 = pocket, 1 = raised */
+ const want=R.fl?1:0;c.k+=(want-c.k)*Math.min(1,dt*(want?4.2:3.4));const k=c.k,ke=k*k*(3-2*k);
+ c.pit+=((R.pt||0)-c.pit)*Math.min(1,dt*8);const pt=clamp(c.pit,-.9,.9);
+ /* left arm: free swing opposite the left leg */
+ const la=_V(.2+.08*run,-1,-s*(.34+.12*run)*a).normalize();boyAim(c,B.LeftArm,B.LeftForeArm,la);
+ boyAim(c,B.LeftForeArm,B.LeftHand,_V(.05,-1,-s*(.34+.12*run)*a).normalize().applyAxisAngle(_bX,-(.25+.2*a+.75*run)+Math.max(0,s)*.25*run));
+ /* right arm: free swing  <->  torch held out in front, aimed where he looks */
+ const fu=_V(-.2-.08*run,-1,-s2*(.34+.12*run)*a).normalize(),ff=_V(-.05,-1,-s2*(.34+.12*run)*a).normalize().applyAxisAngle(_bX,-(.25+.2*a+.75*run)+Math.max(0,s2)*.25*run);
+ const tu=_V(-.14,-.85-pt*.2,.5).normalize(),tf=_V(.06,-pt*.95+.06,1).normalize();
+ /* on the way up/down the hand passes the pocket */
+ const pk=Math.sin(Math.PI*k)*.55,pu=_V(-.32,-1,-.1).normalize(),pf=_V(-.05,-.7,.7).normalize();
+ const ru=fu.clone().lerp(tu,ke).lerp(pu,pk).normalize(),rf=ff.clone().lerp(tf,ke).lerp(pf,pk).normalize();
+ boyAim(c,B.RightArm,B.RightForeArm,ru);boyAim(c,B.RightForeArm,B.RightHand,rf);
+ /* head follows the look pitch */
+ boyRot(c,B.Neck,_bX,pt*.35);boyRot(c,B.Head,_bX,pt*.4);
+ /* torch sits in the right fist, pointing along the forearm */
+ c.g.updateMatrixWorld(true);const hd=B.RightHand,mid=B.RightHandMiddle1||hd;
+ if(hd){hd.getWorldPosition(_bv);mid.getWorldPosition(_bv2);const p=_bv.lerp(_bv2,.65);c.g.worldToLocal(p);c.tor.position.copy(p);
+  B.RightForeArm.getWorldPosition(_bv3);hd.getWorldPosition(_bv2);const d=_bv2.sub(_bv3).normalize();
+  c.g.getWorldQuaternion(_bq3);d.applyQuaternion(_bq3.invert());c.tor.quaternion.setFromUnitVectors(_V(0,0,1),d)}
+ const vis=clamp((k-.12)/.3,0,1);c.tor.visible=vis>.02;c.tor.scale.setScalar(.35+.65*vis);
+ const on=R.fl&&k>.8&&c.g.visible;c.sp.intensity=on?2.2:0;c.glow.visible=on;c.lensM.color.setHex(on?0xfff4dc:0x332f28)}
+
+/* =====================================================================
    MULTIPLAYER (2 players): one SURVIVOR plays the normal escape, the
    other plays ASHEN MARY and hunts them. Room code + peer-to-peer
    (WebRTC via PeerJS); inside claude.ai it can also ride the page's
@@ -4861,7 +4950,7 @@ function mpUI(){
 #mpp button.on{border-color:#9fc4ff;box-shadow:0 0 12px rgba(120,170,255,.35)}#mpp input{font:inherit;font-size:22px;letter-spacing:.35em;text-transform:uppercase;width:9ch;text-align:center;padding:8px;background:#000;color:#fff;border:1px solid rgba(255,255,255,.3)}
 #mpp .code{font-size:34px;letter-spacing:.35em;margin:6px 0;color:#cfe3ff}#mpp .msg{min-height:20px;font-size:13px;color:#cfd6df;margin-top:10px}
 #mpres{position:fixed;inset:0;z-index:41;background:rgba(0,0,0,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Georgia,serif;color:#eee;text-align:center}#mpres.hide{display:none}#mpres h1{font-size:clamp(26px,6vw,54px);letter-spacing:.2em;margin:0 0 10px}#mpres p{opacity:.8;margin:0 0 18px}#mpres button{font:inherit;padding:10px 18px;background:#16181b;color:#eee;border:1px solid rgba(255,255,255,.3)}
-#mprel{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:11;font-family:Georgia,serif;color:#dfe9ff;text-align:center;pointer-events:none;text-shadow:0 0 12px #000}#mprel.hide{display:none}#mprel b{display:block;font-size:clamp(22px,5vw,40px);letter-spacing:.2em}#mprel small{opacity:.8}`;
+body.mpghost #bl{display:none!important}#mprel{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:11;font-family:Georgia,serif;color:#dfe9ff;text-align:center;pointer-events:none;text-shadow:0 0 12px #000}#mprel.hide{display:none}#mprel b{display:block;font-size:clamp(22px,5vw,40px);letter-spacing:.2em}#mprel small{opacity:.8}`;
  document.head.appendChild(sty);
  const b=document.createElement("button");b.className="btn go";b.id="mpbtn";b.textContent="MULTIPLAYER — 2 PLAYERS";
  const go=$("go");go.parentNode.insertBefore(b,go.nextSibling);
@@ -4916,7 +5005,7 @@ function mpBegin(){
  MP.ui.p.classList.add("hide");
  try{qSetDiff(2);qSetEnemy("ghost")}catch(e){}
  QST.cont=null;try{qClearSave()}catch(e){}
- document.body.classList.toggle("mpghost",MP.role=="ghost");
+ document.body.classList.toggle("mpghost",MP.role=="ghost");if(MP.role=="ghost")try{boyLoad()}catch(e){}
  startPlay()}
 /* ---------- in-game state ---------- */
 function mpState(){
@@ -4968,6 +5057,8 @@ function mpSurvStep(dt,R){
 /* GHOST: you are Ashen Mary */
 function mpAvatar(){
  if(MP.av3)return MP.av3;
+ if(!BOY.ok){boyLoad();if(!MP.boyT)MP.boyT=T;if(T-MP.boyT<8)return null}
+ {const b=boyMake();if(b){MP.av3=b;return b}}
  const c=mkChar(true);c.gun.visible=false;
  /* some tracks in the old walk/run clips have the wrong number of values, which makes three.js loop forever: use clean copies */
  for(const k in c.acts){const cl=CL[k],ok=cl.tracks.filter(t=>t.times.length&&t.values.length%t.times.length==0&&[3,4].includes(t.values.length/t.times.length));
@@ -4983,11 +5074,13 @@ function mpGhostStep(dt,R){
  /* held back at the start so the survivor can get going */
  if(MP.relT>0){MP.relT-=dt;if(MP.hold){P.pos.set(MP.hold.x,MP.hold.y,MP.hold.z);vX=vZ=0}const e=MP.ui.rel;e.classList.remove("hide");e.querySelector("b").textContent="RELEASED IN "+Math.ceil(MP.relT);e.querySelector("small").textContent="You are Ashen Mary. Find the survivor and catch them.";if(MP.relT<=0){MP.hold=null;e.classList.add("hide");try{nsbPlay("riser",.5)}catch(er){}}}
  const c=mpAvatar();
+ if(!c)return;
  if(!R){c.g.visible=false;return}
  const v=mpFollow(R,dt);c.g.position.copy(MP.ap);let d=R.yw-c.face;d=Math.atan2(Math.sin(d),Math.cos(d));c.face+=d*Math.min(1,dt*10);c.g.rotation.y=c.face;
  c.g.visible=!R.hid&&!R.won&&Math.abs(MP.ap.y-P.pos.y)<2.6;
- play(c,v<.3?"idle":v>3.1?"run":"walk",.2,v<.3?1:clamp(v/(v>3.1?4.5:1.6),.6,1.5));c.mx.update(dt);
- c.sp.intensity=R.fl&&c.g.visible?2.2:0;c.lens.visible=!!R.fl&&c.g.visible;c.tg.position.set(0,1.3-(R.pt||0)*3,3);
+ if(c.boy){if(c.g.visible||Math.hypot(MP.ap.x-P.pos.x,MP.ap.z-P.pos.z)<40)c.upd(dt,v,R)}
+ else{play(c,v<.3?"idle":v>3.1?"run":"walk",.2,v<.3?1:clamp(v/(v>3.1?4.5:1.6),.6,1.5));c.mx.update(dt);
+ c.sp.intensity=R.fl&&c.g.visible?2.2:0;c.lens.visible=!!R.fl&&c.g.visible;c.tg.position.set(0,1.3-(R.pt||0)*3,3)}
  if(v>.3&&c.g.visible){MP.stT=(MP.stT||0)-dt*(v>3.1?v/1.95:v/.7);if(MP.stT<=0){MP.stT=1;snd3(v>3.1?"run":"step",v>3.1?1.5:1.1,MP.ap.x,MP.ap.y+.05,MP.ap.z,1,2.6)}}
  /* what the survivor has done so far */
  const g=R.pg;if(g){if(SPN.got&&SPN.got.doorU!==g.d){SPN.got.doorU=g.d;try{spApplyState()}catch(e){}}
