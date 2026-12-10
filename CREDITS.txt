@@ -89,3 +89,9 @@ glowing yellow eyes). The meshes are still the same models, so this does NOT rem
 copyright risk. What has been changed in play: the story (Darsla Hospital, the Sister,
 the ritual, the separate clown entity), the clown's behaviour (his own stalking AI, not a
 copy of the nun's), and the removal of the film voice line.
+
+MULTIPLAYER NETWORKING
+assets/lib/peerjs.min.js — PeerJS 1.5.4 (https://peerjs.com), MIT License,
+Copyright (c) 2015 Michelle Bu and Eric Zhang, http://peerjs.com.
+Used for the 2-player room-code connection. The game connects to the public PeerJS
+broker (0.peerjs.com) only to find the other player; game data then goes peer-to-peer.
