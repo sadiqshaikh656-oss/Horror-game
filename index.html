@@ -4840,7 +4840,7 @@ function pw2Load(cb){
  const el=$("pwr2glb");if(!el){console.warn("[power2] asset missing");return}
  let D;try{D=JSON.parse(el.textContent);el.textContent=""}catch(e){console.error("[power2] json",e);return}
  const img=s=>{const t=new THREE.Texture();const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src="data:image/jpeg;base64,"+s;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
- const nrm=img(D.bnrm);nrm.encoding=THREE.LinearEncoding;
+ PW2.D=D;const nrm=img(D.bnrm);nrm.encoding=THREE.LinearEncoding;
  const mk=(m)=>new THREE.MeshStandardMaterial({map:m,normalMap:nrm,normalScale:new THREE.Vector2(.6,.6),roughness:.93,metalness:0,envMapIntensity:.2});
  const side=mk(img(D.bside)),side2=mk(img(D.bside2)),top=mk(img(D.btop));const bot=top.clone();bot.color=new THREE.Color(0x8a7a66);
  PW2.boxM=[[side,side,top,bot,side2,side2],[side2,side2,top,bot,side,side]];
@@ -4941,61 +4941,57 @@ function pw2Racks(){
  obs.push({x:-1.0,z:5.4,hx:.62,hz:.32,h:.9})}
 /* ---------- the main distribution board ---------- */
 function pw2Board(){
- const R=PWR.R,X0=R.x0,bz=3.0,y0=.45,y1=1.95,D=.26,Wd=.9,z0=bz-Wd/2,z1=bz+Wd/2;
+ const R=PWR.R,X0=R.x0,bz=3.0;
  const B=new THREE.Group;grp.add(B);PWR.board=B;
- const paint=new THREE.MeshStandardMaterial({color:0x8b928e,metalness:.45,roughness:.5});try{paint.envMap=metalEnv();paint.envMapIntensity=.35}catch(e){}
- const box=(x0,x1,ya,yb,za,zb,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,yb-ya,zb-za),m);o.position.set((x0+x1)/2,(ya+yb)/2,(za+zb)/2);o.castShadow=true;o.receiveShadow=true;B.add(o);return o};
- /* cabinet shell (open front) */
- box(X0,X0+.02,y0,y1,z0,z1,new THREE.MeshStandardMaterial({color:0xb9b6a8,roughness:.7}));
- box(X0,X0+D,y0,y0+.02,z0,z1,paint);box(X0,X0+D,y1-.02,y1,z0,z1,paint);box(X0,X0+D,y0,y1,z0,z0+.02,paint);box(X0,X0+D,y0,y1,z1-.02,z1,paint);
- /* plinth + top gland plate + conduits up to the tray */
- box(X0,X0+D+.02,y1,y1+.05,z0-.02,z1+.02,paint);
- const gal=new THREE.MeshStandardMaterial({color:0x8d9396,metalness:.75,roughness:.45});
- for(const dz of [-.28,-.1,.12,.3]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.62-(y1+.05),10),gal);c.position.set(X0+.1,(y1+.05+2.62)/2,bz+dz);B.add(c)}
- /* inside: DIN rails with breakers, the main isolator, copper busbars, wiring */
- const wh=new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.6}),bl=new THREE.MeshStandardMaterial({color:0x151515,roughness:.5}),cu=new THREE.MeshStandardMaterial({color:0xc4783a,metalness:.9,roughness:.3});
- PW2.tog=[];
- for(const ry of [1.68,1.4,1.12]){box(X0+.02,X0+.035,ry-.02,ry+.02,z0+.06,z1-.06,gal);
-  for(let i=0;i<9;i++){const z=z0+.1+i*.078;const br=box(X0+.035,X0+.105,ry-.06,ry+.06,z-.034,z+.034,wh);
-   const piv=new THREE.Group;piv.position.set(X0+.105,ry,z);B.add(piv);const t=new THREE.Mesh(new THREE.BoxGeometry(.03,.02,.022),i==4&&ry==1.4?new THREE.MeshStandardMaterial({color:0x2a5fb0,roughness:.5}):bl);t.position.set(.015,0,0);piv.add(t);piv.rotation.z=.45;PW2.tog.push(piv)}}
- {const iso=box(X0+.02,X0+.13,.6,.92,z0+.12,z0+.42,new THREE.MeshStandardMaterial({color:0x50565a,metalness:.4,roughness:.5}));
-  const hp=new THREE.Group;hp.position.set(X0+.135,.76,z0+.27);B.add(hp);const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.16,.04),new THREE.MeshStandardMaterial({color:0xb5261b,roughness:.45}));hd.position.set(.02,.04,0);hp.add(hd);hp.rotation.x=-.3;PW2.iso=hp;
-  const yl=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshStandardMaterial({color:0xe3b21a,roughness:.6}));yl.rotation.y=Math.PI/2;yl.position.set(X0+.131,.76,z0+.27);B.add(yl)}
- for(let i=0;i<3;i++)box(X0+.03,X0+.05,.98-i*.0,.98+.03,z0+.5+i*.11-.0,z0+.5+i*.11+.03,cu);
- for(let i=0;i<3;i++){const y=.68+i*.07;box(X0+.035,X0+.05,y,y+.025,z0+.48,z1-.06,cu)}
- const wc=[0x8a2a1c,0x151515,0x2a3a7a,0xb59f2a,0x2f6b2f];
- for(let i=0;i<12;i++){const z=z0+.1+(i%9)*.078,ry=[1.68,1.4,1.12][i%3];const pts=[new THREE.Vector3(X0+.07,ry+.06,z),new THREE.Vector3(X0+.09,ry+.14,z+(Math.random()-.5)*.04),new THREE.Vector3(X0+.06,y1-.06,bz+(i/12-.5)*.5)];
-  const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),10,.006,5),new THREE.MeshStandardMaterial({color:wc[i%5],roughness:.5}));B.add(t)}
- /* hinged front door (opens out into the room) */
- const door=new THREE.Group;door.position.set(X0+D,0,z0);B.add(door);PW2.bd=door;PW2.bdk=0;PW2.bdOpen=0;
- {const dp=new THREE.Mesh(new THREE.BoxGeometry(.02,y1-y0,Wd),paint);dp.position.set(.01,(y0+y1)/2,Wd/2);dp.castShadow=true;door.add(dp);
-  for(let i=0;i<6;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(.006,.012,.3),bl);v.position.set(.022,y0+.12+i*.035,Wd/2);door.add(v)}
-  const s=new THREE.Mesh(new THREE.PlaneGeometry(.24,.3),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));s.rotation.y=Math.PI/2;s.position.set(.022,1.45,Wd/2);door.add(s);
-  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.4,.15),new THREE.MeshStandardMaterial({map:pw2Plate("MAIN DB-1","415 V  3-PHASE  400 A","#d9d4c2","#1c2a3a"),roughness:.6}));pl.rotation.y=Math.PI/2;pl.position.set(.022,1.76,Wd/2);door.add(pl);
-  const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.14,.03),bl);hd.position.set(.04,1.15,Wd-.07);door.add(hd);
-  const lk=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.02,10),new THREE.MeshStandardMaterial({color:0xb8a060,metalness:.9,roughness:.3}));lk.rotation.z=Math.PI/2;lk.position.set(.03,1.3,Wd-.07);door.add(lk)}
- /* meter panel above: two analogue meters and three lamps */
- {const my0=y1+.1,my1=y1+.42;box(X0,X0+.14,my0,my1,z0+.05,z1-.05,paint);
-  PW2.needles=[];[["V",500,z0+.25],["A",400,z0+.5]].forEach(([l,mx,z])=>{const f=new THREE.Mesh(new THREE.CircleGeometry(.1,24),new THREE.MeshStandardMaterial({map:pw2Dial(l,mx),roughness:.4}));f.rotation.y=Math.PI/2;f.position.set(X0+.142,(my0+my1)/2,z);B.add(f);
-   const rim=new THREE.Mesh(new THREE.TorusGeometry(.1,.008,6,24),bl);rim.rotation.y=Math.PI/2;rim.position.copy(f.position);rim.position.x+=.002;B.add(rim);
-   const pv=new THREE.Group;pv.position.set(X0+.146,(my0+my1)/2-.03,z);B.add(pv);const n=new THREE.Mesh(new THREE.BoxGeometry(.003,.085,.004),new THREE.MeshBasicMaterial({color:0x111111}));n.position.y=.042;pv.add(n);
-   PW2.needles.push({pv,v:.7,base:l=="V"?.82:.55})});
-  const lamp=(c,z)=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});const o=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),m);o.position.set(X0+.145,(my0+my1)/2,z);B.add(o);const ring=new THREE.Mesh(new THREE.TorusGeometry(.022,.005,6,14),bl);ring.rotation.y=Math.PI/2;ring.position.copy(o.position);B.add(ring);return {m,c}};
-  PW2.lamps={g:lamp(0x5cff7a,z1-.28),a:lamp(0xffb02a,z1-.19),r:lamp(0xff3a2a,z1-.1)};PWR.blamp=PW2.lamps.g.m}
- obs.push({x:X0+.16,z:bz,hx:.17,hz:.48,h:2.4});
- /* the live feed: out of the cabinet's bottom gland, sagging down to a junction box: this is what gets cut */
- const st=new THREE.MeshStandardMaterial({color:0x6d7472,roughness:.55,metalness:.6});
+ /* a normal wall distribution box: ~78 cm wide, centre at 1.35 m */
+ const BW=.78,yc=1.35,yb=yc-BW/2;PW2.bdGeo={yb,yt:yc+BW/2};
+ pw2Load(()=>{try{pw2EBox(B,X0,bz,BW,yc)}catch(e){console.error("[power2] ebox",e)}});
+ const gal=new THREE.MeshStandardMaterial({color:0x8d9396,metalness:.75,roughness:.45}),bl=new THREE.MeshStandardMaterial({color:0x151515,roughness:.5});
+ /* conduits from the box top up to the cable tray */
+ for(const dz of [-.2,0,.2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,2.62-(yc+BW/2),10),gal);c.position.set(X0+.07,(yc+BW/2+2.62)/2,bz+dz);B.add(c)}
+ /* status lamps on a small plate beside the box */
+ {const pl=new THREE.Mesh(new THREE.BoxGeometry(.03,.26,.09),new THREE.MeshStandardMaterial({color:0x6a706d,metalness:.5,roughness:.5}));pl.position.set(X0+.015,yc+.05,bz+BW/2+.12);B.add(pl);
+  const lamp=(c,y)=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});const o=new THREE.Mesh(new THREE.SphereGeometry(.016,10,8),m);o.position.set(X0+.035,y,bz+BW/2+.12);B.add(o);const ring=new THREE.Mesh(new THREE.TorusGeometry(.02,.005,6,14),bl);ring.rotation.y=Math.PI/2;ring.position.copy(o.position);B.add(ring);return {m,c}};
+  PW2.lamps={g:lamp(0x5cff7a,yc+.13),a:lamp(0xffb02a,yc+.05),r:lamp(0xff3a2a,yc-.03)};PWR.blamp=PW2.lamps.g.m}
+ obs.push({x:X0+.1,z:bz,hx:.12,hz:BW/2+.04,h:2.4});
+ /* the live feed: out of the box's bottom, sagging down to a junction box: this is what gets cut */
+ const st=new THREE.MeshStandardMaterial({color:0x6d7472,roughness:.55,metalness:.6}),cu=new THREE.MeshStandardMaterial({color:0xc4783a,metalness:.9,roughness:.3});
  const jb=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,.24),st);jb.position.set(X0+.08,.42,bz+.95);B.add(jb);
  {const s=new THREE.Mesh(new THREE.PlaneGeometry(.12,.15),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));s.rotation.y=Math.PI/2;s.position.set(X0+.161,.42,bz+.95);B.add(s)}
- const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(X0+.16,y0+.01,bz+.3),new THREE.Vector3(X0+.3,y0-.18,bz+.5),new THREE.Vector3(X0+.3,.5,bz+.72),new THREE.Vector3(X0+.16,.46,bz+.86)]);
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(X0+.09,yb-.01,bz+.25),new THREE.Vector3(X0+.26,yb-.35,bz+.45),new THREE.Vector3(X0+.3,.5,bz+.72),new THREE.Vector3(X0+.16,.46,bz+.86)]);
  const cbM=new THREE.MeshStandardMaterial({color:0x1b1d1f,roughness:.45,metalness:.1});
  const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.024,8),cbM);B.add(cable);PWR.cable=cable;PWR.curve=curve;
- const e1=new THREE.Vector3(X0+.33,y0-.3,bz+.52),e2=new THREE.Vector3(X0+.32,.27,bz+.74);
+ const e1=new THREE.Vector3(X0+.29,yb-.5,bz+.48),e2=new THREE.Vector3(X0+.32,.27,bz+.74);
  const h1=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(0),curve.getPoint(.25),e1]),12,.024,8),cbM);
  const h2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(1),curve.getPoint(.8),e2]),12,.024,8),cbM);
  h1.visible=h2.visible=false;B.add(h1);B.add(h2);PWR.halves=[h1,h2];
  for(const [h,p] of [[h1,e1],[h2,e2]]){const e=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),cu);e.position.copy(p);h.add(e)}
- PWR.cutP=curve.getPoint(.5)}
+ PWR.cutP=curve.getPoint(.5);PW2.tog=[];PW2.needles=[]}
+/* the Electric Distribution Box model: door driven by its own "open" clip, rotary switches trip on the cut */
+function pw2EBox(B,X0,bz,BW,yc){
+ const D=PW2.D;if(!D||!D.ebox)return;
+ new THREE.GLTFLoader().parse(b64buf(D.ebox),"",g=>{try{
+  const sc=g.scene;sc.updateMatrixWorld(true);
+  /* the body (largest mesh) sets the size: the door is modelled open */
+  let body=null,bv=0;sc.traverse(o=>{if(!o.isMesh)return;const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),v=s.x*s.y*s.z;if(v>bv){bv=v;body=b}});
+  const sz=body.getSize(new THREE.Vector3()),k=BW/sz.x;
+  const inner=new THREE.Group;inner.add(sc);sc.position.set(-(body.min.x+body.max.x)/2,-(body.min.y+body.max.y)/2,-body.min.z);
+  const outer=new THREE.Group;outer.add(inner);outer.scale.setScalar(k);outer.rotation.y=Math.PI/2;outer.position.set(X0+.008,yc,bz);B.add(outer);
+  sc.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;[].concat(o.material).forEach(m=>{if(!m)return;if(m.map)m.map.encoding=THREE.sRGBEncoding;m.envMapIntensity=.55;try{m.envMap=metalEnv()}catch(e){}m.needsUpdate=true})});
+  /* door */
+  const mx=new THREE.AnimationMixer(sc),clip=g.animations[0];
+  if(clip){const a=mx.clipAction(clip);a.play();a.paused=true;PW2.eb={mx,a,closeT:3.55}}
+  PW2.bd=outer;PW2.bdk=PW2.bdOpen?1:0;
+  /* rotary switches: recentre so they turn on their own axis */
+  PW2.knobs=[];outer.updateMatrixWorld(true);
+  sc.traverse(o=>{if(!o.isMesh||!/^Cylinder(00[0-3])?_Power/.test(o.name))return;
+   o.geometry.computeBoundingBox();const c=o.geometry.boundingBox.getCenter(new THREE.Vector3());o.geometry.translate(-c.x,-c.y,-c.z);o.position.add(c.clone().multiply(o.scale).applyQuaternion(o.quaternion));
+   o.updateMatrixWorld(true);const wq=o.getWorldQuaternion(new THREE.Quaternion()).invert();const ax=new THREE.Vector3(1,0,0).applyQuaternion(wq).normalize();
+   PW2.knobs.push({o,ax,q0:o.quaternion.clone()})});
+  pw2BoardPose(0)}catch(e){console.error("[power2] ebox build",e)}},e=>console.error("[power2] ebox glb",e))}
+function pw2BoardPose(dt){
+ const E=PW2.eb;if(E){E.a.time=E.closeT*(1-PW2.bdk);E.mx.update(0)}
+ if(PW2.knobs){const tr=PW2.tripT;PW2.knobs.forEach((n,i)=>{const k=tr<0?0:clamp((tr-.15-i*.12)/.12,0,1);n.o.quaternion.copy(n.q0).multiply(_bq.setFromAxisAngle(n.ax,-k*Math.PI/2))})}}
 /* ---------- interaction ---------- */
 function pw2DoorAim(){
  if(!PW2.door)return null;const z=(PWR.door.z0+PWR.door.z1)/2;
@@ -5003,7 +4999,7 @@ function pw2DoorAim(){
  return{k:"pwdoor",t:PW2.dOpen?"Close the door":"Open the door"}}
 function pw2Aim(){
  const d=pw2DoorAim();if(d)return d;
- if(PW2.bd&&P.pos.y>-1&&qFacing(PWR.R.x0+.3,1.3,3.0,2.0,.7)&&!(PWR.cutP&&qFacing(PWR.cutP.x,PWR.cutP.y,PWR.cutP.z,2.1,.8)))return{k:"pwbd",t:PW2.bdOpen?"Close the board":"Open the board"};
+ if(PW2.bd&&P.pos.y>-1&&qFacing(PWR.R.x0+.2,1.35,3.0,2.0,.7)&&!(PWR.cutP&&qFacing(PWR.cutP.x,PWR.cutP.y,PWR.cutP.z,2.1,.8)))return{k:"pwbd",t:PW2.bdOpen?"Close the board":"Open the board"};
  return null}
 function pw2Use(a){
  if(a.k=="pwdoor"){pw2DoorToggle();return true}
@@ -5016,7 +5012,7 @@ function pw2Step(dt){
   /* she opens it when she reaches it (only the AI; a player ghost uses the handle) */
   if(!PW2.dOpen&&!MP.on&&NUN.ok&&NUN.g&&NUN.g.visible&&NUN.st!="catch"){const z=(PWR.door.z0+PWR.door.z1)/2;if(Math.hypot(NUN.pos.x-.07,NUN.pos.z-z)<1.35&&Math.abs(NUN.pos.y)<1)pw2DoorToggle(true)}}
  /* board front */
- if(PW2.bd){const k=PW2.bdOpen?1:0;PW2.bdk+=(k-PW2.bdk)*Math.min(1,dt*4);PW2.bd.rotation.y=1.9*PW2.bdk}
+ {const k=PW2.bdOpen?1:0;PW2.bdk+=(k-PW2.bdk)*Math.min(1,dt*3.2)}
  /* meters, lamps, breakers */
  const live=!PWR.cut,t=T;
  for(const n of PW2.needles){const tgt=live?n.base+Math.sin(t*2.3+n.base*9)*.02+(Math.random()-.5)*.025:0;n.v+=(tgt-n.v)*Math.min(1,dt*(live?6:1.6));n.pv.rotation.x=0;n.pv.rotation.y=0;n.pv.rotation.z=0;n.pv.rotation.x=-(Math.PI*.75-Math.PI*1.5*n.v)*-1}
@@ -5024,8 +5020,8 @@ function pw2Step(dt){
   L.a.m.color.setHex(live?((t*.7%1)<.08?0xffb02a:0x2a1c08):0x1e1406);
   L.r.m.color.setHex(!live&&(t*1.6%1)<.5?0xff3a2a:0x2a0c08)}
  if(!live&&PW2.tripT<0)PW2.tripT=0;if(live)PW2.tripT=-1;
- if(PW2.tripT>=0){const was=PW2.tripT;PW2.tripT+=dt;PW2.tog.forEach((p,i)=>{const at=.15+i*.045,k=clamp((PW2.tripT-at)/.06,0,1);p.rotation.z=.45-.9*k;if(was<at&&PW2.tripT>=at&&i%3==0&&PW2.tripT<3)try{snd("latch",.35,{x:PWR.R.x0+.1,z:3},0,1.8)}catch(e){}});if(PW2.iso)PW2.iso.rotation.x=-.3+1.1*clamp((PW2.tripT-.1)/.25,0,1)}
- else{PW2.tog.forEach(p=>p.rotation.z=.45);if(PW2.iso)PW2.iso.rotation.x=-.3}}
+ if(PW2.tripT>=0){const was=PW2.tripT;PW2.tripT+=dt;for(let i=0;i<4;i++){const at=.15+i*.12;if(was<at&&PW2.tripT>=at)try{snd("latch",.45,{x:PWR.R.x0+.1,z:3},0,1.6)}catch(e){}}}
+ pw2BoardPose(dt)}
 
 /* =====================================================================
    SURVIVOR BODY (what the other player sees): the young boy model.
