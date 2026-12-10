@@ -4873,7 +4873,12 @@ function pw2Room(){
  pw2Skin(new THREE.Vector3(R.x0,0,R.z0+.006),X,R.x1-R.x0,H,[[-5.46-R.x0,-3.14-R.x0,.94,2.21]],wm);
  pw2Skin(new THREE.Vector3(R.x0+.006,0,R.z1),Z.clone().negate(),R.z1-R.z0,H,[],wm);
  pw2Skin(new THREE.Vector3(R.x1,0,R.z1-.006),X.clone().negate(),R.x1-R.x0,H,[],wm);
- pw2Skin(new THREE.Vector3(R.x1-.09,0,R.z0),Z,R.z1-R.z0,H,[[dz0-.08-R.z0,dz1+.08-R.z0,-.1,2.28]],wm);
+ /* east wall in three pieces around the doorway (a hole touching the floor edge does not triangulate) */
+ {const a=dz0-.08,b=dz1+.08,ex=R.x1-.09;pw2Skin(new THREE.Vector3(ex,0,R.z0),Z,a-R.z0,H,[],wm);
+  const m2=pw2Skin(new THREE.Vector3(ex,0,b),Z,R.z1-b,H,[],wm);
+  const m3=pw2Skin(new THREE.Vector3(ex,2.28,a),Z,b-a,H-2.28,[],wm);
+  /* keep the texture continuous across the pieces */
+  for(const [m,du,dv] of [[m2,b-R.z0,0],[m3,a-R.z0,2.28]]){if(!m)continue;const uv=m.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)+du,uv.getY(i)+dv);uv.needsUpdate=true}}
  /* 3. ceiling: bare slab, beams, ladder cable tray, pipes, a hanging industrial lamp */
  {const ct=pw2CeilTex();ct.repeat.set(2,1.4);const cm=new THREE.MeshStandardMaterial({map:ct,roughness:1,color:0xa8a49a});
   const c=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0,R.z1-R.z0),cm);c.rotation.x=Math.PI/2;c.position.set((R.x0+R.x1)/2,H-.004,(R.z0+R.z1)/2);grp.add(c);
