@@ -283,6 +283,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/audio/nunsfx.js"></script>
 <script src="assets/models/boyglb.js"></script>
 <script src="assets/models/pwr2glb.js"></script>
+<script src="assets/models/pdoorglb.js"></script>
 <script src="assets/lib/peerjs.min.js"></script>
 <script>window.__f=[];</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="__f.push('three')"></script>
@@ -294,7 +295,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "pdoorglb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -4635,7 +4636,7 @@ function pwrRoom(){
  const wallM=M.wall;
  const g0=grp.children.length;
  /* floor + ceiling */
- {const f=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0,R.z1-R.z0),fm);f.rotation.x=-Math.PI/2;f.position.set((R.x0+R.x1)/2,.004,(R.z0+R.z1)/2);f.receiveShadow=true;grp.add(f);
+ {const f=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0,R.z1-R.z0),fm);f.rotation.x=-Math.PI/2;f.position.set((R.x0+R.x1)/2,.004,(R.z0+R.z1)/2);f.receiveShadow=true;grp.add(f);PWR.floorM=f;
   const c=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0+.3,R.z1-R.z0+.3),new THREE.MeshStandardMaterial({map:conc,color:0x77756f,roughness:1}));c.rotation.x=Math.PI/2;c.position.set((R.x0+R.x1)/2,3.0,(R.z0+R.z1)/2);grp.add(c);
   qBox(R.x0-T,R.x1+.14,R.z0-T,R.z1+.14,3.0,3.2,wallM,0)}
  /* north wall with a window, west wall */
@@ -4853,6 +4854,9 @@ function pw2Skin(o,u,w,hgt,holes,mat){
  for(const [a,b,c,d] of holes||[]){const p=new THREE.Path();p.moveTo(a,c);p.lineTo(a,d);p.lineTo(b,d);p.lineTo(b,c);p.lineTo(a,c);s.holes.push(p)}
  const g=new THREE.ShapeGeometry(s),m=new THREE.Mesh(g,mat),up=new THREE.Vector3(0,1,0),n=new THREE.Vector3().crossVectors(u,up);
  m.matrixAutoUpdate=false;m.matrix.makeBasis(u,up,n).setPosition(o);m.receiveShadow=true;grp.add(m);return m}
+/* supplied door model + wall/floor photos */
+function pw2DA(){if(PW2.DA!==undefined)return PW2.DA;PW2.DA=null;const el=$("pdoorglb");if(!el)return null;try{PW2.DA=JSON.parse(el.textContent);el.textContent=""}catch(e){console.error("[power2] door json",e)}return PW2.DA}
+function pw2Img(k){const A=pw2DA();if(!A||!A[k])return null;const t=new THREE.Texture(),im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src="data:image/jpeg;base64,"+A[k];t.encoding=THREE.sRGBEncoding;t.anisotropy=8;return t}
 /* ---------- room dressing ---------- */
 function pw2Room(){
  const R=PWR.R,dz0=PWR.door.z0,dz1=PWR.door.z1,H=3.0;
@@ -4861,7 +4865,10 @@ function pw2Room(){
   const a=o.z-o.hz,b=o.z+o.hz;if(a<dz0-.02&&b>dz1+.02){const r={...o};o.z=(a+dz0-.07)/2;o.hz=(dz0-.07-a)/2;r.z=(dz1+.07+b)/2;r.hz=(b-dz1-.07)/2;obs.push(r)}
   else if(a<dz0){o.z=(a+dz0-.07)/2;o.hz=Math.max(.01,(dz0-.07-a)/2)}else if(b>dz1){o.z=(dz1+.07+b)/2;o.hz=Math.max(.01,(b-dz1-.07)/2)}else{o.x=-999}}
  /* 2. walls */
- const wt=pw2WallTex();wt.repeat.set(.5,1/3);const wm=new THREE.MeshStandardMaterial({map:wt,roughness:.93,metalness:0});
+ let wt=pw2Img("wall");if(wt){wt.wrapS=THREE.RepeatWrapping;wt.wrapT=THREE.ClampToEdgeWrapping;wt.repeat.set(1/5.2,1/3)}else{wt=pw2WallTex();wt.repeat.set(.5,1/3)}
+ const wm=new THREE.MeshStandardMaterial({map:wt,roughness:.93,metalness:0,bumpMap:wt,bumpScale:.012});
+ {const ft=pw2Img("floor");if(ft&&PWR.floorM){ft.wrapS=ft.wrapT=THREE.RepeatWrapping;ft.repeat.set((R.x1-R.x0)/2.2,(R.z1-R.z0)/2.2);
+  PWR.floorM.material=new THREE.MeshStandardMaterial({map:ft,bumpMap:ft,bumpScale:.02,roughness:.86,metalness:0,envMapIntensity:.25})}}
  const X=new THREE.Vector3(1,0,0),Z=new THREE.Vector3(0,0,1);
  pw2Skin(new THREE.Vector3(R.x0,0,R.z0+.006),X,R.x1-R.x0,H,[[-5.46-R.x0,-3.14-R.x0,.94,2.21]],wm);
  pw2Skin(new THREE.Vector3(R.x0+.006,0,R.z1),Z.clone().negate(),R.z1-R.z0,H,[],wm);
@@ -4900,14 +4907,14 @@ const PW2D={OPEN:-1.62,LIN:.045,X0:-.09,X1:.19};
 function pw2Door(){
  const dz0=PWR.door.z0,dz1=PWR.door.z1,L=PW2D.LIN,x0=PW2D.X0,x1=PW2D.X1,Ht=2.2,Hd=2.15,W=dz1-dz0-2*L-.012,T=.05;
  const fr=new THREE.MeshStandardMaterial({color:0x3e4744,metalness:.6,roughness:.48});try{fr.envMap=metalEnv();fr.envMapIntensity=.3}catch(e){}
- const box=(ax,bx,ay,by,az,bz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(bx-ax,by-ay,bz-az),m);o.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);o.receiveShadow=true;grp.add(o);return o};
+ PW2.proc=[];const box=(ax,bx,ay,by,az,bz,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(bx-ax,by-ay,bz-az),m);o.position.set((ax+bx)/2,(ay+by)/2,(az+bz)/2);o.receiveShadow=true;grp.add(o);return o};
  /* jamb liners and head covering the reveal, both architraves, stops, threshold */
  box(x0,x1,0,Ht,dz0,dz0+L,fr);box(x0,x1,0,Ht,dz1-L,dz1,fr);box(x0,x1,Ht-L,Ht,dz0,dz1,fr);
- for(const [a,b] of [[x1,x1+.022],[x0-.022,x0]]){box(a,b,0,Ht+.075,dz0-.075,dz0+L*.5,fr);box(a,b,0,Ht+.075,dz1-L*.5,dz1+.075,fr);box(a,b,Ht-L*.5,Ht+.075,dz0-.075,dz1+.075,fr)}
- const sx0=-.035,sx1=-.012;box(sx0,sx1,0,Ht-L,dz0+L,dz0+L+.018,fr);box(sx0,sx1,0,Ht-L,dz1-L-.018,dz1-L,fr);box(sx0,sx1,Ht-L-.018,Ht-L,dz0+L,dz1-L,fr);
+ for(const [a,b,r] of [[x1,x1+.022,0],[x0-.022,x0,1]]){const q=[box(a,b,0,Ht+.075,dz0-.075,dz0+L*.5,fr),box(a,b,0,Ht+.075,dz1-L*.5,dz1+.075,fr),box(a,b,Ht-L*.5,Ht+.075,dz0-.075,dz1+.075,fr)];if(r)PW2.proc.push(...q)}
+ const sx0=-.035,sx1=-.012;PW2.proc.push(box(sx0,sx1,0,Ht-L,dz0+L,dz0+L+.018,fr),box(sx0,sx1,0,Ht-L,dz1-L-.018,dz1-L,fr),box(sx0,sx1,Ht-L-.018,Ht-L,dz0+L,dz1-L,fr));PW2.frM=fr;
  box(x0-.02,x1+.02,0,.018,dz0+L,dz1-L,new THREE.MeshStandardMaterial({color:0x6c6f6a,metalness:.7,roughness:.4}));
  /* strike plate */
- const kp=new THREE.MeshStandardMaterial({color:0x9aa0a0,metalness:.85,roughness:.35});box(sx0-.03,sx0,.98,1.1,dz1-L-.002,dz1-L,kp);
+ const kp=new THREE.MeshStandardMaterial({color:0x9aa0a0,metalness:.85,roughness:.35});PW2.proc.push(box(sx0-.03,sx0,.98,1.1,dz1-L-.002,dz1-L,kp));
  /* the leaf, hinged on the dz0 jamb */
  const hx=sx0-T/2-.002,g=new THREE.Group;g.position.set(hx,0,dz0+L+.006);grp.add(g);
  const st=new THREE.MeshStandardMaterial({color:0x56635c,metalness:.55,roughness:.5});try{st.envMap=metalEnv();st.envMapIntensity=.35}catch(e){}
@@ -4931,25 +4938,63 @@ function pw2Door(){
  for(const y of [.28,1.12,1.92]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.11,10),hm);h.position.set(-T/2-.008,y,-.004);g.add(h);
   const lf=new THREE.Mesh(new THREE.BoxGeometry(.003,.1,.03),hm);lf.position.set(-T/2-.002,y,.014);g.add(lf)}
  /* overhead closer: body on the room-side head, arm to the leaf */
- {const cb=box(x0-.07,x0-.022,Ht+.09,Ht+.15,dz0+.06,dz0+.34,hm);
+ {const cb=box(x0-.07,x0-.022,Ht+.09,Ht+.15,dz0+.06,dz0+.34,hm);PW2.proc.push(cb);
   const arm=new THREE.Mesh(new THREE.BoxGeometry(.015,.012,.3),hm);arm.position.set(-T/2-.02,Hd-.03,.28);g.add(arm)}
- PW2.door=g;PW2.dW=W;PW2.da=0;PW2.dPh="idle";PW2.dT=0;
+ PW2.door=g;PW2.dW=W;PW2.da=0;PW2.dPh="idle";PW2.dT=0;PW2.dBase=0;PW2.dSign=1;PW2.dPhi0=0;PW2.dColX=hx;PW2.dH=g.position.clone();PW2.lev2=null;
  PW2.dCol={x:hx,z:(dz0+dz1)/2,hx:.1,hz:(dz1-dz0)/2,h:2.2};obs.push(PW2.dCol);
  PW2.dCol2={x:-999,z:dz0,hx:W/2,hz:.05,h:2.2};obs.push(PW2.dCol2);
- pw2DoorSet(0,true)}
+ pw2DoorSet(0,true);try{pw2DoorModel()}catch(e){console.error("[power2] door model",e)}}
+/* swap the procedural leaf for the supplied metal door (frame on the room face, leaf hung in it) */
+function pw2DoorModel(){
+ const A=pw2DA();if(!A||!A.door)return;const dz0=PWR.door.z0,dz1=PWR.door.z1;
+ new THREE.GLTFLoader().parse(b64buf(A.door),"",gl=>{try{
+  const sc=gl.scene;let leaf=null,hand=null,frame=null;sc.traverse(o=>{if(o.name=="door_3")leaf=o;if(o.name=="hand_6")hand=o;if(o.name=="frame_8")frame=o});
+  if(!leaf||!frame){console.warn("[power2] door nodes missing");return}
+  sc.updateMatrixWorld(true);const fb=new THREE.Box3().setFromObject(frame);
+  const k=(dz1-dz0+.15)/(fb.max.z-fb.min.z),O=new THREE.Group;O.add(sc);O.scale.setScalar(k);O.rotation.y=Math.PI;
+  O.position.set(-.11-(-fb.max.x)*k,-fb.min.y*k,(dz0+dz1)/2+k*(fb.min.z+fb.max.z)/2);grp.add(O);O.updateMatrixWorld(true);
+  sc.traverse(o=>{if(!o.isMesh)return;o.castShadow=true;o.receiveShadow=true;[].concat(o.material).forEach(m=>{if(!m)return;if(m.emissiveMap||m.emissive){m.emissive&&m.emissive.setRGB(0,0,0);m.emissiveMap=null}m.envMapIntensity=.4;try{m.envMap=metalEnv()}catch(e){}m.needsUpdate=true})});
+  /* leaf direction and hinge line from its vertices (it is modelled ajar) */
+  const pts=[],v=new THREE.Vector3();leaf.traverse(o=>{if(!o.isMesh)return;const pa=o.geometry.attributes.position;for(let i=0;i<pa.count;i+=1){v.fromBufferAttribute(pa,i).applyMatrix4(o.matrixWorld);pts.push(v.clone())}});
+  const lb=new THREE.Box3().setFromPoints(pts);let best=null;
+  for(let a=0;a<Math.PI;a+=.002){const ux=Math.sin(a),uz=Math.cos(a);let n0=1e9,n1=-1e9;for(const p of pts){const t=-p.x*uz+p.z*ux;if(t<n0)n0=t;if(t>n1)n1=t}if(!best||n1-n0<best.th)best={a,th:n1-n0,tm:(n0+n1)/2}}
+  const ux=Math.sin(best.a),uz=Math.cos(best.a);let s0=1e9,s1=-1e9;for(const p of pts){const s=p.x*ux+p.z*uz;if(s<s0)s0=s;if(s>s1)s1=s}
+  /* the hinge end is the one nearer the frame's jamb line */
+  const e0=new THREE.Vector3(ux*s0-uz*best.tm,0,uz*s0+ux*best.tm),e1=new THREE.Vector3(ux*s1-uz*best.tm,0,uz*s1+ux*best.tm);
+  const jx=-.07,H=Math.abs(e0.x-jx)<Math.abs(e1.x-jx)?e0:e1,F=H===e0?e1:e0,W=H.distanceTo(F);
+  const P=new THREE.Group;P.position.set(H.x,0,H.z);grp.add(P);P.updateMatrixWorld(true);P.attach(leaf);if(hand)P.attach(hand);
+  const phiU=Math.atan2(F.x-H.x,F.z-H.z),phiT=Math.atan2(0,((dz0+dz1)/2>H.z?1:-1));let base=phiT-phiU;base=Math.atan2(Math.sin(base),Math.cos(base));
+  /* which way is into the room (-x) */
+  const sg=Math.sin(phiT-.5)<0?1:-1;
+  P.rotation.y=base;P.updateMatrixWorld(true);
+  /* lever: pivot on its spindle (the end away from the hinge) */
+  let lev2=null;if(hand){const hb=new THREE.Box3().setFromObject(hand),c=hb.getCenter(new THREE.Vector3());const far=Math.sign((dz0+dz1)/2-H.z)||1;
+   const sp=new THREE.Vector3(c.x,c.y,far>0?hb.max.z:hb.min.z),HP=new THREE.Group;HP.position.copy(sp);grp.add(HP);HP.updateMatrixWorld(true);HP.attach(hand);P.attach(HP);
+   const ax=new THREE.Vector3(1,0,0).applyQuaternion(P.quaternion.clone().invert());lev2={o:HP,q0:HP.quaternion.clone(),ax,s:1};
+   /* press must drop the lever's free end */
+   HP.quaternion.copy(new THREE.Quaternion().setFromAxisAngle(ax,.4)).multiply(lev2.q0);P.updateMatrixWorld(true);const y1=new THREE.Box3().setFromObject(hand).min.y;HP.quaternion.copy(lev2.q0);if(y1>hb.min.y)lev2.s=-1}
+  for(const m of PW2.proc)m.visible=false;PW2.door.visible=false;
+  /* tint the reveal liners to the model's paint */
+  try{let mp=null;frame.traverse(o=>{if(o.isMesh&&!mp)mp=[].concat(o.material)[0]});const im=mp&&mp.map&&mp.map.image;if(im){const c=document.createElement("canvas");c.width=c.height=1;const x=c.getContext("2d");x.drawImage(im,0,0,1,1);const d=x.getImageData(0,0,1,1).data;PW2.frM.map=null;PW2.frM.color.setRGB(d[0]/255,d[1]/255,d[2]/255).convertSRGBToLinear();PW2.frM.metalness=.35;PW2.frM.roughness=.7;PW2.frM.needsUpdate=true}}catch(e){}
+  const cb=new THREE.Box3().setFromObject(P);
+  PW2.door=P;PW2.dW=W;PW2.dBase=base;PW2.dSign=sg;PW2.dPhi0=phiT;PW2.dH=P.position.clone();PW2.lev2=lev2;PW2.lev=[];
+  PW2.dColX=(cb.min.x+cb.max.x)/2;PW2.dCol.x=PW2.dOpen?-999:PW2.dColX;PW2.dCol2.hx=W/2;
+  pw2DoorPose();pw2DoorCol2();console.log("[power2] door model ok W="+W.toFixed(2)+" k="+k.toFixed(3)+" base="+base.toFixed(2)+" sg="+sg)
+ }catch(e){console.error("[power2] door model",e)}},e=>console.error("[power2] door glb",e))}
 function pw2DoorPose(){
- const g=PW2.door;if(!g)return;g.rotation.y=PW2.da;
+ const g=PW2.door;if(!g)return;g.rotation.y=PW2.dBase+PW2.dSign*PW2.da;
  /* the room-side lever dips with the latch; both are on one spindle */
- const k=PW2.dLev||0;for(const pv of PW2.lev)pv.rotation.x=-k*.62}
+ const k=PW2.dLev||0;for(const pv of PW2.lev)pv.rotation.x=-k*.62;const L2=PW2.lev2;if(L2)L2.o.quaternion.copy(_dq.setFromAxisAngle(L2.ax,L2.s*k*.55)).multiply(L2.q0)}
+const _dq=new THREE.Quaternion();
 function pw2DoorSnd(k,v,r){try{snd(k,v,{x:.05,z:(PWR.door.z0+PWR.door.z1)/2},0,r)}catch(e){}}
 function pw2DoorSet(open,inst){
  open=open?1:0;const was=PW2.dOpen;PW2.dOpen=open;if(!PW2.door)return;
- if(inst){PW2.da=open?PW2D.OPEN:0;PW2.dPh="idle";PW2.dLev=0;PW2.dCol.x=open?-999:PW2.door.position.x;pw2DoorPose();pw2DoorCol2();return}
+ if(inst){PW2.da=open?PW2D.OPEN:0;PW2.dPh="idle";PW2.dLev=0;PW2.dCol.x=open?-999:PW2.dColX;pw2DoorPose();pw2DoorCol2();return}
  if(open===was&&PW2.dPh!="idle")return;
  PW2.dT=0;PW2.dA0=PW2.da;
  if(open){PW2.dCol.x=-999;PW2.dCol2.x=-999;if(Math.abs(PW2.da)<.02&&(PW2.dPh=="idle"||PW2.dPh=="slam")){PW2.dPh="press";pw2DoorSnd("latch",.85,1.05)}else{PW2.dPh="open";pw2DoorSnd("creak",.6,.85)}}
  else{PW2.dCol2.x=-999;PW2.dPh="close";pw2DoorSnd("creak",.55,1.1)}}
-function pw2DoorCol2(){const c=PW2.dCol2;if(!c)return;if(PW2.dOpen&&PW2.dPh=="idle"){const a=PW2.da,h=PW2.door.position;c.x=h.x+Math.sin(a)*PW2.dW/2;c.z=h.z+Math.cos(a)*PW2.dW/2-.02}else c.x=-999}
+function pw2DoorCol2(){const c=PW2.dCol2;if(!c)return;if(PW2.dOpen&&PW2.dPh=="idle"){const f=PW2.dPhi0+PW2.dSign*PW2.da,h=PW2.dH;c.x=h.x+Math.sin(f)*PW2.dW/2;c.z=h.z+Math.cos(f)*PW2.dW/2+(Math.cos(PW2.dPhi0)>0?-.02:.02)}else c.x=-999}
 function pw2DoorToggle(byNun){pw2DoorSet(!PW2.dOpen);PW2.dSeq=(PW2.dSeq|0)+1;
  if(!byNun){try{nunNoise(.07,(PWR.door.z0+PWR.door.z1)/2,6,0,0)}catch(e){}}}
 /* per frame: press the lever, swing on a heavy hinge (slow start, slower finish), close under the closer and slam on the latch */
@@ -4967,7 +5012,7 @@ function pw2DoorStep(dt){
    if(t>=.3){PW2.da=0;PW2.dPh="idle"}break;
  }
  /* the leaf blocks the doorway again only once it is shut and nobody is standing in it */
- if(!PW2.dOpen&&PW2.dPh=="idle"&&PW2.dCol.x<-100){const c=PW2.dCol,hx=PW2.door.position.x,inP=Math.abs(P.pos.x-hx)<c.hx+.32&&Math.abs(P.pos.z-c.z)<c.hz+.1;if(!inP)c.x=hx}
+ if(!PW2.dOpen&&PW2.dPh=="idle"&&PW2.dCol.x<-100){const c=PW2.dCol,hx=PW2.dColX,inP=Math.abs(P.pos.x-hx)<c.hx+.32&&Math.abs(P.pos.z-c.z)<c.hz+.1;if(!inP)c.x=hx}
  pw2DoorCol2();pw2DoorPose()}
 function pw2Racks(){
  const R0=PW2.rack;if(!R0)return;const rnd=sgRnd(4242);

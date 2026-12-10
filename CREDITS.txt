@@ -114,3 +114,6 @@ https://sketchfab.com/3d-models/electric-distribution-box-b5e233fbe3bf49b2a21fd1
 License: CC-BY-SA-4.0 (http://creativecommons.org/licenses/by-sa/4.0/). Stored inside
 assets/models/pwr2glb.js. Changed: textures resized to 1024 px, scaled to 0.78 m, the door is
 driven by the model's own "open" clip, the rotary switches turn when the power is cut.
+
+- "Metal door" by Chenchanchong (sketchfab.com/Chenchanchong), CC-BY-4.0 - power room door (textures resized).
+- Power room wall and floor photos supplied by the game owner.
