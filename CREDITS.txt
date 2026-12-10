@@ -102,3 +102,8 @@ https://sketchfab.com/3d-models/3d-character-young-boy-60dfa6ac87e84e7dae8dba220
 License: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/).
 Changed: textures resized to 512 px, colours darkened slightly; walk/run/idle and the torch
 arm are posed by the game's code (the model has no animations); a torch was added in his hand.
+
+POWER ROOM PROPS
+assets/models/pwr2glb.js — "MetalRack_v1" model + textures and the cardboard texture set
+(TexturesCom_Cardboard_TopLayer) with the box warning-symbol sheet, supplied by the game's
+owner. Converted to glTF, textures resized; box labels/tape/stains painted on top.

@@ -282,6 +282,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/models/pwglb.js"></script>
 <script src="assets/audio/nunsfx.js"></script>
 <script src="assets/models/boyglb.js"></script>
+<script src="assets/models/pwr2glb.js"></script>
 <script src="assets/lib/peerjs.min.js"></script>
 <script>window.__f=[];</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="__f.push('three')"></script>
@@ -293,7 +294,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -4657,42 +4658,12 @@ function pwrRoom(){
  {const fr=new THREE.MeshStandardMaterial({color:0x4a4f4c,roughness:.6,metalness:.4});
   qBox(-.08,.22,dz0-.07,dz0,0,2.27,fr,0);qBox(-.08,.22,dz1,dz1+.07,0,2.27,fr,0);qBox(-.08,.22,dz0-.07,dz1+.07,2.2,2.27,fr,0);
   const s=new THREE.Mesh(new THREE.PlaneGeometry(.9,.24),new THREE.MeshBasicMaterial({map:qSignTex("POWER ROOM","ELECTRICAL — STAFF ONLY","#d8d2b8","#2a3a48")}));s.position.set(.23,2.48,(dz0+dz1)/2);s.rotation.y=Math.PI/2;grp.add(s)}
- /* mains board on the west wall */
- const bz=3.0,by=1.05;const B=new THREE.Group;grp.add(B);PWR.board=B;
- {const st=new THREE.MeshStandardMaterial({color:0x6d7472,roughness:.55,metalness:.6});try{st.envMap=metalEnv();st.envMapIntensity=.5}catch(e){}
-  const box=new THREE.Mesh(new THREE.BoxGeometry(.22,1.3,1.0),st);box.position.set(R.x0+.11,by+.65,bz);B.add(box);
-  const lid=new THREE.Mesh(new THREE.BoxGeometry(.02,1.22,.92),new THREE.MeshStandardMaterial({color:0x7c8482,roughness:.5,metalness:.6}));lid.position.set(R.x0+.23,by+.65,bz);B.add(lid);
-  const sign=new THREE.Mesh(new THREE.PlaneGeometry(.26,.32),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));sign.position.set(R.x0+.245,by+1.0,bz);sign.rotation.y=Math.PI/2;B.add(sign);
-  /* breakers */
-  const bk=new THREE.MeshStandardMaterial({color:0x151515,roughness:.5});for(let i=0;i<6;i++){const b=new THREE.Mesh(new THREE.BoxGeometry(.04,.08,.05),bk);b.position.set(R.x0+.25,by+.35,bz-.3+i*.12);B.add(b)}
-  /* status lamp */
-  const lm=new THREE.MeshBasicMaterial({color:0x7cff8a,toneMapped:false});const l=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),lm);l.position.set(R.x0+.25,by+1.22,bz+.36);B.add(l);PWR.blamp=lm;
-  /* conduit to the ceiling */
-  const cm=new THREE.MeshStandardMaterial({color:0x5a5f5d,metalness:.6,roughness:.5});const cd=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,3.0-(by+1.3),10),cm);cd.position.set(R.x0+.1,(by+1.3+3.0)/2,bz-.3);B.add(cd);
-  obs.push({x:R.x0+.12,z:bz,hx:.13,hz:.52,h:2.4});
-  /* the live feed: a thick cable from the board's side down to a junction box, sparking */
-  const jb=new THREE.Mesh(new THREE.BoxGeometry(.16,.22,.22),st);jb.position.set(R.x0+.08,.55,bz+1.0);B.add(jb);
-  const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(R.x0+.2,by+.15,bz+.5),new THREE.Vector3(R.x0+.34,by-.12,bz+.66),new THREE.Vector3(R.x0+.3,.62,bz+.86),new THREE.Vector3(R.x0+.16,.58,bz+.95)]);
-  const cbM=new THREE.MeshStandardMaterial({color:0x1b1d1f,roughness:.45,metalness:.1});
-  const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.022,8),cbM);B.add(cable);PWR.cable=cable;PWR.curve=curve;
-  /* the two cut halves (shown after the cut) */
-  const h1=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(0),curve.getPoint(.25),new THREE.Vector3(R.x0+.33,by-.26,bz+.58)]),12,.022,8),cbM);
-  const h2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(1),curve.getPoint(.8),new THREE.Vector3(R.x0+.32,.35,bz+.78)]),12,.022,8),cbM);
-  h1.visible=h2.visible=false;B.add(h1);B.add(h2);PWR.halves=[h1,h2];
-  /* copper ends */
-  const cu=new THREE.MeshStandardMaterial({color:0xc27a3a,metalness:.9,roughness:.35});for(const [h,p] of [[h1,new THREE.Vector3(R.x0+.33,by-.26,bz+.58)],[h2,new THREE.Vector3(R.x0+.32,.35,bz+.78)]]){const e=new THREE.Mesh(new THREE.SphereGeometry(.018,8,6),cu);e.position.copy(p);h.add(e)}
-  PWR.cutP=curve.getPoint(.5);
-  B.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}})}
- /* props: shelving, crates, an old generator */
- {const wood=M.wall,crate=new THREE.MeshStandardMaterial({color:0x6b5536,roughness:.9}),gen=new THREE.MeshStandardMaterial({color:0x3d4a44,roughness:.6,metalness:.5});
-  qBox(-2.2,-.9,R.z0+.1,R.z0+.75,0,.9,gen,1);qBox(-2.0,-1.1,R.z0+.2,R.z0+.65,.9,1.25,gen,0);
-  qBox(-7.7,-7.1,5.2,5.85,0,.6,crate,1);qBox(-7.6,-7.15,5.25,5.75,.6,1.05,crate,1);qBox(-6.9,-6.3,5.35,5.9,0,.55,crate,1);
-  const sh=new THREE.MeshStandardMaterial({color:0x50585a,metalness:.6,roughness:.6});
-  for(const y of[.05,.65,1.25,1.85])qBox(-5.8,-3.6,5.45,5.95,y,y+.04,sh,0);for(const x of[-5.8,-3.64])for(const z of[5.45,5.91])qBox(x,x+.04,z,z+.04,0,1.9,sh,0);obs.push({x:-4.7,z:5.7,hx:1.12,hz:.27,h:1.9});
-  for(let i=0;i<6;i++){const x=-5.6+i*.35,y=[.09,.69,1.29][i%3];qBox(x,x+.26,5.5,5.85,y,y+.18+(i%2)*.06,crate,0)}}
+ try{pw2Board()}catch(e){console.error("[power2] board",e)}
+ {const gen=new THREE.MeshStandardMaterial({color:0x3d4a44,roughness:.6,metalness:.5});qBox(-2.2,-.9,R.z0+.1,R.z0+.75,0,.9,gen,1);qBox(-2.0,-1.1,R.z0+.2,R.z0+.65,.9,1.25,gen,0)}
  /* light: one cold tube, flickering (the game's own lamp system) */
  PWR.lamp=[-4,2.85,3.3,1,.75,8.5,0xbfd4ff];HOSP.lights.push(PWR.lamp);
  {const tube=new THREE.Mesh(new THREE.BoxGeometry(1.2,.05,.12),new THREE.MeshBasicMaterial({color:0xdfe8ff,toneMapped:false}));tube.position.set(-4,2.97,3.3);grp.add(tube);PWR.tube=tube}
+ try{pw2Room()}catch(e){console.error("[power2] room",e)}
  PWR.roomSet=new Set(grp.children.slice(g0))}
 function pwrCage(){
  const ex=QST.ex,face=ex.face,dz=EXR.dz,X=face+.78,z0=dz-1.32,z1=dz+1.32,Hh=2.5;
@@ -4765,12 +4736,14 @@ function pwrAim(){
  if(!PWR.built)return null;
  /* pliers lying around */
  if(!PWR.pl&&PWR.plo&&PWR.plo.visible&&Math.abs(P.pos.y-PWR.plo.position.y)<1.3){PWR.plo.getWorldPosition(_nA);if(qFacing(_nA.x,_nA.y,_nA.z,2.3,.72))return{k:"pwpl",t:"Pick up CUTTING PLIERS"}}
+ {const w=pw2Aim();if(w)return w}
  /* the board's live feed */
  if(!PWR.cut&&PWR.cutP&&P.pos.y>-1&&qFacing(PWR.cutP.x,PWR.cutP.y,PWR.cutP.z,2.1,.62))return PWR.pl?{k:"pwcut",t:"Cut the live feed (pliers)"}:{k:"pwno",t:"Live cable — you need cutting pliers"};
  /* the cage in front of the exit */
  if(!PWR.open&&QST.ex&&P.pos.y>-1&&qFacing(PWR.cx,1.2,PWR.cz,2.4,.55))return PWR.cut?{k:"pwopen",t:"Open the dead cage"}:{k:"pwlive",t:"The cage is LIVE — don't touch it"};
  return null}
 function pwrUse(a){
+ if(a.k=="pwdoor"||a.k=="pwbd")return pw2Use(a);
  if(a.k=="pwpl"){PWR.pl=1;PWR.plo.visible=false;try{nsbPlay("equip",.9);snd("pickup",.8)}catch(e){}banner("+ CUTTING PLIERS",1500);qSave();return true}
  if(a.k=="pwno"){banner("Live cable — you need cutting pliers",1500);try{pwrNoise(.25,.18,3000,.6)}catch(e){}return true}
  if(a.k=="pwlive"){pwrShock();return true}
@@ -4796,6 +4769,7 @@ function pwrObjective(){
 /* --------- per frame --------- */
 function pwrStep(dt){
  if(!PWR.built){if(QST.built&&QST.ex)pwrBuild();return}
+ try{pw2Step(dt)}catch(e){console.error("[power2]",e)}
  {const inv=$("qinv");if(inv&&!PWR.ic){const i=document.createElement("i");i.id="qipl";i.title="Cutting pliers";i.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 3l3 7 3-7h2l-3.6 8.5L16 21h-2.2l-1.8-6-1.8 6H8l2.6-9.5L7 3z" fill="currentColor"/></svg>';inv.appendChild(i);PWR.ic=i}
   if(PWR.ic)PWR.ic.classList.toggle("on",!!PWR.pl&&!PWR.cut)}
  if(!PWR.fl){const f=document.createElement("div");f.id="pwfl";f.style.cssText="position:fixed;inset:0;z-index:12;pointer-events:none;background:radial-gradient(circle,rgba(210,235,255,.9),rgba(90,140,255,.5));opacity:0;transition:opacity .35s";document.body.appendChild(f);PWR.fl=f}
@@ -4820,6 +4794,238 @@ function pwrStep(dt){
  /* the pliers glint faintly so they can be found */
  if(PWR.glint&&PWR.plo&&PWR.plo.visible){const d=Math.hypot(PWR.plo.position.x-P.pos.x,PWR.plo.position.z-P.pos.z);PWR.glint.material.opacity=d<7?(.25+.25*Math.sin(T*3))*(1-d/7):0;PWR.glint.position.set(0,.03,0)}
  if(QST.cine&&PWR.hum)pwrHum(false,0)}
+
+/* =====================================================================
+   POWER ROOM v2: painted block walls, concrete ceiling with beams /
+   cable tray / pipes, steel door, metal racks (MetalRack_v1) stocked with
+   cardboard boxes, and a real-looking main distribution board with a
+   hinged front, breakers, meters and indicator lamps that react to the
+   cut.
+   ===================================================================== */
+const PW2={assets:null,loading:false,rack:null,boxM:null,door:null,dOpen:0,dk:0,bd:null,needles:[],lamps:{},tog:[],tripT:-1};
+/* ---------- textures ---------- */
+function pw2WallTex(){return qCanvasTex(512,768,(x,w,h)=>{const R=sgRnd(77);
+ /* 2 m wide, 3 m tall: lower 1.15 m dark green paint, upper dirty cream, red line between */
+ const by=h/3,band=by*1.15;
+ x.fillStyle="#a49d88";x.fillRect(0,0,w,h-band);x.fillStyle="#34443d";x.fillRect(0,h-band,w,band);
+ x.fillStyle="#7a2a22";x.fillRect(0,h-band-7,w,7);
+ /* concrete blocks 0.4 x 0.2 m with mortar joints */
+ const bw=w/5,bh=by/5;x.strokeStyle="rgba(40,36,30,.16)";x.lineWidth=2;
+ for(let r=0;r*bh<h;r++){const y=h-r*bh;x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();const o=(r%2)*bw/2;for(let c=-1;c<=5;c++){const xx=c*bw+o;x.beginPath();x.moveTo(xx,y);x.lineTo(xx,y-bh);x.stroke()}}
+ /* block texture: pitting */
+ for(let i=0;i<5000;i++){const a=R()*.12;x.fillStyle=R()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a*.6})`;x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
+ /* water streaks from the ceiling, damp and dirt along the floor */
+ for(let i=0;i<16;i++){const sx=R()*w,len=80+R()*420,g=x.createLinearGradient(0,0,0,len);g.addColorStop(0,"rgba(70,58,38,.45)");g.addColorStop(1,"rgba(70,58,38,0)");x.fillStyle=g;x.fillRect(sx,0,4+R()*14,len)}
+ {const g=x.createLinearGradient(0,h-70,0,h);g.addColorStop(0,"rgba(20,18,12,0)");g.addColorStop(1,"rgba(20,18,12,.55)");x.fillStyle=g;x.fillRect(0,h-70,w,70)}
+ for(let i=0;i<26;i++){const cx=R()*w,cy=R()*h,r=30+R()*110,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(55,45,28,.3)");g.addColorStop(1,"rgba(60,50,30,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+ /* peeling paint patches on the upper wall */
+ for(let i=0;i<6;i++){const cx=R()*w,cy=R()*(h-band-60);x.fillStyle="rgba(150,146,134,.8)";x.beginPath();for(let k=0;k<9;k++){const a=k/9*6.28,r=8+R()*22;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r*.7)}x.fill()}
+},true)}
+function pw2CeilTex(){return qCanvasTex(512,512,(x,w,h)=>{const R=sgRnd(19);x.fillStyle="#6a6862";x.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const a=R()*.14;x.fillStyle=R()<.55?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a*.5})`;x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
+ /* formwork board lines and damp rings */
+ x.strokeStyle="rgba(30,28,24,.25)";x.lineWidth=2;for(let i=0;i<8;i++){x.beginPath();x.moveTo(0,i*64+R()*4);x.lineTo(w,i*64+R()*4);x.stroke()}
+ for(let i=0;i<5;i++){const cx=R()*w,cy=R()*h,r=30+R()*80;x.strokeStyle="rgba(60,48,28,.3)";x.lineWidth=3;x.beginPath();x.ellipse(cx,cy,r,r*.7,R()*3,0,6.28);x.stroke();const g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(70,58,36,.25)");g.addColorStop(1,"rgba(70,58,36,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+},true)}
+function pw2Plate(t1,t2,bg,fg){return qCanvasTex(256,96,(x,w,h)=>{x.fillStyle=bg;x.fillRect(0,0,w,h);x.strokeStyle=fg;x.lineWidth=4;x.strokeRect(5,5,w-10,h-10);x.fillStyle=fg;x.textAlign="center";x.font="bold 30px Arial";x.fillText(t1,w/2,44);x.font="bold 18px Arial";x.fillText(t2,w/2,74);
+ x.fillStyle="#777";for(const [a,b] of [[14,14],[w-14,14],[14,h-14],[w-14,h-14]]){x.beginPath();x.arc(a,b,4,0,6.3);x.fill()}})}
+function pw2Dial(lbl,max){return qCanvasTex(128,128,(x,w,h)=>{x.fillStyle="#efe9d8";x.beginPath();x.arc(64,64,62,0,6.3);x.fill();x.strokeStyle="#222";x.lineWidth=2;
+ for(let i=0;i<=20;i++){const a=Math.PI*(1.25-1.5*i/20),r0=i%5?46:40;x.beginPath();x.moveTo(64+Math.cos(a)*r0,64-Math.sin(a)*r0);x.lineTo(64+Math.cos(a)*54,64-Math.sin(a)*54);x.stroke()}
+ x.fillStyle="#b02a1e";x.beginPath();x.arc(64,64,54,-Math.PI*.25-.42+Math.PI*0,-Math.PI*.25,false);x.lineTo(64,64);x.fill();
+ x.fillStyle="#222";x.font="bold 11px Arial";x.textAlign="center";for(let i=0;i<=4;i++){const a=Math.PI*(1.25-1.5*i/4);x.fillText(String(Math.round(max*i/4)),64+Math.cos(a)*31,68-Math.sin(a)*31)}
+ x.font="bold 16px Arial";x.fillText(lbl,64,98)})}
+/* ---------- assets: rack model + box textures ---------- */
+function pw2Load(cb){
+ if(PW2.assets){cb();return}if(PW2.loading){PW2.cbs.push(cb);return}PW2.loading=true;PW2.cbs=[cb];
+ const el=$("pwr2glb");if(!el){console.warn("[power2] asset missing");return}
+ let D;try{D=JSON.parse(el.textContent);el.textContent=""}catch(e){console.error("[power2] json",e);return}
+ const img=s=>{const t=new THREE.Texture();const im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src="data:image/jpeg;base64,"+s;t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t};
+ const nrm=img(D.bnrm);nrm.encoding=THREE.LinearEncoding;
+ const mk=(m)=>new THREE.MeshStandardMaterial({map:m,normalMap:nrm,normalScale:new THREE.Vector2(.6,.6),roughness:.93,metalness:0,envMapIntensity:.2});
+ const side=mk(img(D.bside)),side2=mk(img(D.bside2)),top=mk(img(D.btop));const bot=top.clone();bot.color=new THREE.Color(0x8a7a66);
+ PW2.boxM=[[side,side,top,bot,side2,side2],[side2,side2,top,bot,side,side]];
+ new THREE.GLTFLoader().parse(b64buf(D.rack),"",g=>{try{
+  let mesh=null;g.scene.traverse(o=>{if(o.isMesh&&!mesh)mesh=o});
+  mesh.material.envMapIntensity=.6;if(mesh.material.map)mesh.material.map.encoding=THREE.sRGBEncoding;try{mesh.material.envMap=metalEnv()}catch(e){}
+  mesh.castShadow=true;mesh.receiveShadow=true;PW2.rack=mesh;PW2.assets=1;PW2.cbs.forEach(f=>{try{f()}catch(e){console.error("[power2]",e)}})}catch(e){console.error("[power2] rack",e)}},e=>console.error("[power2] rack glb",e))}
+/* ---------- wall skin: a textured face in front of a wall, with holes ---------- */
+function pw2Skin(o,u,w,hgt,holes,mat){
+ const s=new THREE.Shape();s.moveTo(0,0);s.lineTo(w,0);s.lineTo(w,hgt);s.lineTo(0,hgt);s.lineTo(0,0);
+ for(const [a,b,c,d] of holes||[]){const p=new THREE.Path();p.moveTo(a,c);p.lineTo(a,d);p.lineTo(b,d);p.lineTo(b,c);p.lineTo(a,c);s.holes.push(p)}
+ const g=new THREE.ShapeGeometry(s),m=new THREE.Mesh(g,mat),up=new THREE.Vector3(0,1,0),n=new THREE.Vector3().crossVectors(u,up);
+ m.matrixAutoUpdate=false;m.matrix.makeBasis(u,up,n).setPosition(o);m.receiveShadow=true;grp.add(m);return m}
+/* ---------- room dressing ---------- */
+function pw2Room(){
+ const R=PWR.R,dz0=PWR.door.z0,dz1=PWR.door.z1,H=3.0;
+ /* 1. the doorway: the wall's collider still ran through it */
+ for(const o of obs.slice()){if(Math.abs(o.x-.07)>.2||o.z-o.hz>dz1||o.z+o.hz<dz0)continue;
+  const a=o.z-o.hz,b=o.z+o.hz;if(a<dz0-.02&&b>dz1+.02){const r={...o};o.z=(a+dz0-.07)/2;o.hz=(dz0-.07-a)/2;r.z=(dz1+.07+b)/2;r.hz=(b-dz1-.07)/2;obs.push(r)}
+  else if(a<dz0){o.z=(a+dz0-.07)/2;o.hz=Math.max(.01,(dz0-.07-a)/2)}else if(b>dz1){o.z=(dz1+.07+b)/2;o.hz=Math.max(.01,(b-dz1-.07)/2)}else{o.x=-999}}
+ /* 2. walls */
+ const wt=pw2WallTex();wt.repeat.set(.5,1/3);const wm=new THREE.MeshStandardMaterial({map:wt,roughness:.93,metalness:0});
+ const X=new THREE.Vector3(1,0,0),Z=new THREE.Vector3(0,0,1);
+ pw2Skin(new THREE.Vector3(R.x0,0,R.z0+.006),X,R.x1-R.x0,H,[[-5.46-R.x0,-3.14-R.x0,.94,2.21]],wm);
+ pw2Skin(new THREE.Vector3(R.x0+.006,0,R.z1),Z.clone().negate(),R.z1-R.z0,H,[],wm);
+ pw2Skin(new THREE.Vector3(R.x1,0,R.z1-.006),X.clone().negate(),R.x1-R.x0,H,[],wm);
+ pw2Skin(new THREE.Vector3(R.x1-.09,0,R.z0),Z,R.z1-R.z0,H,[[dz0-.08-R.z0,dz1+.08-R.z0,-.1,2.28]],wm);
+ /* 3. ceiling: bare slab, beams, ladder cable tray, pipes, a hanging industrial lamp */
+ {const ct=pw2CeilTex();ct.repeat.set(2,1.4);const cm=new THREE.MeshStandardMaterial({map:ct,roughness:1,color:0xa8a49a});
+  const c=new THREE.Mesh(new THREE.PlaneGeometry(R.x1-R.x0,R.z1-R.z0),cm);c.rotation.x=Math.PI/2;c.position.set((R.x0+R.x1)/2,H-.004,(R.z0+R.z1)/2);grp.add(c);
+  const bm=new THREE.MeshStandardMaterial({map:ct,roughness:1,color:0x8f8b82});
+  for(const x of [-6.2,-3.6,-1.1]){const b=new THREE.Mesh(new THREE.BoxGeometry(.26,.32,R.z1-R.z0),bm);b.position.set(x,H-.16,(R.z0+R.z1)/2);grp.add(b)}
+  const gal=new THREE.MeshStandardMaterial({color:0x8d9396,metalness:.75,roughness:.45});try{gal.envMap=metalEnv();gal.envMapIntensity=.5}catch(e){}
+  const tz=1.55,ty=2.62;
+  for(const z of [tz-.2,tz+.2]){const r=new THREE.Mesh(new THREE.BoxGeometry(R.x1-R.x0-.1,.07,.025),gal);r.position.set((R.x0+R.x1)/2,ty,z);grp.add(r)}
+  for(let x=R.x0+.2;x<R.x1-.1;x+=.3){const r=new THREE.Mesh(new THREE.BoxGeometry(.03,.015,.4),gal);r.position.set(x,ty-.03,tz);grp.add(r)}
+  for(const x of [-6.2,-3.6,-1.1]){const h=new THREE.Mesh(new THREE.BoxGeometry(.02,H-.32-ty,.02),gal);for(const z of [tz-.2,tz+.2]){const k=h.clone();k.position.set(x,(H-.32+ty)/2,z);grp.add(k)}}
+  const cab=[0x151617,0x1d2a3a,0x3a2418,0x22301f];for(let i=0;i<4;i++){const z=tz-.12+i*.08,pts=[];for(let x=R.x0+.1;x<=R.x1-.05;x+=.5)pts.push(new THREE.Vector3(x,ty+.02+(i%2)*.025,z+Math.sin(x*1.7+i)*.02));
+   const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,.016,6),new THREE.MeshStandardMaterial({color:cab[i],roughness:.5}));grp.add(t)}
+  /* pipes on the south side: grey water main and a red sprinkler line */
+  const pm=new THREE.MeshStandardMaterial({color:0x6e7471,metalness:.5,roughness:.5}),rm=new THREE.MeshStandardMaterial({color:0x8a1f17,metalness:.3,roughness:.55});
+  for(const [y,z,r,m] of [[2.72,5.62,.07,pm],[2.5,5.78,.04,rm]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(r,r,R.x1-R.x0,14),m);p.rotation.z=Math.PI/2;p.position.set((R.x0+R.x1)/2,y,z);grp.add(p);
+   for(let x=R.x0+.6;x<R.x1;x+=1.6){const cl=new THREE.Mesh(new THREE.TorusGeometry(r+.01,.012,6,14),gal);cl.rotation.y=Math.PI/2;cl.position.set(x,y,z);grp.add(cl);const rod=new THREE.Mesh(new THREE.BoxGeometry(.02,H-y-r,.02),gal);rod.position.set(x,(H+y+r)/2,z);grp.add(rod)}}
+  /* hanging lamp: chain, enamel shade, bulb in a wire cage (the bulb glows with the room light) */
+  const lx=PWR.lamp[0],lz=PWR.lamp[2];PWR.lamp[1]=2.45;
+  const chain=new THREE.Mesh(new THREE.CylinderGeometry(.008,.008,.42,6),gal);chain.position.set(lx,H-.21,lz);grp.add(chain);
+  const shM=new THREE.MeshStandardMaterial({color:0x2f3d36,metalness:.4,roughness:.5,side:THREE.DoubleSide});const sh=new THREE.Mesh(new THREE.CylinderGeometry(.06,.26,.16,20,1,true),shM);sh.position.set(lx,2.5,lz);grp.add(sh);
+  const inner=new THREE.Mesh(new THREE.CylinderGeometry(.058,.255,.155,20,1,true),new THREE.MeshStandardMaterial({color:0xe9e6dc,roughness:.6,side:THREE.BackSide}));inner.position.copy(sh.position);grp.add(inner);
+  const bulb=new THREE.Mesh(new THREE.SphereGeometry(.05,12,10),new THREE.MeshBasicMaterial({color:0xdfe8ff,toneMapped:false}));bulb.position.set(lx,2.4,lz);grp.add(bulb);
+  if(PWR.tube)PWR.tube.visible=false;PWR.tube=bulb;
+  const cg=new THREE.Mesh(new THREE.SphereGeometry(.085,8,6,0,6.3,Math.PI/2,Math.PI/2),new THREE.MeshStandardMaterial({color:0x2a2a2a,wireframe:true}));cg.position.set(lx,2.42,lz);grp.add(cg)}
+ /* 4. the steel door */
+ pw2Door();
+ /* 5. racks with boxes, and a stack by the door */
+ pw2Load(()=>{pw2Racks()});}
+function pw2Door(){
+ const dz0=PWR.door.z0,dz1=PWR.door.z1,W=dz1-dz0-.02,Hd=2.17;
+ const g=new THREE.Group;g.position.set(.07,0,dz0+.01);grp.add(g);
+ const st=new THREE.MeshStandardMaterial({color:0x56635c,metalness:.55,roughness:.5});try{st.envMap=metalEnv();st.envMapIntensity=.35}catch(e){}
+ const p=new THREE.Mesh(new THREE.BoxGeometry(.05,Hd,W),st);p.position.set(0,Hd/2+.01,W/2);p.castShadow=true;p.receiveShadow=true;g.add(p);
+ /* kick plates, wired glass, lever handles, the signs */
+ const kp=new THREE.MeshStandardMaterial({color:0x9aa0a0,metalness:.85,roughness:.35});for(const s of [-1,1]){const k=new THREE.Mesh(new THREE.BoxGeometry(.004,.28,W-.06),kp);k.position.set(s*.027,.17,W/2);g.add(k)}
+ const glM=new THREE.MeshStandardMaterial({color:0x1d2426,metalness:.2,roughness:.15,transparent:true,opacity:.75});const gl=new THREE.Mesh(new THREE.BoxGeometry(.056,.42,.26),glM);gl.position.set(0,1.62,W*.32);g.add(gl);
+ const wire=qCanvasTex(64,64,(x,w,h)=>{x.clearRect(0,0,w,h);x.strokeStyle="rgba(200,200,200,.6)";x.lineWidth=1;for(let i=0;i<=w;i+=10){x.beginPath();x.moveTo(i,0);x.lineTo(i,h);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(w,i);x.stroke()}});wire.wrapS=wire.wrapT=THREE.RepeatWrapping;wire.repeat.set(3,5);
+ for(const s of [-1,1]){const w2=new THREE.Mesh(new THREE.PlaneGeometry(.26,.42),new THREE.MeshBasicMaterial({map:wire,transparent:true,depthWrite:false}));w2.rotation.y=s>0?Math.PI/2:-Math.PI/2;w2.position.set(s*.029,1.62,W*.32);g.add(w2)}
+ const hm=new THREE.MeshStandardMaterial({color:0x2b2b2b,metalness:.7,roughness:.35});
+ for(const s of [-1,1]){const rose=new THREE.Mesh(new THREE.CylinderGeometry(.028,.028,.012,14),hm);rose.rotation.z=Math.PI/2;rose.position.set(s*.032,1.02,W-.08);g.add(rose);
+  const lev=new THREE.Mesh(new THREE.BoxGeometry(.02,.022,.13),hm);lev.position.set(s*.06,1.02,W-.13);g.add(lev);const st2=new THREE.Mesh(new THREE.BoxGeometry(.04,.02,.02),hm);st2.position.set(s*.045,1.02,W-.08);g.add(st2)}
+ const sg=new THREE.Mesh(new THREE.PlaneGeometry(.3,.38),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));sg.rotation.y=Math.PI/2;sg.position.set(.028,1.2,W*.32);g.add(sg);
+ const pl=new THREE.Mesh(new THREE.PlaneGeometry(.34,.13),new THREE.MeshStandardMaterial({map:pw2Plate("DB ROOM","AUTHORISED ONLY","#e6e1d0","#1d2a36"),roughness:.6}));pl.rotation.y=-Math.PI/2;pl.position.set(-.028,1.55,W*.32);g.add(pl);
+ /* hinges */
+ for(const y of [.25,1.1,1.95]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,.12,8),hm);h.position.set(.0,y,-.005);g.add(h)}
+ PW2.door=g;PW2.dCol={x:.07,z:(dz0+dz1)/2,hx:.09,hz:(dz1-dz0)/2,h:2.2};obs.push(PW2.dCol);pw2DoorSet(0,true)}
+function pw2DoorSet(open,inst){PW2.dOpen=open?1:0;if(inst){PW2.dk=PW2.dOpen;if(PW2.door)PW2.door.rotation.y=-1.7*PW2.dk}
+ if(PW2.dCol)PW2.dCol.x=PW2.dOpen?-999:.07}
+function pw2DoorToggle(byNun){pw2DoorSet(!PW2.dOpen);PW2.dSeq=(PW2.dSeq|0)+1;
+ const z=(PWR.door.z0+PWR.door.z1)/2;try{snd("latch",.8,{x:.07,z},0,1);snd("creak",.75,{x:.07,z},0,PW2.dOpen?.85:1.05)}catch(e){}
+ if(!byNun){try{nunNoise(.07,z,6,0,0)}catch(e){}}}
+function pw2Racks(){
+ const R0=PW2.rack;if(!R0)return;const rnd=sgRnd(4242);
+ const place=[[-5.75,5.58,0],[-3.7,5.58,0],[-7.6,4.98,Math.PI/2]],bx=[[],[]];
+ const tops=[.27,.66,1.09,1.48,1.9];
+ for(const [x,z,ry] of place){
+  const g=new THREE.Group;g.position.set(x,0,z);g.rotation.y=ry;grp.add(g);const m=R0.clone();g.add(m);
+  obs.push(ry?{x,z,hx:.39,hz:.94,h:1.9}:{x,z,hx:.94,hz:.39,h:1.9});
+  for(let s=0;s<tops.length;s++){const y0=tops[s]+.003,gap=s<4?tops[s+1]-tops[s]-.09:.42;let u=-.86;
+   while(u<.8){const w=.26+rnd()*.26;if(u+w>.86)break;
+    if(rnd()<.2){u+=w*.7;continue}
+    const d=.3+rnd()*.32,h=Math.min(gap-.02,.16+rnd()*.24);
+    const b=new THREE.Object3D;b.position.set(u+w/2,y0+h/2,(rnd()-.5)*(.7-d)*.8);b.rotation.y=(rnd()-.5)*.18;b.scale.set(w,h,d);g.add(b);bx[rnd()<.5?0:1].push(b);
+    u+=w+.02+rnd()*.06}}}
+ /* a stack on the floor by the generator, one box fallen over */
+ const fl=[[-1.35,5.4,.62,.44,.5,.05],[-1.32,5.42,.5,.38,.42,-.12],[-.55,5.35,.44,.34,.4,.4]];
+ for(let i=0;i<fl.length;i++){const [x,z,w,h,d,r]=fl[i];const b=new THREE.Object3D;const yy=i==1?.44:0;b.position.set(x,yy+h/2,z);b.rotation.y=r;b.scale.set(w,h,d);if(i==2){b.rotation.z=Math.PI/2;b.position.y=w/2}grp.add(b);bx[i%2].push(b)}
+ /* every box is one instance: two draw batches instead of ~70 meshes */
+ const unit=new THREE.BoxGeometry(1,1,1);grp.updateMatrixWorld(true);
+ for(let k=0;k<2;k++){const L=bx[k];if(!L.length)continue;const im=new THREE.InstancedMesh(unit,PW2.boxM[k],L.length);const gi=grp.matrixWorld.clone().invert(),mm=new THREE.Matrix4();L.forEach((o,i)=>{o.updateWorldMatrix(true,false);im.setMatrixAt(i,mm.multiplyMatrices(gi,o.matrixWorld));o.parent.remove(o)});im.instanceMatrix.needsUpdate=true;im.castShadow=true;im.receiveShadow=true;im.frustumCulled=false;grp.add(im)}
+ obs.push({x:-1.0,z:5.4,hx:.62,hz:.32,h:.9})}
+/* ---------- the main distribution board ---------- */
+function pw2Board(){
+ const R=PWR.R,X0=R.x0,bz=3.0,y0=.45,y1=1.95,D=.26,Wd=.9,z0=bz-Wd/2,z1=bz+Wd/2;
+ const B=new THREE.Group;grp.add(B);PWR.board=B;
+ const paint=new THREE.MeshStandardMaterial({color:0x8b928e,metalness:.45,roughness:.5});try{paint.envMap=metalEnv();paint.envMapIntensity=.35}catch(e){}
+ const box=(x0,x1,ya,yb,za,zb,m)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,yb-ya,zb-za),m);o.position.set((x0+x1)/2,(ya+yb)/2,(za+zb)/2);o.castShadow=true;o.receiveShadow=true;B.add(o);return o};
+ /* cabinet shell (open front) */
+ box(X0,X0+.02,y0,y1,z0,z1,new THREE.MeshStandardMaterial({color:0xb9b6a8,roughness:.7}));
+ box(X0,X0+D,y0,y0+.02,z0,z1,paint);box(X0,X0+D,y1-.02,y1,z0,z1,paint);box(X0,X0+D,y0,y1,z0,z0+.02,paint);box(X0,X0+D,y0,y1,z1-.02,z1,paint);
+ /* plinth + top gland plate + conduits up to the tray */
+ box(X0,X0+D+.02,y1,y1+.05,z0-.02,z1+.02,paint);
+ const gal=new THREE.MeshStandardMaterial({color:0x8d9396,metalness:.75,roughness:.45});
+ for(const dz of [-.28,-.1,.12,.3]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,2.62-(y1+.05),10),gal);c.position.set(X0+.1,(y1+.05+2.62)/2,bz+dz);B.add(c)}
+ /* inside: DIN rails with breakers, the main isolator, copper busbars, wiring */
+ const wh=new THREE.MeshStandardMaterial({color:0xe8e4da,roughness:.6}),bl=new THREE.MeshStandardMaterial({color:0x151515,roughness:.5}),cu=new THREE.MeshStandardMaterial({color:0xc4783a,metalness:.9,roughness:.3});
+ PW2.tog=[];
+ for(const ry of [1.68,1.4,1.12]){box(X0+.02,X0+.035,ry-.02,ry+.02,z0+.06,z1-.06,gal);
+  for(let i=0;i<9;i++){const z=z0+.1+i*.078;const br=box(X0+.035,X0+.105,ry-.06,ry+.06,z-.034,z+.034,wh);
+   const piv=new THREE.Group;piv.position.set(X0+.105,ry,z);B.add(piv);const t=new THREE.Mesh(new THREE.BoxGeometry(.03,.02,.022),i==4&&ry==1.4?new THREE.MeshStandardMaterial({color:0x2a5fb0,roughness:.5}):bl);t.position.set(.015,0,0);piv.add(t);piv.rotation.z=.45;PW2.tog.push(piv)}}
+ {const iso=box(X0+.02,X0+.13,.6,.92,z0+.12,z0+.42,new THREE.MeshStandardMaterial({color:0x50565a,metalness:.4,roughness:.5}));
+  const hp=new THREE.Group;hp.position.set(X0+.135,.76,z0+.27);B.add(hp);const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.16,.04),new THREE.MeshStandardMaterial({color:0xb5261b,roughness:.45}));hd.position.set(.02,.04,0);hp.add(hd);hp.rotation.x=-.3;PW2.iso=hp;
+  const yl=new THREE.Mesh(new THREE.PlaneGeometry(.2,.2),new THREE.MeshStandardMaterial({color:0xe3b21a,roughness:.6}));yl.rotation.y=Math.PI/2;yl.position.set(X0+.131,.76,z0+.27);B.add(yl)}
+ for(let i=0;i<3;i++)box(X0+.03,X0+.05,.98-i*.0,.98+.03,z0+.5+i*.11-.0,z0+.5+i*.11+.03,cu);
+ for(let i=0;i<3;i++){const y=.68+i*.07;box(X0+.035,X0+.05,y,y+.025,z0+.48,z1-.06,cu)}
+ const wc=[0x8a2a1c,0x151515,0x2a3a7a,0xb59f2a,0x2f6b2f];
+ for(let i=0;i<12;i++){const z=z0+.1+(i%9)*.078,ry=[1.68,1.4,1.12][i%3];const pts=[new THREE.Vector3(X0+.07,ry+.06,z),new THREE.Vector3(X0+.09,ry+.14,z+(Math.random()-.5)*.04),new THREE.Vector3(X0+.06,y1-.06,bz+(i/12-.5)*.5)];
+  const t=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),10,.006,5),new THREE.MeshStandardMaterial({color:wc[i%5],roughness:.5}));B.add(t)}
+ /* hinged front door (opens out into the room) */
+ const door=new THREE.Group;door.position.set(X0+D,0,z0);B.add(door);PW2.bd=door;PW2.bdk=0;PW2.bdOpen=0;
+ {const dp=new THREE.Mesh(new THREE.BoxGeometry(.02,y1-y0,Wd),paint);dp.position.set(.01,(y0+y1)/2,Wd/2);dp.castShadow=true;door.add(dp);
+  for(let i=0;i<6;i++){const v=new THREE.Mesh(new THREE.BoxGeometry(.006,.012,.3),bl);v.position.set(.022,y0+.12+i*.035,Wd/2);door.add(v)}
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(.24,.3),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));s.rotation.y=Math.PI/2;s.position.set(.022,1.45,Wd/2);door.add(s);
+  const pl=new THREE.Mesh(new THREE.PlaneGeometry(.4,.15),new THREE.MeshStandardMaterial({map:pw2Plate("MAIN DB-1","415 V  3-PHASE  400 A","#d9d4c2","#1c2a3a"),roughness:.6}));pl.rotation.y=Math.PI/2;pl.position.set(.022,1.76,Wd/2);door.add(pl);
+  const hd=new THREE.Mesh(new THREE.BoxGeometry(.04,.14,.03),bl);hd.position.set(.04,1.15,Wd-.07);door.add(hd);
+  const lk=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.02,10),new THREE.MeshStandardMaterial({color:0xb8a060,metalness:.9,roughness:.3}));lk.rotation.z=Math.PI/2;lk.position.set(.03,1.3,Wd-.07);door.add(lk)}
+ /* meter panel above: two analogue meters and three lamps */
+ {const my0=y1+.1,my1=y1+.42;box(X0,X0+.14,my0,my1,z0+.05,z1-.05,paint);
+  PW2.needles=[];[["V",500,z0+.25],["A",400,z0+.5]].forEach(([l,mx,z])=>{const f=new THREE.Mesh(new THREE.CircleGeometry(.1,24),new THREE.MeshStandardMaterial({map:pw2Dial(l,mx),roughness:.4}));f.rotation.y=Math.PI/2;f.position.set(X0+.142,(my0+my1)/2,z);B.add(f);
+   const rim=new THREE.Mesh(new THREE.TorusGeometry(.1,.008,6,24),bl);rim.rotation.y=Math.PI/2;rim.position.copy(f.position);rim.position.x+=.002;B.add(rim);
+   const pv=new THREE.Group;pv.position.set(X0+.146,(my0+my1)/2-.03,z);B.add(pv);const n=new THREE.Mesh(new THREE.BoxGeometry(.003,.085,.004),new THREE.MeshBasicMaterial({color:0x111111}));n.position.y=.042;pv.add(n);
+   PW2.needles.push({pv,v:.7,base:l=="V"?.82:.55})});
+  const lamp=(c,z)=>{const m=new THREE.MeshBasicMaterial({color:c,toneMapped:false});const o=new THREE.Mesh(new THREE.SphereGeometry(.018,10,8),m);o.position.set(X0+.145,(my0+my1)/2,z);B.add(o);const ring=new THREE.Mesh(new THREE.TorusGeometry(.022,.005,6,14),bl);ring.rotation.y=Math.PI/2;ring.position.copy(o.position);B.add(ring);return {m,c}};
+  PW2.lamps={g:lamp(0x5cff7a,z1-.28),a:lamp(0xffb02a,z1-.19),r:lamp(0xff3a2a,z1-.1)};PWR.blamp=PW2.lamps.g.m}
+ obs.push({x:X0+.16,z:bz,hx:.17,hz:.48,h:2.4});
+ /* the live feed: out of the cabinet's bottom gland, sagging down to a junction box: this is what gets cut */
+ const st=new THREE.MeshStandardMaterial({color:0x6d7472,roughness:.55,metalness:.6});
+ const jb=new THREE.Mesh(new THREE.BoxGeometry(.16,.24,.24),st);jb.position.set(X0+.08,.42,bz+.95);B.add(jb);
+ {const s=new THREE.Mesh(new THREE.PlaneGeometry(.12,.15),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7}));s.rotation.y=Math.PI/2;s.position.set(X0+.161,.42,bz+.95);B.add(s)}
+ const curve=new THREE.CatmullRomCurve3([new THREE.Vector3(X0+.16,y0+.01,bz+.3),new THREE.Vector3(X0+.3,y0-.18,bz+.5),new THREE.Vector3(X0+.3,.5,bz+.72),new THREE.Vector3(X0+.16,.46,bz+.86)]);
+ const cbM=new THREE.MeshStandardMaterial({color:0x1b1d1f,roughness:.45,metalness:.1});
+ const cable=new THREE.Mesh(new THREE.TubeGeometry(curve,24,.024,8),cbM);B.add(cable);PWR.cable=cable;PWR.curve=curve;
+ const e1=new THREE.Vector3(X0+.33,y0-.3,bz+.52),e2=new THREE.Vector3(X0+.32,.27,bz+.74);
+ const h1=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(0),curve.getPoint(.25),e1]),12,.024,8),cbM);
+ const h2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([curve.getPoint(1),curve.getPoint(.8),e2]),12,.024,8),cbM);
+ h1.visible=h2.visible=false;B.add(h1);B.add(h2);PWR.halves=[h1,h2];
+ for(const [h,p] of [[h1,e1],[h2,e2]]){const e=new THREE.Mesh(new THREE.SphereGeometry(.02,8,6),cu);e.position.copy(p);h.add(e)}
+ PWR.cutP=curve.getPoint(.5)}
+/* ---------- interaction ---------- */
+function pw2DoorAim(){
+ if(!PW2.door)return null;const z=(PWR.door.z0+PWR.door.z1)/2;
+ if(P.pos.y<-1||!qFacing(.07,1.15,z,2.1,.6))return null;
+ return{k:"pwdoor",t:PW2.dOpen?"Close the door":"Open the door"}}
+function pw2Aim(){
+ const d=pw2DoorAim();if(d)return d;
+ if(PW2.bd&&P.pos.y>-1&&qFacing(PWR.R.x0+.3,1.3,3.0,2.0,.7)&&!(PWR.cutP&&qFacing(PWR.cutP.x,PWR.cutP.y,PWR.cutP.z,2.1,.8)))return{k:"pwbd",t:PW2.bdOpen?"Close the board":"Open the board"};
+ return null}
+function pw2Use(a){
+ if(a.k=="pwdoor"){pw2DoorToggle();return true}
+ if(a.k=="pwbd"){PW2.bdOpen^=1;try{snd("latch",.7,{x:PWR.R.x0+.3,z:3},0,1.3);snd("creak",.5,{x:PWR.R.x0+.3,z:3},0,1.5)}catch(e){}return true}
+ return false}
+/* ---------- per frame ---------- */
+function pw2Step(dt){
+ /* door swing */
+ if(PW2.door){const k=PW2.dOpen?1:0;if(PW2.dk!==k){PW2.dk+=(k-PW2.dk)*Math.min(1,dt*5);if(Math.abs(k-PW2.dk)<.002)PW2.dk=k;PW2.door.rotation.y=-1.7*(1-Math.pow(1-PW2.dk,2))}
+  /* she opens it when she reaches it (only the AI; a player ghost uses the handle) */
+  if(!PW2.dOpen&&!MP.on&&NUN.ok&&NUN.g&&NUN.g.visible&&NUN.st!="catch"){const z=(PWR.door.z0+PWR.door.z1)/2;if(Math.hypot(NUN.pos.x-.07,NUN.pos.z-z)<1.35&&Math.abs(NUN.pos.y)<1)pw2DoorToggle(true)}}
+ /* board front */
+ if(PW2.bd){const k=PW2.bdOpen?1:0;PW2.bdk+=(k-PW2.bdk)*Math.min(1,dt*4);PW2.bd.rotation.y=1.9*PW2.bdk}
+ /* meters, lamps, breakers */
+ const live=!PWR.cut,t=T;
+ for(const n of PW2.needles){const tgt=live?n.base+Math.sin(t*2.3+n.base*9)*.02+(Math.random()-.5)*.025:0;n.v+=(tgt-n.v)*Math.min(1,dt*(live?6:1.6));n.pv.rotation.x=0;n.pv.rotation.y=0;n.pv.rotation.z=0;n.pv.rotation.x=-(Math.PI*.75-Math.PI*1.5*n.v)*-1}
+ const L=PW2.lamps;if(L.g){L.g.m.color.setHex(live?(Math.random()<.002?0x1a3a20:0x5cff7a):0x0e1a10);
+  L.a.m.color.setHex(live?((t*.7%1)<.08?0xffb02a:0x2a1c08):0x1e1406);
+  L.r.m.color.setHex(!live&&(t*1.6%1)<.5?0xff3a2a:0x2a0c08)}
+ if(!live&&PW2.tripT<0)PW2.tripT=0;if(live)PW2.tripT=-1;
+ if(PW2.tripT>=0){const was=PW2.tripT;PW2.tripT+=dt;PW2.tog.forEach((p,i)=>{const at=.15+i*.045,k=clamp((PW2.tripT-at)/.06,0,1);p.rotation.z=.45-.9*k;if(was<at&&PW2.tripT>=at&&i%3==0&&PW2.tripT<3)try{snd("latch",.35,{x:PWR.R.x0+.1,z:3},0,1.8)}catch(e){}});if(PW2.iso)PW2.iso.rotation.x=-.3+1.1*clamp((PW2.tripT-.1)/.25,0,1)}
+ else{PW2.tog.forEach(p=>p.rotation.z=.45);if(PW2.iso)PW2.iso.rotation.x=-.3}}
 
 /* =====================================================================
    SURVIVOR BODY (what the other player sees): the young boy model.
@@ -5010,7 +5216,7 @@ function mpBegin(){
 /* ---------- in-game state ---------- */
 function mpState(){
  const s={g:1,r:MP.role,x:+P.pos.x.toFixed(2),y:+P.pos.y.toFixed(2),z:+P.pos.z.toFixed(2),yw:+yaw.toFixed(3),pt:+pitch.toFixed(3),L:plLayer(),
-  fl:FL.on?1:0,host:MP.host?1:0,hrole:MP.host?MP.role:0,hid:HLK.hide?1:0,atk:MP.atkN,dead:P.dead||NUN.st=="catch"?1:0,won:QST.won||(QST.cine&&QST.cine.type=="escape")?1:0,end:MP.end||0};
+  fl:FL.on?1:0,pd:[PW2.dOpen|0,PW2.dSeq|0],host:MP.host?1:0,hrole:MP.host?MP.role:0,hid:HLK.hide?1:0,atk:MP.atkN,dead:P.dead||NUN.st=="catch"?1:0,won:QST.won||(QST.cine&&QST.cine.type=="escape")?1:0,end:MP.end||0};
  if(MP.role=="survivor"){s.pg={d:SPN.got?SPN.got.doorU|0:1,pc:PWR.cut|0,po:PWR.open|0,ch:CHN.on?1:0,n:QST.ex?qNailsLeft():4,k:QST.hasK||QST.keyUsed?1:0,wd:typeof RR!="undefined"&&RR.door?RR.door.tgt|0:0}}
  return s}
 /* lobby runs on its own clock (the game loop only ticks while playing) */
@@ -5025,6 +5231,8 @@ function mpStep(dt){
  if(!MP.end&&!MP.esc&&MP.quiet>25)mpFinish("lost");
  MP.sendT-=dt;if(MP.sendT<=0&&MP.tr){MP.sendT=1/12;MP.rs0=mpState();MP.tr.send(MP.rs0);MP.sentAt=performance.now()}
  const R=MP.rs&&MP.rs.g?MP.rs:null;
+ /* the power-room door: whoever moved it last wins */
+ if(R&&R.pd&&R.pd[1]>(PW2.dSeq|0)){PW2.dSeq=R.pd[1];if(PW2.dOpen!==R.pd[0])pw2DoorSet(R.pd[0])}
  if(MP.role=="ghost")mpGhostStep(dt,R);else mpSurvStep(dt,R);
  if(R&&R.end&&!MP.end&&R.end!="lost")mpFinish(R.end)}
 /* smoothed position of the other player */
@@ -5094,7 +5302,7 @@ function mpGhostAim(){
  const R=MP.rs;if(!R||MP.relT>0||P.dead)return null;
  const dx=MP.ap.x-P.pos.x,dz=MP.ap.z-P.pos.z,d=Math.hypot(dx,dz);
  if(d<2.1&&Math.abs(MP.ap.y-P.pos.y)<1.3&&qFacing(MP.ap.x,MP.ap.y+1.1,MP.ap.z,2.3,.55))return{k:"mpatk",t:R.hid?"Drag them out of the locker":"ATTACK"};
- return null}
+ try{return pw2DoorAim()}catch(e){return null}}
 function mpUse(a){if(a.k!="mpatk")return false;if(T-(MP.atkT||-9)<1.1)return true;MP.atkT=T;MP.atkN++;shake=Math.max(shake,.03);try{nsbPlay("hit",.8)}catch(e){}return true}
 function mpObjective(){
  if(!MP.on)return null;
