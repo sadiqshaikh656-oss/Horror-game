@@ -1836,6 +1836,7 @@ function qBuild(){
  hm.traverse(m=>{if(m.isMesh){m.castShadow=false;m.material=m.material.clone();m.material.depthTest=true}});
  try{pwrBuild()}catch(e){console.error("[power]",e)}
  try{pwrWindows()}catch(e){console.error("[power] windows",e)}
+ try{woBuild()}catch(e){console.error("[outdoors]",e)}
  try{spBuild()}catch(e){console.error("[spawn]",e)}
  if(window.NL_REBUILD)window.NL_REBUILD();NL.ok=false;
  console.log("[quest] world built")
@@ -2446,6 +2447,7 @@ function qStep(dt){
  if(pr){if(QST.aim&&!QST.swing){pr.textContent=(touch?"USE • ":"E • ")+QST.aim.t;pr.classList.remove("hide")}else pr.classList.add("hide")}
  qPlankStep(dt);
  try{pwrStep(dt)}catch(e){console.error("[power]",e)}
+ try{woStep(dt)}catch(e){}
  try{mpStep(dt)}catch(e){console.error("[mp]",e)}
  try{lkStep(dt)}catch(e){console.error("[lockers]",e)}
  if(HLK.hide&&FL.on)FL.on=0;
@@ -4794,6 +4796,91 @@ function pwrStep(dt){
  /* the pliers glint faintly so they can be found */
  if(PWR.glint&&PWR.plo&&PWR.plo.visible){const d=Math.hypot(PWR.plo.position.x-P.pos.x,PWR.plo.position.z-P.pos.z);PWR.glint.material.opacity=d<7?(.25+.25*Math.sin(T*3))*(1-d/7):0;PWR.glint.position.set(0,.03,0)}
  if(QST.cine&&PWR.hum)pwrHum(false,0)}
+
+/* ===== the real outdoors seen through the windows: ground, grass and pines around the hospital ===== */
+const WOUT={g:null,gu:{value:0}};
+/* building footprint (x0,x1,z0,z1): main block, lobby, power room */
+const WO_FP=[[0,40,0,24],[-10,0,6,18],[-8,0,.6,6]];
+function woDist(x,z){let d=1e9;for(const [a,b,c,e] of WO_FP){const dx=Math.max(a-x,0,x-b),dz=Math.max(c-z,0,z-e);d=Math.min(d,Math.hypot(dx,dz))}return d}
+/* instanced mesh whose bounds cover its instances, so the whole side is skipped when not in view */
+function woInst(geo,mat,list,fn,par){
+ if(!geo||!list.length)return null;const g2=new THREE.BufferGeometry;g2.index=geo.index;for(const k in geo.attributes)g2.setAttribute(k,geo.attributes[k]);
+ const im=new THREE.InstancedMesh(g2,mat,list.length),M=new THREE.Matrix4(),bb=new THREE.Box3(),v=new THREE.Vector3();
+ if(!geo.boundingSphere)geo.computeBoundingSphere();const r0=geo.boundingSphere.radius;let rmax=0;
+ list.forEach((p,i)=>{fn(p,M);im.setMatrixAt(i,M);v.setFromMatrixPosition(M);bb.expandByPoint(v);rmax=Math.max(rmax,r0*M.getMaxScaleOnAxis())});
+ g2.boundingSphere=new THREE.Sphere(bb.getCenter(new THREE.Vector3()),bb.getSize(new THREE.Vector3()).length()/2+rmax);
+ im.castShadow=false;im.receiveShadow=false;par.add(im);return im}
+/* procedural wild grass clump (curved tapered blades, root-to-tip colour), same style as the escape forest */
+function woGrassGeo(nb){
+ const P=[],C=[],I=[],Rg=sgRnd(77);
+ for(let b=0;b<nb;b++){const a=Rg()*6.28,r=Math.sqrt(Rg())*.22,bx=Math.cos(a)*r,bz=Math.sin(a)*r,h=.32+Rg()*.52,w=.022+Rg()*.03,ba=Rg()*6.28,bd=.18+Rg()*.38,fa=ba+1.57,SEG=4,v0=P.length/3;
+  const root=[.025+Rg()*.015,.04+Rg()*.015,.018],tip=Rg()<.25?[.26,.25,.12]:[.11+Rg()*.06,.2+Rg()*.07,.06+Rg()*.03];
+  for(let i=0;i<=SEG;i++){const t=i/SEG,ww=w*Math.pow(1-t,.7),cx=bx+Math.cos(ba)*bd*t*t*h,cz=bz+Math.sin(ba)*bd*t*t*h,y=h*t*(1-.12*t);
+   for(const sd of[-1,1]){P.push(cx+Math.cos(fa)*ww*sd,y,cz+Math.sin(fa)*ww*sd);const k=Math.pow(t,.8);C.push(root[0]+(tip[0]-root[0])*k,root[1]+(tip[1]-root[1])*k,root[2]+(tip[2]-root[2])*k)}
+   if(i<SEG){const q=v0+i*2;I.push(q,q+1,q+2,q+1,q+3,q+2)}}}
+ const gg=new THREE.BufferGeometry;gg.setAttribute("position",new THREE.Float32BufferAttribute(P,3));gg.setAttribute("color",new THREE.Float32BufferAttribute(C,3));gg.setIndex(I);
+ const N=new Float32Array(P.length);for(let i=0;i<N.length;i+=3)N[i+1]=1;gg.setAttribute("normal",new THREE.BufferAttribute(N,3));return gg}
+function woSway(m,key){m.onBeforeCompile=sh=>{sh.uniforms.uGT=WOUT.gu;sh.vertexShader="uniform float uGT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec4 gw=instanceMatrix*vec4(0.,0.,0.,1.);
+  #else
+  vec4 gw=vec4(0.);
+  #endif
+  float gh=position.y*position.y;float gs=sin(uGT*1.6+gw.x*.31+gw.z*.23)*.6+sin(uGT*3.7+gw.x*1.1-gw.z*.7)*.18;
+  transformed.x+=gs*gh*.22;transformed.z+=gs*gh*.14;`)};m.customProgramCacheKey=()=>key}
+function woBuild(){
+ if(WOUT.g)return;const props=qPropGeos(),low=touch,R=sgRnd(9191);
+ const G=new THREE.Group;G.name="outdoors";scene.add(G);WOUT.g=G;
+ const E4=new THREE.Euler(),Q4=new THREE.Quaternion(),V1=new THREE.Vector3(),V2=new THREE.Vector3();
+ const place=(M,x,y,z,ry,sx,sy,sz,rx,rz)=>{E4.set(rx||0,ry,rz||0);Q4.setFromEuler(E4);M.compose(V1.set(x,y,z),Q4,V2.set(sx,sy,sz))};
+ /* moonlight: outdoor materials carry their own cool fill (no new light in the hospital) */
+ const moon=(m,c)=>{m.emissive=new THREE.Color(c);if(m.map){m.emissiveMap=m.map}return m};
+ /* 1. ground: forest floor around the building (pieces that never overlap the hospital floors) */
+ {const gt=qForestFloorTex();gt.repeat.set(1,1);const gm=moon(new THREE.MeshStandardMaterial({map:gt,roughness:1,metalness:0,color:0x8a8f78}),0x2a3326);
+  const S=110,pcs=[[-10-S,40+S,-S,0],[-10-S,40+S,24,24+S],[-10-S,-10,0,24],[40,40+S,0,24],[-10,-8,0,6],[-8,0,0,.6],[-10,0,18,24]];
+  for(const [a,b,c,d] of pcs){const w=b-a,h=d-c,t=gt.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/2.4,h/2.4);
+   const m=gm.clone();m.map=t;m.emissiveMap=t;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.rotation.x=-Math.PI/2;p.position.set((a+b)/2,-.012,(c+d)/2);p.receiveShadow=false;G.add(p)}}
+ /* split everything into four sides so a side out of view is not drawn */
+ const side=(x,z)=>{const dx=(x-15)/25,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
+ const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
+ const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(50+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
+  let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
+ /* 2. pines: the real model close to the walls, its clustered LOD further out */
+ if(props.pine){
+  const leafM=moon(new THREE.MeshStandardMaterial({color:0x27472f,roughness:.95,metalness:0,side:THREE.DoubleSide}),0x0c1a12),trunkM=moon(new THREE.MeshStandardMaterial({color:0x4a3526,roughness:1,metalness:0}),0x120c08);
+  const near=ring(low?30:42,3.8,10,4.2),all=near.slice();const far=ring(low?150:240,9,48,3.6,all);all.push(...far);
+  const tf=(p,M)=>{p.h=p.h||(9+R()*11+(R()<.12?5:0));p.r=p.r==null?R()*6.28:p.r;p.l=p.l==null?(R()-.5)*.05:p.l;place(M,p.x,0,p.z,p.r,p.h,p.h,p.h,p.l,p.l*.7)};
+  const lg=qLodGeo(props.pine.leaf,.03),tg=qLodGeo(props.pine.trunk,.06);
+  for(const s of bySide(near)){woInst(props.pine.trunk,trunkM,s,tf,G);woInst(props.pine.leaf,leafM,s,tf,G)}
+  for(const s of bySide(far)){woInst(tg,trunkM,s,tf,G);woInst(lg,leafM,s,tf,G)}
+  WOUT.trees=all.length;WOUT.near=near}
+ /* 3. grass: wild clumps thick near the walls, thinning out; a few of the supplied grass cards */
+ {const gg=woGrassGeo(low?9:14),gm=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.92,metalness:0,emissive:0x0a120a});woSway(gm,"wograss");
+  const L=[],want=low?1800:3600;for(let i=0;i<want*8&&L.length<want;i++){const x=-12-16+R()*82,z=-16+R()*56,d=woDist(x,z);if(d<.35||d>(R()<.7?7:16))continue;L.push({x,z,s:.6+R()*.8,r:R()*6.28,k:.85+R()*.5})}
+  for(const s of bySide(L))woInst(gg,gm,s,(b,M)=>place(M,b.x,0,b.z,b.r,b.s,b.s*b.k,b.s),G);WOUT.grass=L.length;
+  if(props.gg){const m=props.gg.mat.clone();m.emissive=new THREE.Color(0x0b140a);const C=[];for(let i=0;i<4000&&C.length<(low?300:600);i++){const x=-12-12+R()*74,z=-12+R()*48,d=woDist(x,z);if(d<.5||d>9)continue;C.push({x,z,s:.7+R()*.6,r:R()*6.28})}
+   for(const s of bySide(C))woInst(props.gg.geo,m,s,(b,M)=>place(M,b.x,0,b.z,b.r,b.s,b.s,b.s),G)}}
+ /* 4. a few stones */
+ if(props.stones)for(const st of props.stones.slice(0,6)){const L=[];for(let i=0;i<400&&L.length<3;i++){const x=-10-14+R()*78,z=-14+R()*52,d=woDist(x,z);if(d<1.5||d>12)continue;L.push({x,z,s:2+R()*2.4,r:R()*6.28})}
+  const m=st.mat.clone();m.emissive=new THREE.Color(0x14181c);for(const s of bySide(L))woInst(st.geo,m,s,(b,M)=>place(M,b.x,0,b.z,b.r,b.s,b.s*.8,b.s),G)}
+ /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
+ try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
+ /* 5. the glass: real, thin and a little dirty (it used to be a painted backdrop) */
+ woGlass();
+ console.log("[outdoors] trees "+WOUT.trees+" grass "+WOUT.grass)}
+function woGlass(){
+ const dirt=qCanvasTex(256,256,(x,w,h)=>{const Rr=sgRnd(57);x.fillStyle="#ffffff";x.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){const cx=Rr()*w,cy=Rr()*h,r=10+Rr()*50,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(150,150,140,.5)");g.addColorStop(1,"rgba(150,150,140,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
+  for(let i=0;i<40;i++){const sx=Rr()*w;x.fillStyle="rgba(140,140,130,.35)";x.fillRect(sx,Rr()*h*.5,1+Rr()*2,40+Rr()*120)}},1);
+ const m=new THREE.MeshStandardMaterial({color:0x9fb0b4,map:dirt,transparent:true,opacity:.2,roughness:.08,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
+ try{m.envMap=metalEnv();m.envMapIntensity=.8}catch(e){}
+ m.name="M_glass_real";WOUT.glass=m;let n=0;
+ scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;if(o.material.name=="M_glass_dark"){o.material=m;o.castShadow=false;o.renderOrder=2;n++}});
+ console.log("[outdoors] glass panes",n)}
+function woStep(dt){
+ const G=WOUT.g;if(!G)return;WOUT.gu.value+=dt;
+ /* the escape cinematic brings its own forest; underground nothing outside can be seen */
+ G.visible=!(QST.out&&QST.out.g&&QST.out.g.visible)&&P.pos.y>-1}
 
 /* =====================================================================
    POWER ROOM v2: painted block walls, concrete ceiling with beams /
