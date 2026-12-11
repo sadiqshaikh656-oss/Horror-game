@@ -118,3 +118,6 @@ driven by the model's own "open" clip, the rotary switches turn when the power i
 - "Metal door" by Chenchanchong (sketchfab.com/Chenchanchong), CC-BY-4.0 - power room door (textures resized).
 - Power room wall and floor photos supplied by the game owner.
 Spawn room door texture: photo supplied by the owner.
+
+assets/lib/fflate.min.js — fflate 0.8.2 (https://github.com/101arrowz/fflate), MIT License,
+Copyright (c) 2023 Arjun Barrett. Used to unpack the deflate-compressed model data at load time.
