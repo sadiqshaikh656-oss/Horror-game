@@ -119,7 +119,7 @@ driven by the model's own "open" clip, the rotary switches turn when the power i
 - Power room wall and floor photos supplied by the game owner.
 Spawn room door texture: photo supplied by the owner.
 
-Jungle trees (assets/models/treeglb.js), supplied by the owner, all CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/):
+Jungle trees (assets/models/treeglb.js, treebe.js, treejg1.js + treejg2.js), supplied by the owner, all CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/):
 - "Whnp3v2jflkw- Tree" by cmartin4 — https://sketchfab.com/3d-models/whnp3v2jflkw-tree-1e8076aba4b3428eb7bbebbf3e20b621 (material converted from specular-glossiness to metallic-roughness)
 - "Jungle Tree" by gelmi.com.br — https://sketchfab.com/3d-models/jungle-tree-b760147faadf41eabb2bb6cb85274d8a
 - "Beech tree" by evolveduk — https://sketchfab.com/3d-models/beech-tree-0983d8933531491f9be71c669e8a907b
