@@ -1622,7 +1622,7 @@ function qOutBuild(){
  /* blade grass (GRS): dense and tall in the clearing and along the path, kept off the path, the entrance and the building */
  {QST.grassU={value:0};
   const free2=(x,z)=>free(x,z,1.35)&&!(x>outer-4.2&&Math.abs(z-dz)<3.6)&&!inBuilding(x,z,.9);
-  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?48:110,bw:.78,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x050a05,ok:free2,
+  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?16:37,bw:.78,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x050a05,ok:free2,
    wt:(x,z)=>{const pz=Math.abs(z-dz);return pz<16&&x>outer-36?1:.55},hf:(x,z)=>{const pz=Math.abs(z-dz);return pz<2.6?.5+pz*.12:1}});
   QST.grassN=F.total}
  if(props.stones&&props.stones.length){const per=lowEnd?3:5;for(const st of props.stones){const g=[];for(let i=0;i<600&&g.length<per;i++){const near=g.length<per*.6,x=near?outer-2-R()*34:outer+1-R()*55,z=near?dz+(R()<.5?-1:1)*(1.7+R()*9):dz-26+R()*52;if(!free(x,z,1.4))continue;g.push({x,z,s:2+R()*2.6,r:R()*6.28,t:R()*.3})}
@@ -4892,18 +4892,22 @@ function pwrStep(dt){
    frustum-culled by three.js and thinned out with distance (blades widen to keep the cover). */
 const GRS={fields:[],T:{value:0},I:{value:[]},trail:[],last:null,lt:0};
 for(let i=0;i<8;i++)GRS.I.value.push(new THREE.Vector4(0,0,0,0));
-function grsBlade(){if(grsBlade.g)return grsBlade.g;const SEG=5,P=[],N=[],I=[];
- for(let i=0;i<SEG;i++){const t=i/SEG,w=.5*Math.pow(1-t,.55);P.push(-w,t,0,w,t,0);N.push(0,1,0,0,1,0)}P.push(0,1,0);N.push(0,1,0);
- for(let i=0;i<SEG-1;i++){const q=i*2;I.push(q,q+1,q+3,q,q+3,q+2)}const q=(SEG-1)*2;I.push(q,q+1,SEG*2);
- const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return grsBlade.g=g}
+/* one tuft: 3 blades from one root, fanned out with different heights and arches; each blade has 4 rows of
+   left / midrib / right vertices and a pointed tip, so it can fold along its midrib. gB = (angle, height, extra arch, root offset) */
+function grsBlade(){if(grsBlade.g)return grsBlade.g;const SEG=4,P=[],N=[],I=[],B=[];
+ const BL=[[0,1,0,.0],[2.2,.82,.22,.035],[4.1,.66,.32,.04]];
+ for(const b of BL){const o=P.length/3;
+  for(let i=0;i<SEG;i++){const t=i/SEG,w=.5*Math.pow(1-t,.6);P.push(-w,t,0,0,t,0,w,t,0);for(let k=0;k<3;k++){N.push(0,1,0);B.push(...b)}}P.push(0,1,0);N.push(0,1,0);B.push(...b);
+  for(let i=0;i<SEG-1;i++){const q=o+i*3,n=q+3;I.push(q,q+1,n,q+1,n+1,n,q+1,q+2,n+1,q+2,n+2,n+1)}const q=o+(SEG-1)*3,T=o+SEG*3;I.push(q,q+1,T,q+1,q+2,T)}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("gB",new THREE.Float32BufferAttribute(B,4));g.setIndex(I);return grsBlade.g=g}
 function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true,emissive:new THREE.Color(o.emissive||0),fog:!o.haze});
  const W={value:o.wind||1};
  m.onBeforeCompile=sh=>{sh.uniforms.gT=GRS.T;sh.uniforms.gI=GRS.I;sh.uniforms.gW=W;
-  sh.vertexShader="varying float vGh;\nattribute vec4 iPos;\nattribute vec4 iVar;\nattribute float iY;\nfloat gVn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.55),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.55),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.55),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.55);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
+  sh.vertexShader="varying float vGh;\nvarying float vGe;\nattribute vec4 iPos;\nattribute vec4 iVar;\nattribute vec4 gB;\nattribute float iY;\nfloat gVn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.55),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.55),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.55),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.55);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
    .replace("#include <color_vertex>",`
-   float hN=position.y,H=iPos.w,cy=cos(iPos.z),sy=sin(iPos.z);
+   float hN=position.y,H=iPos.w*gB.y,ga=iPos.z+gB.x,cy=cos(ga),sy=sin(ga);
    vec3 gA=vec3(cy,0.,sy),gF=vec3(-sy,0.,cy);
-   vec2 root=iPos.xy;
+   vec2 root=iPos.xy+vec2(-sy,cy)*gB.w;
    float camD=distance(cameraPosition.xz,root);
    float wid=iVar.x*(1.+max(0.,camD-6.)*.11);
    float gust=sin(gT*.55+root.x*.09+root.y*.05)*.5+.5;gust*=gust;
@@ -4914,14 +4918,19 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
     disp+=(dl>1e-3?d/dl:vec2(1.,0.))*f*q.w*pow(hN,1.2)*1.2*H;}
    float dm=length(disp),lim=H*.92;if(dm>lim){disp*=lim/dm;dm=lim;}
    float yv=hN*H*(1.-.5*dm*dm/(H*H));
-   vec3 gpos=vec3(root.x,iY,root.y)+gA*position.x*wid+gF*(iVar.y*hN*hN*H)+vec3(disp.x,yv,disp.y);
-   vec3 gN=normalize(vec3(gF.x*.35+disp.x*.8+gA.x*position.x*1.3,1.,gF.z*.35+disp.y*.8+gA.z*position.x*1.3));
+   float gE=abs(position.x)/(.5*pow(max(0.,1.-hN),.6)+1e-3);float gSd=position.x>0.?1.:(position.x<0.?-1.:0.);
+   vec3 gpos=vec3(root.x,iY,root.y)+gA*position.x*wid+gF*((iVar.y+gB.z)*hN*hN*H)+vec3(disp.x,yv,disp.y);
+   /* V-fold along the midrib: the middle of the blade stands forward of its edges */
+   gpos+=gF*(1.-min(1.,gE))*wid*.45*(1.-hN*.7);
+   /* each half faces its own way (lit side / shaded side), and leans up as the blade arches over */
+   vec3 gN=normalize(gF+gA*gSd*.85+vec3(0.,.25+(iVar.y+gB.z)*hN*1.4,0.)+vec3(disp.x,0.,disp.y)*.5/H);
+   vGe=min(1.,gE);
    #ifdef USE_COLOR
    /* colour: big soft patches (lush / olive / dry), per-blade variation, dark roots, wind waves brighten the tips */
    float gp=gVn(root*.07)*.65+gVn(root*.23+7.)*.35;
    vec3 gtip=mix(vec3(.13,.31,.07),vec3(.27,.35,.12),smoothstep(.35,.7,gp));gtip=mix(gtip,vec3(.40,.38,.18),smoothstep(.68,.9,gp)*.8);
    gtip=mix(gtip,gtip*vec3(.8,1.08,.85),iVar.z);gtip=mix(gtip,vec3(.10,.30,.07),step(.78,fract(iVar.w*7.13)));
-   gtip*=1.+gust*.14*hN;
+   gtip*=(.9+fract(iVar.z+gB.x*.37)*.4)*(1.+gust*.14*hN);gtip=mix(gtip,vec3(.42,.40,.2),step(.9,fract(iVar.w*13.7))*smoothstep(.55,1.,hN)*.8);
    vColor=mix(vec3(.018,.042,.012),gtip,smoothstep(0.,.75,pow(hN,.75)));
    /* far blades calm down towards the dark turf colour: no glittering specks at a distance */
    vColor=mix(vColor,vec3(.04,.075,.03),smoothstep(5.,26.,camD)*.8);
@@ -4931,13 +4940,13 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
    .replace("#include <begin_vertex>","vec3 transformed=gpos;")
 ;
   /* both faces lit the same (normals face up the blade), no dark backs */
-  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);");
+  sh.fragmentShader="varying float vGe;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n diffuseColor.rgb*=mix(1.18,.72,vGe*vGe);");
   /* a soft moon sheen along the waxy blades, strongest towards the tips */
   sh.fragmentShader="varying float vGh;\nuniform vec3 jM2;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
    {vec3 gv=normalize(vViewPosition);vec3 gh=normalize(jM2+gv);float gs=pow(max(dot(normal,gh),0.),24.)*.07*vGh;totalEmissiveRadiance+=vec3(.35,.5,.45)*gs;}`);
   sh.uniforms.jM2=JG.U.M;
   if(o.moon)jgMoonFrag(sh,o.moon,.75);if(o.haze)jgHaze(sh)};
- m.customProgramCacheKey=()=>"grs3"+(o.moon||0)+(o.haze?"h":"");return m}
+ m.customProgramCacheKey=()=>"grs5"+(o.moon||0)+(o.haze?"h":"");return m}
 /* o: {x0,x1,z0,z1,dens (blades per m2), ok(x,z), wt(x,z) 0..1 density, hf(x,z) height factor, h:[min,max], par, mat, chunk, seed, near, maxD} */
 function grsField(o){
  const R=sgRnd(o.seed||5),C=o.chunk||6,T=grsBlade(),mat=o.mat||grsMat(o),F={chunks:[],par:o.par,near:o.near||13,maxD:o.maxD||55};let tot=0;
@@ -4951,7 +4960,7 @@ function grsField(o){
    const hf=o.hf?o.hf(x,z):1,h=(o.h[0]+(o.h[1]-o.h[0])*Math.pow(R(),1.25))*hf;
    P.push(x,z,ca!=null?ca-1.5708+(R()-.5)*.5:R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),ca!=null?.12+cr*2.6+R()*.15:(R()-.25)*.45,R(),R())}
   if(!P.length)continue;
-  const g=new THREE.InstancedBufferGeometry();g.index=T.index;g.setAttribute("position",T.attributes.position);g.setAttribute("normal",T.attributes.normal);
+  const g=new THREE.InstancedBufferGeometry();g.index=T.index;g.setAttribute("position",T.attributes.position);g.setAttribute("normal",T.attributes.normal);g.setAttribute("gB",T.attributes.gB);
   g.setAttribute("iPos",new THREE.InstancedBufferAttribute(new Float32Array(P),4));g.setAttribute("iVar",new THREE.InstancedBufferAttribute(new Float32Array(V),4));g.setAttribute("iY",new THREE.InstancedBufferAttribute(new Float32Array(Y),1));
   const n=P.length/4;g.instanceCount=n;let ya=0,yl=1e9,yh=-1e9;for(const y of Y){ya+=y;yl=Math.min(yl,y);yh=Math.max(yh,y)}ya/=Y.length;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx+C/2,ya+.45,cz+C/2),C*.72+1.2+(yh-yl)/2);
   const m=new THREE.Mesh(g,mat);m.frustumCulled=true;m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;o.par.add(m);
@@ -5206,7 +5215,7 @@ function woBuild(){
  const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(67.2+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
  /* 2. only grass outside: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
- {const F=grsField({x0:-26,x1:74,z0:-16,z1:40,dens:low?16:30,bw:1.05,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x030603,moon:.26,y:woH,haze:1,clump:1,
+ {const F=grsField({x0:-26,x1:74,z0:-16,z1:40,dens:low?12:22,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.4,y:woH,haze:1,clump:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<14},wt:(x,z)=>{const d=woDist(x,z);return d<6?1:Math.max(.25,1-(d-6)/10)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total;WOUT.trees=0}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
