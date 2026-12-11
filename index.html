@@ -285,6 +285,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/models/pwr2glb.js"></script>
 <script src="assets/models/pdoorglb.js"></script>
 <script src="assets/models/spdoor.js"></script>
+<script src="assets/models/treeglb.js"></script>
 <script src="assets/lib/peerjs.min.js"></script>
 <script>window.__f=[];</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="__f.push('three')"></script>
@@ -296,7 +297,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "pdoorglb", "spdoortex", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "pdoorglb", "spdoortex", "treeglb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -1415,6 +1416,8 @@ function qLoad(){
  const el=$("questglb");if(!el){console.error("[quest] assets/models/questglb.js missing");QST.ready=true;return}
  let D2;try{D2=JSON.parse(el.textContent);el.textContent=""}catch(e){console.error(e);QST.ready=true;return}
  {const e2=$("questglb2");if(e2){try{Object.assign(D2,JSON.parse(e2.textContent));e2.textContent=""}catch(e){console.error("[quest] glb2",e)}}}
+ /* the owner's jungle trees (tree_a, tree_jungle, tree_beech) */
+ {const e3=$("treeglb");if(e3){try{Object.assign(D2,JSON.parse(e3.textContent));e3.textContent=""}catch(e){console.error("[quest] trees",e)}}}
  const ks=Object.keys(D2);let n=0;
  const done=()=>{if(++n==ks.length)QST.ready=true};
  ks.forEach(k=>{try{new THREE.GLTFLoader().parse(b64buf(D2[k]),"",g=>{QST.asset[k]=g.scene;done()},e=>{console.error("[quest] glb",k,e);done()})}catch(e){console.error(e);done()}})
@@ -1602,12 +1605,13 @@ function qOutBuild(){
  const nearN=lowEnd?7:11;
  const byPath=pts.slice().sort((a,b)=>(a.d+Math.abs(a.x-(outer-14))*.35)-(b.d+Math.abs(b.x-(outer-14))*.35));
  const nearT=byPath.filter(p=>p.x<outer-3&&p.x>outer-42).slice(0,nearN),nearSet=new Set(nearT),farT=pts.filter(p=>!nearSet.has(p));
- /* jungle trees (procedural canopy / bushy / palm variants, instanced): full leaf detail near the path, lighter far away */
+ /* the owner's jungle tree models: real meshes near the path, impostors in the deep forest */
  {farT.sort((a,b)=>Math.hypot(a.x-(outer-12),a.z-dz)-Math.hypot(b.x-(outer-12),b.z-dz));farT.length=Math.min(farT.length,lowEnd?130:200);
-  const L=[];const pk=p=>{const r=p.s;return r<.42?((r*7)|0)%3:r<.72?3+(((r*13)|0)%2):5+(((r*17)|0)%2)};
-  for(const p of nearT)L.push({x:p.x,y:-.12,z:p.z,t:pk(p),s:Math.min(1.35,Math.max(.75,p.h/17)),r:p.rot,lx:p.lean,lz:p.lean*.7,far:0});
-  for(const p of farT)L.push({x:p.x,y:-.12,z:p.z,t:pk(p),s:Math.min(1.35,Math.max(.75,p.h/17)),r:p.rot,lx:p.lean,lz:p.lean*.7,far:p.d>14?1:0});
-  QST.jgN=jgPlant(L,O,.55)}
+  const L=[];let jn=0;const JMAX=lowEnd?2:4;
+  for(const p of nearT){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,y:-.1,z:p.z,m,r:p.rot,lx:p.lean,lz:p.lean*.7,far:0})}
+  for(const p of farT)L.push({x:p.x,y:-.1,z:p.z,m:jgPickModel(R,true),r:p.rot,lx:p.lean,lz:p.lean*.7,far:1});
+  for(const p of L)p.s=jgHeight(p.m,R);
+  QST.jgN=jgPlantModels(L,O,.55)}
  /* ground cover: grass cards (grass_green.glb), grass clumps (grass_1.glb), stones (low_poly_stones.glb) */
  const free=(x,z,m)=>!(Math.abs(z-dz)<(m||1.15)&&x<outer+1)&&!inBuilding(x,z,.5);
  /* blade grass (GRS): dense and tall in the clearing and along the path, kept off the path, the entrance and the building */
@@ -4992,11 +4996,6 @@ function jgLeafTex(kind){const key="t"+kind;if(jgLeafTex[key])return jgLeafTex[k
   const N=kind==1?46:38;for(let i=0;i<N;i++){const a=R()*6.283,r=Math.sqrt(R())*w*.36,cx=w*.5+Math.cos(a)*r,cy=h*.45+Math.sin(a)*r*1.05;const L=(kind==2?55:70)+R()*50,c=pal[(R()*pal.length)|0];
    leaf(cx,cy,a+(R()-.5)*1.4,L,L*(kind==2?.42:.33),c)}},1);
  return jgLeafTex[key]=t}
-function jgFrondTex(){if(jgFrondTex.t)return jgFrondTex.t;const t=qCanvasTex(256,1024,(x,w,h)=>{const R=sgRnd(612);x.clearRect(0,0,w,h);
- x.strokeStyle="#4a5a26";x.lineWidth=5;x.beginPath();x.moveTo(w/2,h);x.quadraticCurveTo(w*.52,h*.5,w/2,0);x.stroke();
- for(let y=h*.97;y>8;y-=9){const t2=1-y/h,L=w*.47*Math.sin(Math.min(1,(1-t2)*1.15)*3.1416*.5+.2)*(t2<.08?t2/.08:1);
-  for(const sd of[-1,1]){const g=x.createLinearGradient(w/2,y,w/2+sd*L,y-30);g.addColorStop(0,"#2e5a1e");g.addColorStop(1,R()<.3?"#4d7a2c":"#3c6a26");x.strokeStyle=g;x.lineWidth=5+R()*2;x.lineCap="round";
-   x.beginPath();x.moveTo(w/2,y);x.quadraticCurveTo(w/2+sd*L*.5,y-14,w/2+sd*L,y-34-R()*10);x.stroke()}}},1);return jgFrondTex.t=t}
 /* ---------- geometry ---------- */
 function jgMerge(parts){let nv=0,ni=0;for(const p of parts){nv+=p.P.length/3;ni+=p.I.length}
  const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let ov=0,oi=0;
@@ -5021,34 +5020,9 @@ function jgCards(out,c,rad,n,size,R,flat){const Q=new THREE.Quaternion(),E=new T
   const b=out.P.length/3,cn=[[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]];
   for(const [a1,a2,uu,vv] of cn){out.P.push(cc.x+ax.x*a1+ay.x*a2,cc.y+ax.y*a1+ay.y*a2,cc.z+ax.z*a1+ay.z*a2);const bn=nn.clone().multiplyScalar(.8).add(new THREE.Vector3(0,.35,0)).normalize();out.N.push(bn.x,bn.y,bn.z);out.U.push(uu,vv)}
   out.I.push(b,b+1,b+2,b,b+2,b+3)}}
-/* palm fronds: long arched strips from the crown, each a curved ribbon with the frond texture */
-function jgFronds(out,c,n,L,R){for(let f=0;f<n;f++){const a=f/n*6.283+R()*.3,el=.35+R()*.5,W=.55+R()*.15,seg=7,b0=out.P.length/3;
-  const dx=Math.cos(a),dz=Math.sin(a),sx=-dz,sz=dx;
-  for(let i=0;i<=seg;i++){const t=i/seg,hz=L*t,y=Math.sin(el)*hz-(t*t)*L*.55,r=Math.cos(el)*hz,w=W*Math.sin(Math.min(1,t*1.4+.15)*3.1416*.5)*(1-t*.55);
-   const px=c.x+dx*r,py=c.y+y,pz=c.z+dz*r;const droop=-t*.35;
-   for(const sd of[-1,1]){out.P.push(px+sx*w*sd,py+droop*Math.abs(sd)*w,pz+sz*w*sd);out.N.push(0,1,0);out.U.push(sd<0?0:1,1-t)}
-   if(i<seg){const q=b0+i*2;out.I.push(q,q+1,q+3,q,q+3,q+2)}}}}
-/* one tree variant: type 0 tall canopy (buttress roots), 1 round bushy, 2 palm, 3 understory bush / fern */
-function jgTree(type,seed){const R=sgRnd(seed),bark=[],leaf={P:[],N:[],U:[],I:[]},V=(x,y,z)=>new THREE.Vector3(x,y,z);
- if(type==0){const H=15+R()*5,tr=.42+R()*.12;const tp=jgPath(V(0,0,0),V((R()-.5)*.1,1,(R()-.5)*.1),H*.68,9,.12,R);bark.push(jgTube(tp,tp.map((p,i)=>tr*(1-i/9*.55)),10,1.6));
-  const top=tp[tp.length-1],nb=5+((R()*3)|0);
-  for(let b=0;b<nb;b++){const a=b/nb*6.283+R()*.5,st=tp[Math.max(5,tp.length-1-((R()*3)|0))],L=H*(.28+R()*.14);
-   const bp=jgPath(st,V(Math.cos(a),.75+R()*.45,Math.sin(a)),L,5,.3,R);bark.push(jgTube(bp,bp.map((p,i)=>tr*.45*(1-i/5*.8)),6));
-   const e=bp[bp.length-1];
-   for(let s=0;s<3;s++){const sa=a+(R()-.5)*1.8,sp=jgPath(bp[2+((R()*3)|0)],V(Math.cos(sa),.5+R()*.6,Math.sin(sa)),L*.45,3,.4,R);bark.push(jgTube(sp,sp.map((p,i)=>tr*.16*(1-i/3*.7)),5));
-    jgCards(leaf,sp[sp.length-1],1.7,12,2.4,R,.45)}
-   jgCards(leaf,e.clone().add(V(0,.4,0)),2.4,20,2.8,R,.4)}
-  jgCards(leaf,top.clone().add(V(0,1.2,0)),3,18,3,R,.4)}
- else if(type==1){const H=8+R()*4,tr=.28+R()*.08;const tp=jgPath(V(0,0,0),V(0,1,0),H*.32,4,.1,R);bark.push(jgTube(tp,tp.map((p,i)=>tr*(1-i/4*.25)),8,.6));
-  const top=tp[tp.length-1];
-  for(let b=0;b<3+((R()*2)|0);b++){const a=b*2.1+R()*.6,bp=jgPath(top,V(Math.cos(a)*.6,1,Math.sin(a)*.6),H*.45,5,.25,R);bark.push(jgTube(bp,bp.map((p,i)=>tr*.6*(1-i/5*.75)),6));
-   for(let s=0;s<4;s++){const sa=a+(R()-.5)*2.2,sp=jgPath(bp[1+((R()*4)|0)],V(Math.cos(sa),.4+R()*.5,Math.sin(sa)),H*.22,3,.4,R);bark.push(jgTube(sp,sp.map((p,i)=>tr*.18*(1-i/3*.7)),4));jgCards(leaf,sp[sp.length-1],1.3,9,1.9,R,.8)}
-   jgCards(leaf,bp[bp.length-1],2,16,2.3,R,.8)}
-  jgCards(leaf,top.clone().add(V(0,H*.45,0)),H*.38,40,2.4,R,.75)}
- else if(type==2){const H=9+R()*6,lean=V((R()-.5)*.7,1,(R()-.5)*.7);const tp=[];const p=V(0,0,0);for(let i=0;i<=12;i++){const t=i/12;tp.push(p.clone());p.addScaledVector(V(lean.x*(1-t*.6),1,lean.z*(1-t*.6)).normalize(),H/12)}
-  bark.push(jgTube(tp,tp.map((q,i)=>.22*(1-i/12*.35)*(1+.08*Math.sin(i*2.7))),8,.5));jgFronds(leaf,tp[12],9+((R()*4)|0),4.2+R()*1.4,R)}
- else{const tp=jgPath(V(0,0,0),V(0,1,0),.5,2,.2,R);bark.push(jgTube(tp,[.06,.05,.03],4));jgCards(leaf,V(0,.75,0),.7,14,1.3,R,.6)}
- const tg=jgMerge(bark),lg=leaf.P.length?jgMerge([leaf]):null;return{trunk:tg,leaf:lg,type}}
+/* the understory bush / fern clump (the only procedural plant left; trees come from the owner's models) */
+function jgBush(seed){const R=sgRnd(seed),leaf={P:[],N:[],U:[],I:[]},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ const tp=jgPath(V(0,0,0),V(0,1,0),.5,2,.2,R),trunk=jgMerge([jgTube(tp,[.06,.05,.03],4)]);jgCards(leaf,V(0,.75,0),.7,14,1.3,R,.6);return{trunk,leaf:jgMerge([leaf]),type:3}}
 /* materials: bark + leaves with fake moonlight and wind (sway grows with height, leaves also flutter) */
 function jgMats(k){k=k==null?1:k;const key="m"+k;if(JG[key])return JG[key];
  const wind=(sh,amp,flut)=>{sh.uniforms.jT=JG.U.T;sh.vertexShader="uniform float jT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
@@ -5062,13 +5036,8 @@ function jgMats(k){k=k==null?1:k;const key="m"+k;if(JG[key])return JG[key];
   ${flut?"transformed+=normal*sin(jT*4.3+position.x*3.1+position.z*2.7)*.035;":""}`)};
  const bark=new THREE.MeshLambertMaterial({map:jgBarkTex(),color:0x8a7c6c});bark.onBeforeCompile=sh=>{wind(sh,.5,0);jgMoonFrag(sh,.5*k,0)};bark.customProgramCacheKey=()=>"jgb"+k;
  const lf=t=>{const m=new THREE.MeshLambertMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,color:0xd8e8cc});m.onBeforeCompile=sh=>{wind(sh,.6,1);jgMoonFrag(sh,.55*k,.7)};m.customProgramCacheKey=()=>"jgl"+k;return m};
- return JG[key]={bark,leaf:[lf(jgLeafTex(1)),lf(jgLeafTex(2)),lf(jgFrondTex()),lf(jgLeafTex(3))]}}
-function jgGeos(){if(JG.geos)return JG.geos;const L=[];
- for(let i=0;i<3;i++)L.push(jgTree(0,100+i));for(let i=0;i<2;i++)L.push(jgTree(1,200+i));for(let i=0;i<2;i++)L.push(jgTree(2,300+i));L.push(jgTree(3,400));
- /* far LOD of the big trees: every other leaf card, scaled up a little to keep the crown full */
- for(const t of L){if(!t.leaf||t.type==2){t.leafLo=t.leaf;continue}const g=t.leaf,I=g.index.array,n=I.length/6,keep=[];for(let q=0;q<n;q++)if(q%2==0)for(let j=0;j<6;j++)keep.push(I[q*6+j]);
-  const lo=new THREE.BufferGeometry();for(const a in g.attributes)lo.setAttribute(a,g.attributes[a]);lo.setIndex(keep);lo.boundingSphere=g.boundingSphere;t.leafLo=lo}
- return JG.geos=L}
+ return JG[key]={bark,leaf:[null,null,null,lf(jgLeafTex(3))]}}
+function jgGeos(){if(JG.geos)return JG.geos;const b=jgBush(400);b.leafLo=b.leaf;return JG.geos=[b]}
 /* plant a list of {x,y,z,t(variant index),s,r,far} into parent par, one InstancedMesh per variant per group key */
 function jgPlant(list,par,k,groupFn){const G=jgGeos(),M=jgMats(k),Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V1=new THREE.Vector3(),V2=new THREE.Vector3();const buckets={};
  for(const p of list){const key=p.t+"_"+(p.far?1:0)+"_"+(groupFn?groupFn(p):0);(buckets[key]=buckets[key]||[]).push(p)}let n=0;
@@ -5078,7 +5047,7 @@ function jgPlant(list,par,k,groupFn){const G=jgGeos(),M=jgMats(k),Mx=new THREE.M
    const g2=new THREE.BufferGeometry();g2.index=geo.index;for(const a in geo.attributes)g2.setAttribute(a,geo.attributes[a]);
    g2.boundingSphere=new THREE.Sphere(bb.getCenter(new THREE.Vector3()),bb.getSize(new THREE.Vector3()).length()/2+geo.boundingSphere.radius*rm+geo.boundingSphere.center.length()*rm);
    im.geometry=g2;im.castShadow=im.receiveShadow=false;par.add(im);n++};
-  mk(t.trunk,M.bark);mk(far?t.leafLo:t.leaf,M.leaf[t.type==2?2:t.type==3?3:(L[0].t%2)])}
+  mk(t.trunk,M.bark);mk(far?t.leafLo:t.leaf,M.leaf[3])}
  return n}
 /* ---------- terrain mesh: a grid over the whole outdoor area, flat under the building ---------- */
 function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Math.round((z1-z0)/step);
@@ -5090,6 +5059,62 @@ function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Ma
  const t=qForestFloorTex().clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
  const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true,color:0x9aa08a});m.onBeforeCompile=sh=>jgMoonFrag(sh,.35,0);m.customProgramCacheKey=()=>"jgt";
  const me=new THREE.Mesh(g,m);me.receiveShadow=false;me.name="terrain";par.add(me);return me}
+
+/* ---------- the owner's tree models (tree_a, tree_jungle, tree_beech): real meshes up close, flat impostors far away ---------- */
+JG.MODELS=[{k:"tree_a",h:[8,12]},{k:"tree_jungle",h:[18,25]},{k:"tree_beech",h:[14,20]}];
+function jgModelMat(src,k){const leafy=src.alphaTest>0||src.transparent||src.side===THREE.DoubleSide&&!!src.map&&src.map.format===THREE.RGBAFormat;
+ const m=new THREE.MeshLambertMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():new THREE.Color(1,1,1),side:src.side});
+ if(!(src.transparent||src.alphaTest>0))m.color.multiplyScalar(.62);
+ if(src.transparent||src.alphaTest>0){m.alphaTest=Math.max(.4,src.alphaTest||0);m.transparent=false;m.depthWrite=true}
+ if(m.normalMap&&src.normalScale)m.normalScale=src.normalScale.clone();
+ const tr=(m.alphaTest>0)?.7:0,fl=m.alphaTest>0;
+ m.onBeforeCompile=sh=>{sh.uniforms.jT=JG.U.T;sh.vertexShader="uniform float jT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec2 jw=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);
+  #else
+  vec2 jw=vec2(0.);
+  #endif
+  float jh=clamp(position.y,0.,1.);float js=sin(jT*.8+jw.x*.13+jw.y*.17)*.6+sin(jT*1.9+jw.x*.5)*.25;
+  transformed.x+=js*jh*jh*.009;transformed.z+=js*jh*jh*.006;
+  ${fl?"transformed+=normal*sin(jT*4.1+position.x*90.+position.z*70.)*.0012*jh;":""}`);jgMoonFrag(sh,(fl?.5:.22)*k,tr)};
+ m.customProgramCacheKey=()=>"jgm"+k+(fl?"f":"b");return m}
+function jgModels(){if(JG.models!==undefined)return JG.models;JG.models=null;const A=QST.asset||{},out=[];
+ for(const d of JG.MODELS){const o=A[d.k];if(!o)continue;try{
+  o.updateMatrixWorld(true);const bb=new THREE.Box3();o.traverse(m=>{if(m.isMesh)bb.expandByObject(m)});const H=bb.max.y-bb.min.y,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
+  const norm=new THREE.Matrix4().makeScale(1/H,1/H,1/H).multiply(new THREE.Matrix4().makeTranslation(-cx,-bb.min.y,-cz));
+  const by=new Map();o.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.clone();g.applyMatrix4(norm.clone().multiply(m.matrixWorld));
+   const P=g.attributes.position.array,N=g.attributes.normal?g.attributes.normal.array:new Float32Array(P.length),Uv=g.attributes.uv?g.attributes.uv.array:new Float32Array(P.length/3*2),I=g.index?g.index.array:[...Array(P.length/3).keys()];
+   const key=m.material;if(!by.has(key))by.set(key,[]);by.get(key).push({P:Array.from(P),N:Array.from(N),U:Array.from(Uv),I:Array.from(I)})});
+  const parts=[];for(const [src,list] of by){const g=jgMerge(list);parts.push({geo:g,src})}
+  const w=Math.max((bb.max.x-bb.min.x),(bb.max.z-bb.min.z))/H;
+  out.push({k:d.k,h:d.h,parts,w,tris:parts.reduce((a,p)=>a+p.geo.index.count/3,0)})}catch(e){console.warn("[jungle] model",d.k,e)}}
+ /* impostor textures: each model drawn once, unlit, from the side, into a small transparent texture */
+ for(const M of out){try{const sc=new THREE.Scene(),tmp=[];for(const p of M.parts){const bm=new THREE.MeshBasicMaterial({map:p.src.map||null,color:p.src.color?p.src.color.clone():0xffffff,alphaTest:(p.src.alphaTest>0||p.src.transparent)?.45:0,side:THREE.DoubleSide});tmp.push(bm);sc.add(new THREE.Mesh(p.geo,bm))}
+  const hw=M.w/2*1.02,c2=new THREE.OrthographicCamera(-hw,hw,1.01,-.01,.1,20);c2.position.set(0,0,10);
+  const rt=new THREE.WebGLRenderTarget(256,512,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,format:THREE.RGBAFormat});
+  const oc=new THREE.Color();R.getClearColor(oc);const oa=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();R.render(sc,c2);R.setRenderTarget(null);R.setClearColor(oc,oa);
+  tmp.forEach(m=>m.dispose());M.imp=rt.texture}catch(e){console.warn("[jungle] impostor",M.k,e)}}
+ console.log("[jungle] tree models "+out.map(m=>m.k+":"+m.tris).join(" "));return JG.models=out.length?out:null}
+/* two crossed quads (width w, height 1, base at y=0) for the impostor */
+function jgCrossGeo(w){const P=[],N=[],U=[],I=[];for(const a of[0,Math.PI/2]){const c=Math.cos(a)*w/2,s=Math.sin(a)*w/2,b=P.length/3;
+  P.push(-c,0,-s,c,0,s,c,1,s,-c,1,-s);for(let i=0;i<4;i++)N.push(0,1,0);U.push(0,0,1,0,1,1,0,1);I.push(b,b+1,b+2,b,b+2,b+3)}
+ return jgMerge([{P,N,U,I}])}
+/* list items {x,y,z,m (model index), s (height in metres), r, lx, lz, far}; groupFn splits instances into culling groups */
+function jgPlantModels(list,par,k,groupFn){const MS=jgModels();if(!MS)return 0;k=k==null?1:k;const key="mm"+k;
+ if(!JG[key])JG[key]=MS.map(M=>({parts:M.parts.map(p=>({geo:p.geo,mat:jgModelMat(p.src,k)})),imp:M.imp?{geo:jgCrossGeo(M.w),mat:(()=>{const m=new THREE.MeshLambertMaterial({map:M.imp,alphaTest:.5,side:THREE.DoubleSide});m.onBeforeCompile=sh=>jgMoonFrag(sh,.5*k,.5);m.customProgramCacheKey=()=>"jgi"+k;return m})()}:null}));
+ const ML=JG[key],Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V1=new THREE.Vector3(),V2=new THREE.Vector3(),B={};let n=0;
+ for(const p of list){if(p.m>=ML.length)p.m=p.m%ML.length;const kk=p.m+"_"+(p.far&&ML[p.m].imp?1:0)+"_"+(groupFn?groupFn(p):0);(B[kk]=B[kk]||[]).push(p)}
+ for(const kk in B){const L=B[kk],ml=ML[L[0].m],far=L[0].far&&ml.imp;
+  const mk=(geo,mat)=>{const im=new THREE.InstancedMesh(geo,mat,L.length),bb=new THREE.Box3();let rm=0;
+   L.forEach((p,i)=>{E.set(p.lx||0,p.r||0,p.lz||0);Q.setFromEuler(E);Mx.compose(V1.set(p.x,p.y,p.z),Q,V2.set(p.s,p.s,p.s));im.setMatrixAt(i,Mx);bb.expandByPoint(V1);rm=Math.max(rm,p.s)});
+   const g2=new THREE.BufferGeometry();g2.index=geo.index;for(const a in geo.attributes)g2.setAttribute(a,geo.attributes[a]);
+   g2.boundingSphere=new THREE.Sphere(bb.getCenter(new THREE.Vector3()).add(new THREE.Vector3(0,rm*.5,0)),bb.getSize(new THREE.Vector3()).length()/2+rm*1.2);
+   im.geometry=g2;im.castShadow=im.receiveShadow=false;par.add(im);n++};
+  if(far)mk(ml.imp.geo,ml.imp.mat);else for(const p of ml.parts)mk(p.geo,p.mat)}
+ return n}
+/* pick a model for a tree spot: big jungle trees are rare (they are heavy), beech and tree_a fill the rest */
+function jgPickModel(R,allowJungle){const r=R();if(allowJungle&&r<.22)return 1;return r<.6?2:0}
+function jgHeight(m,R){const MS=jgModels(),d=MS&&MS[m]?MS[m].h:[10,16];return d[0]+R()*(d[1]-d[0])}
 
 /* ===== the real outdoors seen through the windows: ground, grass and pines around the hospital ===== */
 const WOUT={g:null,gu:{value:0}};
@@ -5136,12 +5161,13 @@ function woBuild(){
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
  const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(67.2+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
- /* 2. jungle: tall canopy trees, round bushy trees and palms, full detail near the walls, lighter far away; bushes underneath */
- {const near=ring(low?34:48,4.2,11,4.4),far=ring(low?150:230,10,60,4,near),bush=ring(low?70:120,1.2,9,1.6);
-  const pick=()=>{const r=R();return r<.42?(R()*3|0):r<.72?3+(R()*2|0):5+(R()*2|0)};
-  const L=[];for(const p of near)L.push({x:p.x,z:p.z,t:pick(),far:0});for(const p of far)L.push({x:p.x,z:p.z,t:pick(),far:1});for(const p of bush)L.push({x:p.x,z:p.z,t:7,far:0,b:1});
-  for(const p of L){p.y=woH(p.x,p.z)-.12;p.s=p.b?.8+R()*.9:.8+R()*.45;p.r=R()*6.283;p.lx=(R()-.5)*.06;p.lz=(R()-.5)*.06}
-  jgPlant(L,G,1,p=>side(p.x,p.z));WOUT.trees=near.length+far.length;WOUT.bush=bush.length;WOUT.near=near}
+ /* 2. jungle: the owner's tree models (real meshes near the walls, impostors further out, a few big jungle trees); fern bushes underneath */
+ {const near=ring(low?34:48,4.2,11,4.4),far=ring(low?150:230,10,60,4,near),bush=ring(low?70:120,1.2,9,1.6);let jn=0;const JMAX=low?3:8;
+  const L=[];for(const p of near){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,z:p.z,m,far:0})}for(const p of far)L.push({x:p.x,z:p.z,m:jgPickModel(R,true),far:1});
+  for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
+  jgPlantModels(L,G,1,p=>side(p.x,p.z));
+  const Bu=bush.map(p=>({x:p.x,z:p.z,y:woH(p.x,p.z)-.1,t:0,far:0,s:.8+R()*.9,r:R()*6.283}));jgPlant(Bu,G,1,p=>side(p.x,p.z));
+  WOUT.trees=near.length+far.length;WOUT.bush=bush.length;WOUT.near=near}
  /* 3. grass: wild clumps thick near the walls, thinning out; a few of the supplied grass cards */
  {/* blade grass, thick against the walls and thinning out into the trees */
   const F=grsField({x0:-28,x1:76,z0:-18,z1:42,dens:low?50:100,bw:.62,h:[.32,.8],par:G,seed:9192,near:12,maxD:46,emissive:0x030603,moon:.26,y:woH,
