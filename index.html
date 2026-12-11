@@ -4993,12 +4993,28 @@ function jgNoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z-zi,u=
  const a=jgHash(xi,zi),b=jgHash(xi+1,zi),c=jgHash(xi,zi+1),d=jgHash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
 function jgFbm(x,z){return jgNoise(x,z)*.55+jgNoise(x*2.03+5.2,z*2.03+1.3)*.28+jgNoise(x*4.1+9.7,z*4.1+3.1)*.17}
 /* terrain height around the hospital: flat against the walls, softly rolling further out, low hills at the edge */
-function woH(x,z){const d=woDist(x,z);if(d<1.5)return 0;const r=Math.min(1,(d-1.5)/12),r2=r*r*(3-2*r);
- let h=(jgFbm(x*.045,z*.045)-.45)*2.1*r2+(jgNoise(x*.18+3,z*.18+7)-.5)*.35*r2;
+function woH(x,z){const d=woDist(x,z);if(d<1.5)return 0;const r=Math.min(1,(d-1.5)/10),r2=r*r*(3-2*r);
+ /* uneven, messy ground: broad swells, smaller mounds and hollows, little hummocks */
+ let h=(jgFbm(x*.045,z*.045)-.45)*3.2*r2+(jgNoise(x*.18+3,z*.18+7)-.5)*.7*r2+(jgNoise(x*.55+11,z*.55+5)-.5)*.18*r2;
+ /* low hills further out (well below the mountains on the horizon) */
+ if(d>45)h+=Math.pow(Math.min(1,(d-45)/45),1.5)*(1.5+jgFbm(x*.025+11,z*.025+4)*4.5);
  return h}
+/* distant mountain ranges all round the horizon: a dark nearer range and a hazier, higher one behind it (night silhouettes, faint moonlit crests) */
+function jgMountains(par,cx,cz){const G=new THREE.Group;G.name="mountains";
+ const L=[{R:210,h0:18,h1:50,f:2.6,s:3,col:[.004,.006,.011],top:[.011,.016,.026]},{R:330,h0:40,h1:95,f:1.7,s:9,col:[.010,.015,.026],top:[.019,.026,.04]}];
+ for(const l of L.slice().reverse()){const N=360,P=[],C=[],I=[];
+  for(let i=0;i<=N;i++){const a=i/N*6.2832,ca=Math.cos(a),sa=Math.sin(a);
+   const n=jgFbm(ca*l.f+l.s,sa*l.f+l.s*2),rd=1-Math.abs(jgNoise(ca*l.f*2.4+l.s,sa*l.f*2.4)*2-1);
+   const h=l.h0+(l.h1-l.h0)*Math.min(1,Math.max(0,n*.75+rd*rd*.45-.1)),rr=l.R*(1+(n-.5)*.12);
+   P.push(cx+ca*rr,-12,cz+sa*rr, cx+ca*rr*.985,h,cz+sa*rr*.985);C.push(...l.col,...l.top);
+   if(i<N){const q=i*2;I.push(q,q+2,q+1,q+1,q+2,q+3)}}
+  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("color",new THREE.Float32BufferAttribute(C,3));g.setIndex(I);
+  const m=new THREE.MeshBasicMaterial({vertexColors:true,fog:false,side:THREE.DoubleSide,depthWrite:true});
+  const me=new THREE.Mesh(g,m);me.frustumCulled=false;me.renderOrder=-1;G.add(me)}
+ par.add(G);return G}
 /* outdoor haze instead of the hospital's dark fog: far things melt into the night sky's horizon colour, so depth reads through the windows */
 function jgHaze(sh){sh.fragmentShader=sh.fragmentShader.replace("#include <fog_fragment>",`#include <fog_fragment>
-  {float jhd=length(vViewPosition);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.03,.045,.075),smoothstep(20.,150.,jhd)*.85);}`)}
+  {float jhd=length(vViewPosition);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.014,.021,.036),smoothstep(20.,150.,jhd)*.85);}`)}
 /* the view-space moon direction shared by every outdoor material */
 function jgStep(dt){JG.U.T.value+=dt;try{JG.U.M.value.copy(JG.moonW).transformDirection(cam.matrixWorldInverse)}catch(e){}}
 /* fake moonlight in the fragment shader: wrap diffuse + translucency, tinted by the surface colour */
@@ -5210,7 +5226,7 @@ function woBuild(){
  /* moonlight: outdoor materials carry their own cool fill (no new light in the hospital) */
  const moon=(m,c)=>{m.emissive=new THREE.Color(c);if(m.map){m.emissiveMap=m.map}return m};
  /* 1. ground: one rolling terrain mesh around the building (flat and below the floors inside it) */
- jgTerrain(G,-120,170,-110,135,2);
+ jgTerrain(G,-120,170,-110,135,2);jgMountains(G,23.6,12);
  /* split everything into four sides so a side out of view is not drawn */
  const side=(x,z)=>{const dx=(x-23.6)/33.6,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
