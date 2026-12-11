@@ -5124,12 +5124,16 @@ function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Ma
 JG.MODELS=[{k:"tree_a",h:[8,12]},{k:"tree_jungle",h:[18,25]},{k:"tree_beech",h:[14,20]}];
 /* average colour of a texture (small canvas sample) */
 function jgAvgCol(tex){try{const im=tex&&tex.image;if(!im)return null;const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return[r/n/255,g/n/255,b/n/255]}catch(e){return null}}
+/* leaf tint: pale or grey-green foliage is pulled towards a deep living green */
+function jgLeafTint(src){const a=jgAvgCol(src.map),c=new THREE.Color(1,1,1);if(!a)return c;const t=[.16,.27,.08];
+ const sat=a[1]-Math.max(a[0],a[2]);if(sat>.08&&a[1]<.45)return c;
+ c.setRGB(Math.min(2.2,Math.max(.25,t[0]/a[0]))*.85+.15,Math.min(2.2,Math.max(.25,t[1]/a[1]))*.85+.15,Math.min(2.2,Math.max(.25,t[2]/a[2]))*.85+.15);return c}
 /* bark tint: pale (birch-white) bark is pulled to a brown wood colour; already brown bark is only darkened a little */
 function jgBarkTint(src){const a=jgAvgCol(src.map),c=new THREE.Color(.62,.62,.62);if(!a)return c;const L=a[0]*.3+a[1]*.59+a[2]*.11;
  if(L>.38){const t=[.34,.24,.16];c.setRGB(Math.min(1,t[0]/a[0]),Math.min(1,t[1]/a[1]),Math.min(1,t[2]/a[2]))}return c}
 function jgModelMat(src,k,w){const fl=src.transparent||src.alphaTest>0,out=k>=1;
  const m=new THREE.MeshLambertMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():new THREE.Color(1,1,1),side:src.side,fog:!out});
- if(!fl)m.color.copy(jgBarkTint(src));
+ if(!fl)m.color.copy(jgBarkTint(src));else m.color.multiply(jgLeafTint(src));
  if(fl){m.alphaTest=Math.max(.4,src.alphaTest||0);m.transparent=false;m.depthWrite=true}
  if(m.normalMap&&src.normalScale)m.normalScale=src.normalScale.clone();
  const tr=fl?.7:0;
@@ -5160,7 +5164,7 @@ function jgModels(){if(JG.models!==undefined)return JG.models;JG.models=null;con
   const w=Math.max((bb.max.x-bb.min.x),(bb.max.z-bb.min.z))/H;
   out.push({k:d.k,h:d.h,parts,w,tris:parts.reduce((a,p)=>a+p.geo.index.count/3,0)})}catch(e){console.warn("[jungle] model",d.k,e)}}
  /* impostor textures: each model drawn once, unlit, from the side, into a small transparent texture */
- for(const M of out){try{const sc=new THREE.Scene(),tmp=[];for(const p of M.parts){const fl0=p.src.transparent||p.src.alphaTest>0,bm=new THREE.MeshBasicMaterial({map:p.src.map||null,color:fl0?(p.src.color?p.src.color.clone():0xffffff):jgBarkTint(p.src).multiplyScalar(.9),alphaTest:(p.src.alphaTest>0||p.src.transparent)?.45:0,side:THREE.DoubleSide});tmp.push(bm);sc.add(new THREE.Mesh(p.geo,bm))}
+ for(const M of out){try{const sc=new THREE.Scene(),tmp=[];for(const p of M.parts){const fl0=p.src.transparent||p.src.alphaTest>0,bm=new THREE.MeshBasicMaterial({map:p.src.map||null,color:fl0?(p.src.color?p.src.color.clone():new THREE.Color(1,1,1)).multiply(jgLeafTint(p.src)):jgBarkTint(p.src).multiplyScalar(.9),alphaTest:(p.src.alphaTest>0||p.src.transparent)?.45:0,side:THREE.DoubleSide});tmp.push(bm);sc.add(new THREE.Mesh(p.geo,bm))}
   const hw=M.w/2*1.02,c2=new THREE.OrthographicCamera(-hw,hw,1.01,-.01,.1,20);c2.position.set(0,0,10);
   const rt=new THREE.WebGLRenderTarget(256,512,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,format:THREE.RGBAFormat});
   const oc=new THREE.Color();R.getClearColor(oc);const oa=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();R.render(sc,c2);R.setRenderTarget(null);R.setClearColor(oc,oa);
@@ -5243,8 +5247,8 @@ function woBuild(){
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
   jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
- {const F=grsField({x0:-26,x1:74,z0:-16,z1:40,dens:low?12:22,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.3,y:woH,haze:1,clump:1,
-   ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<14},wt:(x,z)=>{const d=woDist(x,z);return d<6?1:Math.max(.25,1-(d-6)/10)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
+ {const F=grsField({x0:-34,x1:82,z0:-24,z1:48,dens:low?10:18,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.3,y:woH,haze:1,clump:1,
+   ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<22},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.3,1-(d-7)/15)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
@@ -5263,8 +5267,76 @@ function woGlass(){
    diffuseColor.a=clamp(.025+gL*.8+gfr*.3,0.,.6);}
   #include <output_fragment>`)};m.customProgramCacheKey=()=>"glass2";
  m.name="M_glass_real";WOUT.glass=m;let n=0;
+ try{woSeal()}catch(e){console.error("[outdoors] seal",e)}
  scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;if(o.material.name=="M_glass_dark"){o.material=m;o.castShadow=false;o.renderOrder=2;n++}});
  console.log("[outdoors] glass panes",n)}
+/* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
+   and the opening plastered over with the wall's own inside / outside materials */
+const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[40,15],[-4.3,.53]];
+function woSeal(){
+ const v=new THREE.Vector3(),rc=new THREE.Raycaster(),groups={};let cut=0,kept=0;
+ const list=[];scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.name=="M_glass_dark")list.push(o)});
+ for(const o of list){o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count,keep=[];
+  for(let t=0;t<n;t+=3){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);cx+=v.x/3;cy+=v.y/3;cz+=v.z/3}
+   /* glass inside the building (office partitions) is not a window to the outside: left alone */
+   const exterior=woDist(cx+.6,cz)>0||woDist(cx-.6,cz)>0||woDist(cx,cz+.6)>0||woDist(cx,cz-.6)>0;
+   const ok=!exterior||WO_KEEP.some(([kx,kz])=>Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3);
+   if(ok){for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j);kept++;continue}
+   /* which wall it sits in: the nearest of the building's wall lines */
+   const XL=[-10,0,40],ZL=[0,.6,6,18,24],dx=Math.min(...XL.map(L=>Math.abs(cx-L))),dz=Math.min(...ZL.map(L=>Math.abs(cz-L))),xw=dx<dz;
+   const wl=xw?XL.reduce((p,L)=>Math.abs(cx-L)<Math.abs(cx-p)?L:p):ZL.reduce((p,L)=>Math.abs(cz-L)<Math.abs(cz-p)?L:p);
+   (groups[(xw?"x":"z")+wl]=groups[(xw?"x":"z")+wl]||{xw,wall:Math.round(wl),pts:[]}).pts.push([cx,cy,cz]);cut++}
+  if(!ix){const a=new Uint32Array(keep.length);keep.forEach((q,i)=>a[i]=q);g.setIndex(new THREE.BufferAttribute(a,1))}else g.setIndex(keep);
+  if(!keep.length)o.visible=false}
+ let np=0;const wins=[];
+ /* split each wall's cut glass into windows: points closer than 1.5 m along the wall belong to the same window */
+ for(const k in groups){const G=groups[k],P=G.pts.sort((p,q)=>G.xw?p[2]-q[2]:p[0]-q[0]);let cur=null;
+  for(const p of P){const t=G.xw?p[2]:p[0];if(!cur||t-cur.t1>1.5){cur={xw:G.xw,wall:G.wall,t0:t,t1:t};wins.push(cur)}cur.t1=t}}
+ for(const W of wins){const G={xw:W.xw},wall=W.wall,c=new THREE.Vector3(W.xw?wall:(W.t0+W.t1)/2,1.5,W.xw?(W.t0+W.t1)/2:wall);
+  const w=Math.max(1.1,W.t1-W.t0+.6)+.3,h=1.45;
+  /* outward direction: the side that is outside the building */
+  const out=G.xw?(woDist(wall+.6,c.z)>0?1:-1):(woDist(c.x,wall+.6)>0?1:-1),ca=G.xw?c.z:c.x;
+  const cast=(dir,al,y)=>{const o=G.xw?new THREE.Vector3(wall+dir*1.2,y,al):new THREE.Vector3(al,y,wall+dir*1.2),d=G.xw?new THREE.Vector3(-dir,0,0):new THREE.Vector3(0,0,-dir);
+   rc.set(o,d);rc.far=1.6;rc.camera=cam;let hs=[];try{hs=rc.intersectObjects(scene.children,true)}catch(e){}
+   hs=hs.filter(h=>!h.object.isSprite&&h.object.isMesh&&!h.object.isInstancedMesh&&h.object.material&&!Array.isArray(h.object.material)&&h.object.material!==WOUT.glass&&h.object.material.name!="M_glass_dark"&&h.uv&&h.object.name!="sealed_window"&&((G.xw?h.point.x:h.point.z)-wall)*dir>-.02&&((G.xw?h.point.x:h.point.z)-wall)*dir<.12&&grsVis(h.object));
+   /* the visible wall surface itself (rails, pipes and signs standing in front of it, and hidden colliders, are skipped) */
+   return hs.length?hs[0]:null};
+  const y0=1.5-h/2,y1=1.5+h/2,a0=ca-w/2,a1=ca+w/2;
+  /* take the window frame, sill and any leftover glass out of the opening (only small triangles lying wholly inside it) */
+  {const bx=new THREE.Box3(G.xw?new THREE.Vector3(wall-.34,y0-.14,a0-.25):new THREE.Vector3(a0-.25,y0-.14,wall-.34),G.xw?new THREE.Vector3(wall+.34,y1+.14,a1+.25):new THREE.Vector3(a1+.25,y1+.14,wall+.34));
+   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.name=="sealed_window"||!o.geometry||!o.geometry.attributes.position)return;if(o.material===WOUT.glass)return;
+    const ob=new THREE.Box3().setFromObject(o);if(!ob.intersectsBox(bx))return;o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count,keep=[];let rm=0;
+    for(let t=0;t<n;t+=3){let inside=true;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);if(!bx.containsPoint(v)){inside=false;break}}
+     if(inside)rm++;else for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j)}
+    if(rm){g.setIndex(keep);if(!keep.length)o.visible=false}})}
+  const pairs=[[a0-.3,a1+.3],[a1+.3,a1+.8],[a0-.3,a0-.8]];
+  for(const dir of [-1,1]){
+   /* scan the wall beside the window from floor to ceiling: bands of one material (tiles, plaster ...) */
+   const S=[];for(let y=.25;y<=2.8;y+=.05){for(const [pa1,pa2] of pairs){const hA=cast(dir,pa1,y),hB=hA&&cast(dir,pa2,y);if(hA&&hB&&hA.object.material===hB.object.material){S.push({y,hA,hB,m:hA.object.material});break}}}
+   let made=0;
+   const bands=[];for(const q of S){const b=bands[bands.length-1];if(b&&b.m===q.m&&q.y-b.last.y<.11){b.last=q;b.list.push(q)}else bands.push({m:q.m,list:[q],last:q})}
+   for(const b of bands){const lo=Math.max(y0,b.list[0].y-.025),hi=Math.min(y1,b.last.y+.025);if(hi-lo<.02||b.list.length<2)continue;
+    /* affine wall mapping u,v = f(along, y) from four hits at the band's edges */
+    const H=[b.list[0].hA,b.list[0].hB,b.last.hA,b.last.hB];const al=hh=>G.xw?hh.point.z:hh.point.x;
+    const fit=k=>{/* least squares for k(al,y)=p0+p1*al+p2*y */const M=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0];
+     for(const hh of H){const f=[1,al(hh),hh.point.y],t=hh.uv[k];for(let i=0;i<3;i++){r[i]+=f[i]*t;for(let j=0;j<3;j++)M[i][j]+=f[i]*f[j]}}
+     const m=new THREE.Matrix3().set(M[0][0],M[0][1],M[0][2],M[1][0],M[1][1],M[1][2],M[2][0],M[2][1],M[2][2]);if(Math.abs(m.determinant())<1e-9){/* flat in y: use two rows only */return null}
+     m.invert();const e=m.elements;const pr=[e[0]*r[0]+e[3]*r[1]+e[6]*r[2],e[1]*r[0]+e[4]*r[1]+e[7]*r[2],e[2]*r[0]+e[5]*r[1]+e[8]*r[2]];return (A,Y)=>pr[0]+pr[1]*A+pr[2]*Y};
+    let fu,fv;
+    if(b.last.y-b.list[0].y<.16){/* thin band (a trim strip): u runs along the wall, v is constant */
+     const h0=b.list[0],A0=al(h0.hA),A1=al(h0.hB),u0=h0.hA.uv.x,u1=h0.hB.uv.x,vv=H.reduce((s3,hh)=>s3+hh.uv.y,0)/4;
+     fu=(A)=>u0+(u1-u0)*(A-A0)/((A1-A0)||1);fv=()=>vv}
+    else{fu=fit("x");fv=fit("y")}if(!fu||!fv)continue;
+    const surf=H.reduce((s2,hh)=>s2+(G.xw?hh.point.x:hh.point.z),0)/4+dir*.004;
+    const P=[],U=[];for(const [A,Y] of [[a0,lo],[a1,lo],[a1,hi],[a0,hi]]){if(G.xw)P.push(surf,Y,A);else P.push(A,Y,surf);U.push(fu(A,Y),fv(A,Y))}
+    const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+    const nx=G.xw?dir:0,nz=G.xw?0:dir;const nm=g.attributes.normal;if((G.xw?nm.getX(0):nm.getZ(0))*dir<0)g.setIndex([0,2,1,0,3,2]);
+    for(let i=0;i<4;i++)nm.setXYZ(i,nx,0,nz);
+    const pm=new THREE.Mesh(g,b.m);pm.name="sealed_window";pm.receiveShadow=true;scene.add(pm);np++;made++}
+   /* fallback: a plain sheet of whatever wall material is nearest */
+   if(!made){const hh=cast(dir,ca,2.5)||cast(dir,a1+.3,1.5)||cast(dir,a0-.3,1.5);if(!hh)(WOUT.sealMiss=WOUT.sealMiss||[]).push([G.xw?'x':'z',wall,+ca.toFixed(2),dir===out?'out':'in']);if(hh){const pg=new THREE.PlaneGeometry(w,h);const pm=new THREE.Mesh(pg,hh.object.material);
+    pm.position.set(G.xw?(hh.point.x+dir*.004):ca,1.5,G.xw?ca:(hh.point.z+dir*.004));pm.rotation.y=G.xw?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);pm.name="sealed_window";scene.add(pm);np++}}}}
+ console.log("[outdoors] windows: kept "+kept+" glass tris, sealed "+wins.length+" ("+np+" wall patches)")}
 function woStep(dt){
  const G=WOUT.g;if(!G)return;WOUT.gu.value+=dt;
  /* the escape cinematic brings its own forest; underground nothing outside can be seen */
