@@ -117,3 +117,4 @@ driven by the model's own "open" clip, the rotary switches turn when the power i
 
 - "Metal door" by Chenchanchong (sketchfab.com/Chenchanchong), CC-BY-4.0 - power room door (textures resized).
 - Power room wall and floor photos supplied by the game owner.
+Spawn room door texture: photo supplied by the owner.

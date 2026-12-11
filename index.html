@@ -284,6 +284,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="assets/models/boyglb.js"></script>
 <script src="assets/models/pwr2glb.js"></script>
 <script src="assets/models/pdoorglb.js"></script>
+<script src="assets/models/spdoor.js"></script>
 <script src="assets/lib/peerjs.min.js"></script>
 <script>window.__f=[];</script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js" onerror="__f.push('three')"></script>
@@ -295,7 +296,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/MaskPass.js" onerror="__f.push(6)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/RenderPass.js" onerror="__f.push(7)"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/postprocessing/UnrealBloomPass.js" onerror="__f.push(8)"></script>
-<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "pdoorglb", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
+<script>(function(){var need=["anm", "axp", "bkshelf", "ch15", "d", "doorglb", "fpsglb", "hosp", "kit", "lkglb", "lv_autopsy", "lv_bed", "lv_body", "lv_dr", "lv_fridge", "lv_medprops", "lv_teddy", "lv_wchair", "mtex", "ph_cartons", "ph_counter", "ph_mbox", "ph_meds", "ph_pouch", "ph_shelf", "ph_table", "sfxpack", "torchglb", "evilnun", "nuntex", "ghostglb", "bedglb", "spwalljpg", "spceiljpg", "questglb", "questglb2", "flashglb", "pwglb", "nunsfx", "boyglb", "pwr2glb", "pdoorglb", "spdoortex", "wk", "x2", "x4", "x5", "x7"],miss=need.filter(function(i){return !document.getElementById(i)});if(miss.length){window.__dpMissing=1;document.addEventListener('DOMContentLoaded',function(){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:#0b0c10;color:#f3e9d8;font:16px system-ui;text-align:center;line-height:1.5"><div><b style="font-size:22px">Dusk Protocol</b><br><br>The <b>assets</b> folder was not found ('+miss.length+' of '+need.length+' files missing).<br>Keep index.html together with its assets folder and open it from a web server or GitHub Pages.</div></div>'})}})()</script>
 <script>
 (()=>{if(window.__dpMissing)return;const $=id=>document.getElementById(id),RAD=Math.PI/180;let started=false;const lt=$("lt");window.addEventListener("error",e=>{if(!started)lt.textContent="Error: "+e.message});const need=["EffectComposer","RenderPass","ShaderPass","CopyShader","MaskPass","UnrealBloomPass","GLTFLoader"];const miss=window.THREE?need.filter(k=>!THREE[k]):["three"];if(miss.length){lt.innerHTML="Engine download nahi hua ("+miss.join(", ")+").<br>Internet check karke page reload karo.";return}setTimeout(()=>{try{boot()}catch(e){lt.textContent="Error: "+e.message;console.error(e)}},40);function boot(){const TM=[["html+parse",performance.now()]];const tm=l=>TM.push([l,performance.now()]);const bar=$("bf2");bar.style.width="10%";lt.textContent="Unpacking character…";THREE.ColorManagement.legacyMode=false;const FOGU={uBD:{value:.6},uFG:{value:1},uFT:{value:0},uFQ:{value:2},uFD:{value:1},uLP:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,-99,0,1))},uLC:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector3)},uLD:{value:[0,1,2,3,4,5].map(()=>new THREE.Vector4(0,0,0,-2))}};const _OBC=new WeakMap;Object.defineProperty(THREE.Material.prototype,"onBeforeCompile",{configurable:true,get(){const o=_OBC.get(this);return function(sh,r){if(o)o.call(this,sh,r);if(sh&&sh.uniforms)Object.assign(sh.uniforms,FOGU)}},set(f){_OBC.set(this,f)}});THREE.Material.prototype.customProgramCacheKey=function(){const o=_OBC.get(this);return(o?o.toString():"")+"|F"};THREE.ShaderChunk.fog_pars_vertex=`#ifdef USE_FOG
 varying float vFogDepth;varying vec3 vFogW;
@@ -4507,7 +4508,7 @@ function spQuadGeo(){const P=[],N=[],U=[],a=new THREE.Vector3(),b=new THREE.Vect
    for(const k of[o[0],o[1],o[2],o[0],o[2],o[3]]){P.push(p[k][0],p[k][1],p[k][2]);N.push(c.x,c.y,c.z);U.push(uv[k][0],uv[k][1])}},
   geo(){const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.computeBoundingSphere();return g}}}
 /* four raised-and-fielded panels on both faces, cut into the slab where the paint texture draws them */
-function spLeafGeo(W,H,T){const G=spQuadGeo(),DP=[[.27,.72,.36,.36],[.73,.72,.36,.36],[.27,.27,.36,.4],[.73,.27,.36,.4]],R=.012,F=.005,bv=.028*W;
+function spLeafGeo(W,H,T){const G=spQuadGeo(),DP=[[.2915,.6525,.304,.568],[.7085,.6525,.304,.568],[.5,.2134,.721,.213]],R=.012,F=.005,bv=.022*W;
  const rects=DP.map(([cu,cv,pw,ph])=>[(cu-pw/2)*W,(cu+pw/2)*W,(cv-ph/2)*H,(cv+ph/2)*H]);
  const xs=[...new Set([0,W,...rects.flatMap(r=>[r[0],r[1]])])].sort((a,b)=>a-b),ys=[...new Set([0,H,...rects.flatMap(r=>[r[2],r[3]])])].sort((a,b)=>a-b);
  for(const sd of[1,-1]){const zf=sd*T/2,zr=zf-sd*R,zp=zf-sd*F,UV=(x,y)=>[sd>0?x/W:1-x/W,y/H],Q=(pts,n)=>G.q(pts,pts.map(p=>UV(p[0],p[1])),n);
@@ -4526,15 +4527,24 @@ function spLeafGeo(W,H,T){const G=spQuadGeo(),DP=[[.27,.72,.36,.36],[.73,.72,.36
  G.q([[0,0,-t],[0,0,t],[0,H,t],[0,H,-t]],[e(0,0),e(1,0),e(1,H),e(0,H)],[-1,0,0]);G.q([[W,0,-t],[W,0,t],[W,H,t],[W,H,-t]],[e(0,0),e(1,0),e(1,H),e(0,H)],[1,0,0]);
  G.q([[0,H,-t],[W,H,-t],[W,H,t],[0,H,t]],[e(0,H),e(0,H),e(1,H),e(1,H)],[0,1,0]);G.q([[0,0,-t],[W,0,-t],[W,0,t],[0,0,t]],[e(0,0),e(0,0),e(1,0),e(1,0)],[0,-1,0]);
  return G.geo()}
+function spDoorTex(){if(spDoorTex.t!==undefined)return spDoorTex.t;spDoorTex.t=null;const el=$("spdoortex");if(!el)return null;
+ try{const D=JSON.parse(el.textContent);el.textContent="";const mk=(k,rep)=>{const t=new THREE.Texture(),im=new Image();im.onload=()=>{t.image=im;t.needsUpdate=true};im.src="data:image/jpeg;base64,"+D[k];t.encoding=THREE.sRGBEncoding;t.anisotropy=8;if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t};
+  const leaf=mk("leaf"),frame=mk("frame",1);
+  spDoorTex.t={leaf:new THREE.MeshStandardMaterial({map:leaf,bumpMap:leaf,bumpScale:.0022,roughness:.66,metalness:0,envMapIntensity:.1}),
+   frame:new THREE.MeshStandardMaterial({map:frame,bumpMap:frame,bumpScale:.0018,roughness:.7,metalness:0,envMapIntensity:.1})}}catch(e){console.error("[spawn] door tex",e)}return spDoorTex.t}
+/* wood uvs: grain (texture v) along the piece's longest axis */
+function spWoodUV(g,ax){const p=g.attributes.position,uv=g.attributes.uv;g.computeBoundingBox();const b=g.boundingBox,sz=b.getSize(new THREE.Vector3());
+ if(ax==null)ax=sz.x>=sz.y&&sz.x>=sz.z?0:sz.y>=sz.z?1:2;for(let i=0;i<p.count;i++){const c=[p.getX(i),p.getY(i),p.getZ(i)];let u=0;for(let k=0;k<3;k++)if(k!=ax)u+=c[k];uv.setXY(i,u/.12,c[ax]/2.2)}uv.needsUpdate=true;return g}
 function spHardMats(){if(spHardMats.m)return spHardMats.m;let env=null;try{env=metalEnv()}catch(e){}
- return spHardMats.m={st:new THREE.MeshStandardMaterial({color:0xaaa498,metalness:.9,roughness:.33,envMap:env,envMapIntensity:.85}),dk:new THREE.MeshStandardMaterial({color:0x080706,roughness:.95})}}
+ return spHardMats.m={st:new THREE.MeshStandardMaterial({color:0x77706a,metalness:.85,roughness:.48,envMap:env,envMapIntensity:.7}),dk:new THREE.MeshStandardMaterial({color:0x080706,roughness:.95})}}
 function spLathe(pts,s){return new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[0],p[1])),s||28)}
 function spFlip(g){const a=g.index;if(a){for(let i=0;i<a.count;i+=3){const t=a.getX(i+1);a.setX(i+1,a.getX(i+2));a.setX(i+2,t)}return}
  for(const k in g.attributes){const at=g.attributes[k],n=at.itemSize,A=at.array;for(let i=0;i<at.count;i+=3)for(let c=0;c<n;c++){const t=A[(i+1)*n+c];A[(i+1)*n+c]=A[(i+2)*n+c];A[(i+2)*n+c]=t}}}
 /* frame: liners through the wall, profiled casings on both faces sitting on the wall planes, stop bead, strike plate */
 function spDoorFrame(keep){const D0=SP_DOOR,M=spMats(),hw=spHardMats(),ZC=SPD.ZC,ZR=SPD.ZR,L=SPD.LIN,x0=D0.x0,x1=D0.x1,h=D0.h,T=SPD.T,pz=ZR-.012;
  const add=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.receiveShadow=true;grp.add(o);keep.add(o);return o};
- const box=(w,hh,d,x,y,z,m)=>add(new THREE.BoxGeometry(w,hh,d),m||(w>hh?M.trimH:M.trim),x,y,z);
+ const TX=spDoorTex(),WM=TX?TX.frame:null;
+ const box=(w,hh,d,x,y,z,m)=>add(m?new THREE.BoxGeometry(w,hh,d):spWoodUV(new THREE.BoxGeometry(w,hh,d)),m||WM||(w>hh?M.trimH:M.trim),x,y,z);
  const z0=ZC-.004,z1=ZR+.004,zm=(z0+z1)/2,dp=z1-z0;
  box(L,h,dp,x0+L/2,h/2,zm);box(L,h,dp,x1-L/2,h/2,zm);box(x1-x0-2*L+.002,L,dp,(x0+x1)/2,h-L/2,zm);
  /* stop bead the leaf closes against (butt-jointed, no overlapping faces) */
@@ -4544,19 +4554,19 @@ function spDoorFrame(keep){const D0=SP_DOOR,M=spMats(),hw=spHardMats(),ZC=SPD.ZC
  const CW=.08,xa=x0+L-.006,xb=x1-L+.006,yt=h-L+.006;
  const prof=new THREE.Shape([[0,0],[0,.012],[.006,.019],[.016,.02],[.062,.016],[.068,.021],[.08,.021],[.08,0]].map(p=>new THREE.Vector2(p[0],p[1])));
  const cas=(len,ax,bz,ex,px,py,pzz)=>{const g=new THREE.ExtrudeGeometry(prof,{depth:len,bevelEnabled:false,steps:1});
-  {const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,p.getZ(i)*.8,(p.getX(i)+p.getY(i))*4);uv.needsUpdate=true}
-  const m4=new THREE.Matrix4().makeBasis(ax,bz,ex);g.applyMatrix4(m4);if(m4.determinant()<0)spFlip(g);g.computeVertexNormals();return add(g,ex.y>.5?M.trim:M.trimH,px,py,pzz)};
+  {const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(p.getX(i)+p.getY(i))/.12,p.getZ(i)/2.2);uv.needsUpdate=true}
+  const m4=new THREE.Matrix4().makeBasis(ax,bz,ex);g.applyMatrix4(m4);if(m4.determinant()<0)spFlip(g);g.computeVertexNormals();return add(g,WM||(ex.y>.5?M.trim:M.trimH),px,py,pzz)};
  const V=(x,y,z)=>new THREE.Vector3(x,y,z),up=V(0,1,0);
  for(const [zw,s] of[[ZC-.001,-1],[ZR+.001,1]]){
   cas(yt,V(-1,0,0),V(0,0,s),up,xa,0,zw);cas(yt,V(1,0,0),V(0,0,s),up,xb,0,zw);
-  const hwid=xb-xa+2*CW+.016;box(hwid,CW+.004,.024,(xa+xb)/2,yt+(CW+.004)/2,zw+s*.012,M.trimH);box(hwid+.02,.014,.03,(xa+xb)/2,yt+CW+.004+.007,zw+s*.015,M.trimH)}
+  const hwid=xb-xa+2*CW+.016;box(hwid,CW+.004,.024,(xa+xb)/2,yt+(CW+.004)/2,zw+s*.012);box(hwid+.02,.014,.03,(xa+xb)/2,yt+CW+.004+.007,zw+s*.015)}
  /* strike plate and keeps on the latch-side jamb */
  const jx=x1-L,ly=1.0;box(.002,.2,.024,jx-.001,ly-.03,pz-T/2,hw.st);box(.0015,.026,.017,jx-.0022,ly,pz-T/2,hw.dk);box(.0015,.024,.016,jx-.0022,ly-.115,pz-T/2,hw.dk)}
 /* leaf: panelled slab on a hinge pivot, three butt hinges, lever-on-rose handles both sides, keyhole escutcheons, latch and deadbolt */
 function spDoorLeaf(keep){const D0=SP_DOOR,M=spMats(),hw=spHardMats(),T=SPD.T,L=SPD.LIN,x0=D0.x0+L+.003,x1=D0.x1-L-.003,W=x1-x0,yb=.008,H=D0.h-L-.003-yb,pz=SPD.ZR-.012;
  const pv=new THREE.Group;pv.position.set(x0,0,pz);grp.add(pv);keep.add(pv);
  const leaf=new THREE.Group;leaf.position.set(0,yb,-T/2);pv.add(leaf);
- const slab=new THREE.Mesh(spLeafGeo(W,H,T),M.door);slab.receiveShadow=true;leaf.add(slab);
+ const TX=spDoorTex(),slab=new THREE.Mesh(spLeafGeo(W,H,T),TX?TX.leaf:M.door);slab.receiveShadow=true;leaf.add(slab);
  const ad=(g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);leaf.add(o);return o};
  /* butt hinges: knuckle on the pivot line, leaf plate let into the edge */
  for(const hy of[.22,1.04,1.86]){ad(new THREE.CylinderGeometry(.0075,.0075,.1,16),hw.st,-.001,hy,T/2+.001);
@@ -4570,11 +4580,13 @@ function spDoorLeaf(keep){const D0=SP_DOOR,M=spMats(),hw=spHardMats(),T=SPD.T,L=
  const rose=spLathe([[0,0],[.028,0],[.029,.003],[.027,.008],[.017,.011],[.011,.0125],[0,.0125]]),esc=spLathe([[0,0],[.02,0],[.021,.002],[.019,.005],[.012,.0065],[0,.0065]]);
  const kh=new THREE.Shape();kh.absarc(0,.003,.0042,0,Math.PI*2,false);const slot=new THREE.Shape([[-.0018,-.011],[.0018,-.011],[.0026,.002],[-.0026,.002]].map(p=>new THREE.Vector2(p[0],p[1])));
  const khg=new THREE.ShapeGeometry([kh,slot],10);
+ const plate=new THREE.BoxGeometry(.05,.25,.006),rivet=new THREE.SphereGeometry(.0042,10,6,0,Math.PI*2,0,Math.PI/2);rivet.rotateX(Math.PI/2);
  const lev=[];
  for(const sd of[1,-1]){const zf=sd*T/2;
-  const r=ad(rose,hw.st,hxp,hy,zf);r.rotation.x=sd*Math.PI/2;
-  const e=ad(esc,hw.st,hxp,ky,zf);e.rotation.x=sd*Math.PI/2;
-  const k=ad(khg,hw.dk,hxp,ky,zf+sd*.0067);if(sd<0)k.rotation.y=Math.PI;
+  const pc=(hy+ky)/2-.004,pl=ad(plate,hw.st,hxp,pc,zf+sd*.003);
+  for(const [rx,ry] of[[-.017,.107],[.017,.107],[-.017,-.107],[.017,-.107]]){const rv=ad(rivet,hw.st,hxp+rx,pc+ry,zf+sd*.006);rv.scale.z=sd}
+  const r=ad(rose,hw.st,hxp,hy,zf+sd*.006);r.rotation.x=sd*Math.PI/2;r.scale.set(.7,.7,.7);
+  const k=ad(khg,hw.dk,hxp,ky,zf+sd*.0062);if(sd<0)k.rotation.y=Math.PI;
   /* lever on its spindle: neck out of the rose, then a tapered arm curving back toward the door, rounded tip */
   const lp=new THREE.Group;lp.position.set(hxp,hy,zf);leaf.add(lp);lev.push(lp);
   const nk=new THREE.Mesh(new THREE.CylinderGeometry(.0095,.011,.045,16),hw.st);nk.rotation.x=Math.PI/2;nk.position.z=sd*.034;lp.add(nk);
