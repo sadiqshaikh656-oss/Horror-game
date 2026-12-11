@@ -399,7 +399,7 @@ function flInit2(){
    const st=new THREE.CanvasTexture(c);st.encoding=THREE.sRGBEncoding;st.wrapS=st.wrapT=THREE.RepeatWrapping;
    s.traverse(o=>{if(!o.isMesh||!/skin|Arm/i.test(o.material.name))return;const m=o.material;m.map=st;m.color.setHex(0xffffff);m.vertexColors=false;m.roughness=.55;m.metalness=0;m.emissive=new THREE.Color(0x2a1810);m.envMapIntensity=.35;m.needsUpdate=true})}catch(e){console.warn("skin",e)}
   TORCH.v2mx=new THREE.AnimationMixer(s);if(g.animations[0])TORCH.v2mx.clipAction(g.animations[0]).play();
-  TORCH.v2=R0;TORCH.v2fail=0;
+  TORCH.v2=R0;TORCH.v2fail=0;try{handReal(R0)}catch(e){console.error('[hand]',e)}
   /* realistic beam: warm white, hot centre + ring + soft spill through a light cookie */
   FL.light.color.setHex(0xe9eeff);FL.light.angle=.74;FL.light.penumbra=.9;FL.light.decay=1.6;FL.light.distance=38;
   try{FL.light.map=flCookie()}catch(e){}
@@ -5108,6 +5108,28 @@ function fl3Step(dt,ts){
  if(FL3.b.position.distanceTo(FL3.tp)>3)FL3.b.position.copy(FL3.tp);else FL3.b.position.lerp(FL3.tp,Math.min(1,dt*14));
  let sk=1;try{sk=sunK()}catch(e){}
  FL3.b.intensity=FL.k*sk*.75*clamp(1-(bt-.6)/9,0,1)}
+
+/* ===== first-person torch hand: natural skin (less orange, mottling, pores, soft subsurface rim) and human nails ===== */
+function handReal(R0){
+ let arm=null;R0.traverse(o=>{if(o.isSkinnedMesh&&o.material&&o.material.name=="fpArms_skinMale_mat")arm=o});if(!arm)return;
+ const m0=arm.material,img=m0.map&&m0.map.image,N=1024,R=sgRnd(4711);
+ const cv=document.createElement("canvas");cv.width=cv.height=N;const x=cv.getContext("2d");
+ if(img){x.imageSmoothingQuality="high";x.drawImage(img,0,0,N,N)}else{x.fillStyle="#c99a82";x.fillRect(0,0,N,N)}
+ const vn=s=>{const G=s+2,g=new Float32Array(G*G);for(let i=0;i<g.length;i++)g[i]=R();return(u,v)=>{const X=u*s,Y=v*s,xi=Math.floor(X),yi=Math.floor(Y),fx=X-xi,fy=Y-yi,sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy),a=g[yi*G+xi],b=g[yi*G+xi+1],c=g[(yi+1)*G+xi],e=g[(yi+1)*G+xi+1];return a+(b-a)*sx+(c-a)*sy+(a-b-c+e)*sx*sy}};
+ const nB=vn(10),nM=vn(40),nP=vn(150),nQ=vn(330);
+ const id=x.getImageData(0,0,N,N),d=id.data,bc=document.createElement("canvas");bc.width=bc.height=N;const bx=bc.getContext("2d"),bd=bx.createImageData(N,N),b=bd.data;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const o=(j*N+i)*4,u=i/N,v=j/N;let r=d[o],g=d[o+1],bl=d[o+2];
+  const L=.3*r+.59*g+.11*bl;r+=(L-r)*.32;g+=(L-g)*.32;bl+=(L-bl)*.32;r*=1.03;g*=.92;bl*=.88;
+  const m1=nB(u,v)-.5,m2=nM(u,v)-.5,p1=nP(u,v)-.5,p2=nQ(u,v)-.5;
+  r*=1+m1*.12+m2*.05;g*=1-m1*.04+m2*.035;bl*=1-m1*.02+m2*.035;const pk=1+p1*.035+p2*.03;
+  d[o]=r*pk;d[o+1]=g*pk;d[o+2]=bl*pk;
+  const h=128+m2*26+p1*70+p2*60;b[o]=b[o+1]=b[o+2]=h;b[o+3]=255}
+ x.putImageData(id,0,0);bx.putImageData(bd,0,0);
+ const tex=new THREE.CanvasTexture(cv),bt=new THREE.CanvasTexture(bc);
+ for(const t of[tex,bt]){t.flipY=m0.map?m0.map.flipY:false;t.anisotropy=8;if(m0.map){t.wrapS=m0.map.wrapS;t.wrapT=m0.map.wrapT}}tex.encoding=THREE.sRGBEncoding;
+ const m=new THREE.MeshPhysicalMaterial({map:tex,bumpMap:bt,bumpScale:.0,roughness:.5,metalness:0,sheen:.85,sheenColor:new THREE.Color(0xb24e3a),sheenRoughness:.5,
+  clearcoat:.06,clearcoatRoughness:.45,emissive:new THREE.Color(0x150906),envMapIntensity:.45});
+ m.name=m0.name;arm.material=m;TORCH.arm=arm;console.log("[hand] skin upgraded")}
 
 /* =====================================================================
    POWER ROOM v2: painted block walls, concrete ceiling with beams /
