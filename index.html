@@ -234,8 +234,7 @@ body.qcine #qbars{display:block}body.qcine #hud,body.qcine #touch{opacity:0!impo
 <div class="help" id="hl">WASD move · Mouse aim · LMB fire · RMB aim · Shift sprint · Alt walk · C crouch · E pick up · Y laser · T inspect · I bag<br>Click game to capture mouse · Esc / P = pause<br><small>Find the hammer, tear the planks off the EXIT, find the key in a drawer or cabinet. She hears everything. One blow from her hammer is enough.</small><br><small style="opacity:.6">Evil Nun model by Mr.Prizz (Sketchfab) · CC BY 4.0 · Flashlight with Hand by Giovanni Cartella (John's Art), Blend Swap · CC BY-SA 3.0 · Metal Locker by Teslov · Pine Tree by EmreAlkan · Grass by nikitadyachik05 &amp; Cosmic_dust · Stones by rakutin (Sketchfab, CC BY 4.0)</small></div></div>
 <div id="set" class="hide"><div id="sp"><h2>Settings</h2><div id="tabs"><button class="btn on" data-t="g">Graphics</button><button class="btn" data-t="c">Controls</button><button class="btn" data-t="a">Audio</button></div><div id="rows"></div><button class="btn go hide" id="ced">Edit touch controls (move / size)</button><button class="btn on go" id="sbk">Back</button></div></div>
 <div id="ed" class="hide"><span id="edt">Drag a control · tap to select</span><button class="btn" id="edm">−</button><b id="eds">100%</b><button class="btn" id="edp">+</button><button class="btn" id="edr">Reset</button><button class="btn on" id="edd">Done</button></div><div id="load"><h1 style="font-size:46px">Dusk Protocol</h1><div class="sub" id="lt">Loading engine…</div><div id="bar"><i id="bf2"></i></div></div>
-<script src="assets/lib/fflate.min.js"></script>
-<script>/* deflated asset payloads (prefix DFL:) are unpacked back to plain base64 here, so every loader sees the original data */function __dpU(s){var b=atob(s.slice(4)),n=b.length,a=new Uint8Array(n);for(var i=0;i<n;i++)a[i]=b.charCodeAt(i);var o=fflate.inflateSync(a),r=[],C=0x8000;for(var j=0;j<o.length;j+=C)r.push(String.fromCharCode.apply(null,o.subarray(j,j+C)));return btoa(r.join(''))}function __dpI(t,d){if(d.slice(0,4)=='DFL:')return __dpU(d);if(t=='application/json'&&d.indexOf('"DFL:')>=0){var o=JSON.parse(d);for(var k in o)if(typeof o[k]=='string'&&o[k].slice(0,4)=='DFL:')o[k]=__dpU(o[k]);return JSON.stringify(o)}return d}function __dpA(i,t,d){d=__dpI(t,d);var e=document.createElement('script');e.type=t;e.id=i;e.text=d;document.head.appendChild(e);try{var c=document.currentScript;if(c&&c.parentNode&&!c.src){c.text='';c.parentNode.removeChild(c)}}catch(x){}}</script>
+<script>function __dpA(i,t,d){var e=document.createElement('script');e.type=t;e.id=i;e.text=d;document.head.appendChild(e);try{var c=document.currentScript;if(c&&c.parentNode&&!c.src){c.text='';c.parentNode.removeChild(c)}}catch(x){}}</script>
 <script src="assets/models/doorglb.js"></script>
 <script src="assets/textures/mtex.js"></script>
 <script src="assets/data/d.js"></script>
@@ -1603,21 +1602,18 @@ function qOutBuild(){
  const nearN=lowEnd?7:11;
  const byPath=pts.slice().sort((a,b)=>(a.d+Math.abs(a.x-(outer-14))*.35)-(b.d+Math.abs(b.x-(outer-14))*.35));
  const nearT=byPath.filter(p=>p.x<outer-3&&p.x>outer-42).slice(0,nearN),nearSet=new Set(nearT),farT=pts.filter(p=>!nearSet.has(p));
- if(props.pine){
-  const leafM=new THREE.MeshStandardMaterial({color:0x27472f,roughness:.95,metalness:0,side:THREE.DoubleSide,emissive:0x030a05}),trunkM=new THREE.MeshStandardMaterial({color:0x4a3526,roughness:1,metalness:0,emissive:0x080503});
-  inst(props.pine.trunk,trunkM,nearT,p=>{place(p.x,0,p.z,p.rot,p.h,p.h,p.h,p.lean,p.lean*.7)});
-  inst(props.pine.leaf,leafM,nearT,p=>{place(p.x,0,p.z,p.rot,p.h,p.h,p.h,p.lean,p.lean*.7)});
-  /* far forest: the SAME pine model, clustered to a few hundred triangles each */
-  {const lg=qLodGeo(props.pine.leaf,.03),tg=qLodGeo(props.pine.trunk,.06);farT.sort((a,b)=>Math.hypot(a.x-(outer-12),a.z-dz)-Math.hypot(b.x-(outer-12),b.z-dz));farT.length=Math.min(farT.length,lowEnd?110:180);QST.lodTris=[lg.index.count/3,tg.index.count/3];
-   inst(lg,leafM,farT,p=>{place(p.x,0,p.z,p.rot,p.h,p.h,p.h,p.lean,p.lean*.7)});
-   inst(tg,trunkM,farT,p=>{place(p.x,0,p.z,p.rot,p.h,p.h,p.h,p.lean,p.lean*.7)})}
- }
+ /* jungle trees (procedural canopy / bushy / palm variants, instanced): full leaf detail near the path, lighter far away */
+ {farT.sort((a,b)=>Math.hypot(a.x-(outer-12),a.z-dz)-Math.hypot(b.x-(outer-12),b.z-dz));farT.length=Math.min(farT.length,lowEnd?130:200);
+  const L=[];const pk=p=>{const r=p.s;return r<.42?((r*7)|0)%3:r<.72?3+(((r*13)|0)%2):5+(((r*17)|0)%2)};
+  for(const p of nearT)L.push({x:p.x,y:-.12,z:p.z,t:pk(p),s:Math.min(1.35,Math.max(.75,p.h/17)),r:p.rot,lx:p.lean,lz:p.lean*.7,far:0});
+  for(const p of farT)L.push({x:p.x,y:-.12,z:p.z,t:pk(p),s:Math.min(1.35,Math.max(.75,p.h/17)),r:p.rot,lx:p.lean,lz:p.lean*.7,far:p.d>14?1:0});
+  QST.jgN=jgPlant(L,O,.55)}
  /* ground cover: grass cards (grass_green.glb), grass clumps (grass_1.glb), stones (low_poly_stones.glb) */
  const free=(x,z,m)=>!(Math.abs(z-dz)<(m||1.15)&&x<outer+1)&&!inBuilding(x,z,.5);
  /* blade grass (GRS): dense and tall in the clearing and along the path, kept off the path, the entrance and the building */
  {QST.grassU={value:0};
   const free2=(x,z)=>free(x,z,1.35)&&!(x>outer-4.2&&Math.abs(z-dz)<3.6)&&!inBuilding(x,z,.9);
-  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?48:110,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x050a05,ok:free2,
+  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?48:110,bw:.78,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x050a05,ok:free2,
    wt:(x,z)=>{const pz=Math.abs(z-dz);return pz<16&&x>outer-36?1:.55},hf:(x,z)=>{const pz=Math.abs(z-dz);return pz<2.6?.5+pz*.12:1}});
   QST.grassN=F.total}
  if(props.stones&&props.stones.length){const per=lowEnd?3:5;for(const st of props.stones){const g=[];for(let i=0;i<600&&g.length<per;i++){const near=g.length<per*.6,x=near?outer-2-R()*34:outer+1-R()*55,z=near?dz+(R()<.5?-1:1)*(1.7+R()*9):dz-26+R()*52;if(!free(x,z,1.4))continue;g.push({x,z,s:2+R()*2.6,r:R()*6.28,t:R()*.3})}
@@ -2373,7 +2369,7 @@ function qCam(dt){
    if(tl>2.2&&!c.hb){c.hb=1;try{nsbPlay("js2",.55);shake=.02}catch(e){}}
    if(tl>5.3&&!c.cut){c.cut=1;QUI.fade.style.background="#000";QUI.fade.style.transition="opacity 1.1s";QUI.fade.style.opacity=1;setTimeout(()=>{QUI.fade.style.transition="";if(!QST.won)qWin()},1150)}}
   if(c.ph!="look"&&c.out){HEMI.intensity=.4;sun.intensity=.5}
-  if(c.out&&O){if(QST.grassU)QST.grassU.value+=dt;try{grsStep()}catch(e){}for(const m of O.mist){m.s.position.x+=m.vx*dt;m.s.position.z+=m.vz*dt}if(QST.sign)QST.sign.material.opacity=Math.random()<.04?.55:1}
+  if(c.out&&O){if(QST.grassU)QST.grassU.value+=dt;try{jgStep(dt)}catch(e){}try{grsStep()}catch(e){}for(const m of O.mist){m.s.position.x+=m.vx*dt;m.s.position.z+=m.vz*dt}if(QST.sign)QST.sign.material.opacity=Math.random()<.04?.55:1}
   P.pos.set(c.x,0,dz);
   if(c.ph!="door")cam.position.set(c.x,y,dz+sway);
   if(look)cam.lookAt(look);else cam.lookAt(cam.position.x+Math.cos(c.h)*6,cam.position.y-pit*6,cam.position.z+Math.sin(c.h)*6);
@@ -4894,7 +4890,7 @@ function grsBlade(){if(grsBlade.g)return grsBlade.g;const SEG=5,P=[],N=[],I=[];
 function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true,emissive:new THREE.Color(o.emissive||0)});
  const W={value:o.wind||1};
  m.onBeforeCompile=sh=>{sh.uniforms.gT=GRS.T;sh.uniforms.gI=GRS.I;sh.uniforms.gW=W;
-  sh.vertexShader="attribute vec4 iPos;\nattribute vec4 iVar;\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
+  sh.vertexShader="attribute vec4 iPos;\nattribute vec4 iVar;\nattribute float iY;\nfloat gVn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.55),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.55),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.55),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.55);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
    .replace("#include <color_vertex>",`
    float hN=position.y,H=iPos.w,cy=cos(iPos.z),sy=sin(iPos.z);
    vec3 gA=vec3(cy,0.,sy),gF=vec3(-sy,0.,cy);
@@ -4909,30 +4905,34 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
     disp+=(dl>1e-3?d/dl:vec2(1.,0.))*f*q.w*pow(hN,1.2)*1.2*H;}
    float dm=length(disp),lim=H*.92;if(dm>lim){disp*=lim/dm;dm=lim;}
    float yv=hN*H*(1.-.5*dm*dm/(H*H));
-   vec3 gpos=vec3(root.x,0.,root.y)+gA*position.x*wid+gF*(iVar.y*hN*hN*H)+vec3(disp.x,yv,disp.y);
-   vec3 gN=normalize(vec3(gF.x*.35+disp.x*.8,1.,gF.z*.35+disp.y*.8));
+   vec3 gpos=vec3(root.x,iY,root.y)+gA*position.x*wid+gF*(iVar.y*hN*hN*H)+vec3(disp.x,yv,disp.y);
+   vec3 gN=normalize(vec3(gF.x*.35+disp.x*.8+gA.x*position.x*1.3,1.,gF.z*.35+disp.y*.8+gA.z*position.x*1.3));
    #ifdef USE_COLOR
-   vec3 gtip=mix(vec3(.19,.40,.07),vec3(.36,.42,.13),iVar.z*iVar.z);gtip=mix(gtip,vec3(.10,.32,.08),step(.72,fract(iVar.w*7.13)));
-   vColor=mix(vec3(.022,.05,.014),gtip,pow(hN,.6));
+   /* colour: big soft patches (lush / olive / dry), per-blade variation, dark roots, wind waves brighten the tips */
+   float gp=gVn(root*.07)*.65+gVn(root*.23+7.)*.35;
+   vec3 gtip=mix(vec3(.13,.31,.07),vec3(.27,.35,.12),smoothstep(.35,.7,gp));gtip=mix(gtip,vec3(.40,.38,.18),smoothstep(.68,.9,gp)*.8);
+   gtip=mix(gtip,gtip*vec3(.8,1.08,.85),iVar.z);gtip=mix(gtip,vec3(.10,.30,.07),step(.78,fract(iVar.w*7.13)));
+   gtip*=1.+gust*.14*hN;
+   vColor=mix(vec3(.018,.042,.012),gtip,smoothstep(0.,.75,pow(hN,.75)));
    #endif`)
    .replace("#include <beginnormal_vertex>","vec3 objectNormal=gN;")
    .replace("#include <begin_vertex>","vec3 transformed=gpos;")
 ;
   /* both faces lit the same (normals face up the blade), no dark backs */
-  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);")};
- m.customProgramCacheKey=()=>"grs1";return m}
+  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);");if(o.moon)jgMoonFrag(sh,o.moon,.75)};
+ m.customProgramCacheKey=()=>"grs2"+(o.moon||0);return m}
 /* o: {x0,x1,z0,z1,dens (blades per m2), ok(x,z), wt(x,z) 0..1 density, hf(x,z) height factor, h:[min,max], par, mat, chunk, seed, near, maxD} */
 function grsField(o){
  const R=sgRnd(o.seed||5),C=o.chunk||6,T=grsBlade(),mat=o.mat||grsMat(o),F={chunks:[],par:o.par,near:o.near||13,maxD:o.maxD||55};let tot=0;
  for(let cx=o.x0;cx<o.x1;cx+=C)for(let cz=o.z0;cz<o.z1;cz+=C){
-  const n0=Math.round(C*C*o.dens),P=[],V=[];
+  const n0=Math.round(C*C*o.dens),P=[],V=[],Y=[];
   for(let i=0;i<n0;i++){const x=cx+R()*C,z=cz+R()*C;if(o.ok&&!o.ok(x,z))continue;if(o.wt&&R()>o.wt(x,z))continue;
    const hf=o.hf?o.hf(x,z):1,h=(o.h[0]+(o.h[1]-o.h[0])*Math.pow(R(),1.25))*hf;
-   P.push(x,z,R()*6.2832,h);V.push(.011+R()*.015,(R()-.25)*.45,R(),R())}
+   P.push(x,z,R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),(R()-.25)*.45,R(),R())}
   if(!P.length)continue;
   const g=new THREE.InstancedBufferGeometry();g.index=T.index;g.setAttribute("position",T.attributes.position);g.setAttribute("normal",T.attributes.normal);
-  g.setAttribute("iPos",new THREE.InstancedBufferAttribute(new Float32Array(P),4));g.setAttribute("iVar",new THREE.InstancedBufferAttribute(new Float32Array(V),4));
-  const n=P.length/4;g.instanceCount=n;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx+C/2,.45,cz+C/2),C*.72+1.2);
+  g.setAttribute("iPos",new THREE.InstancedBufferAttribute(new Float32Array(P),4));g.setAttribute("iVar",new THREE.InstancedBufferAttribute(new Float32Array(V),4));g.setAttribute("iY",new THREE.InstancedBufferAttribute(new Float32Array(Y),1));
+  const n=P.length/4;g.instanceCount=n;let ya=0,yl=1e9,yh=-1e9;for(const y of Y){ya+=y;yl=Math.min(yl,y);yh=Math.max(yh,y)}ya/=Y.length;g.boundingSphere=new THREE.Sphere(new THREE.Vector3(cx+C/2,ya+.45,cz+C/2),C*.72+1.2+(yh-yl)/2);
   const m=new THREE.Mesh(g,mat);m.frustumCulled=true;m.castShadow=m.receiveShadow=false;m.matrixAutoUpdate=false;o.par.add(m);
   F.chunks.push({m,g,n,x:cx+C/2,z:cz+C/2});tot+=n}
  F.total=tot;GRS.fields.push(F);return F}
@@ -4951,10 +4951,150 @@ function grsStep(){
  for(let i=0;i<6;i++){const t=GRS.trail[i];if(!t){I[i+1].w=0;continue}t.a+=dt;const s=.5*Math.exp(-t.a*1.7)*Math.cos(t.a*4.4);I[i+1].set(t.x,t.z,.72,Math.abs(s)<.01?0:s)}
  if(typeof NUN!=="undefined"&&NUN.g&&grsVis(NUN.g)&&NUN.pos)I[7].set(NUN.pos.x,NUN.pos.z,.8,.55);else I[7].w=0}
 
+/* ===== JG: jungle outside the hospital — gently rolling terrain, procedural broadleaf / palm / bush trees =====
+   trees are built once from curved tubes (bark) and alpha leaf cards, then instanced (a few variants, many copies);
+   leaves and bark get a soft fake moonlight (wrap diffuse + back-light through the leaves) and a little wind. */
+const JG={moonW:new THREE.Vector3(.35,.62,.7).normalize(),U:{T:{value:0},M:{value:new THREE.Vector3(0,1,0)}},geos:null};
+/* smooth value noise + fbm (deterministic, used for terrain height and colour patches) */
+function jgHash(x,z){const s=Math.sin(x*127.1+z*311.7)*43758.5453;return s-Math.floor(s)}
+function jgNoise(x,z){const xi=Math.floor(x),zi=Math.floor(z),fx=x-xi,fz=z-zi,u=fx*fx*(3-2*fx),v=fz*fz*(3-2*fz);
+ const a=jgHash(xi,zi),b=jgHash(xi+1,zi),c=jgHash(xi,zi+1),d=jgHash(xi+1,zi+1);return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v}
+function jgFbm(x,z){return jgNoise(x,z)*.55+jgNoise(x*2.03+5.2,z*2.03+1.3)*.28+jgNoise(x*4.1+9.7,z*4.1+3.1)*.17}
+/* terrain height around the hospital: flat against the walls, softly rolling further out, low hills at the edge */
+function woH(x,z){const d=woDist(x,z);if(d<1.5)return 0;const r=Math.min(1,(d-1.5)/12),r2=r*r*(3-2*r);
+ let h=(jgFbm(x*.045,z*.045)-.45)*2.1*r2+(jgNoise(x*.18+3,z*.18+7)-.5)*.35*r2;
+ if(d>34)h+=Math.pow(Math.min(1,(d-34)/40),1.4)*(5+jgFbm(x*.02+11,z*.02+4)*9);return h}
+/* the view-space moon direction shared by every outdoor material */
+function jgStep(dt){JG.U.T.value+=dt;try{JG.U.M.value.copy(JG.moonW).transformDirection(cam.matrixWorldInverse)}catch(e){}}
+/* fake moonlight in the fragment shader: wrap diffuse + translucency, tinted by the surface colour */
+function jgMoonFrag(sh,k,trans){sh.uniforms.jM=JG.U.M;
+ sh.fragmentShader="uniform vec3 jM;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+  {vec3 jn=normal;float jd=dot(jn,jM);float jw=max(0.,jd*.6+.4);float jt=max(0.,-jd)*${trans.toFixed(3)};
+   totalEmissiveRadiance+=diffuseColor.rgb*vec3(.55,.66,.95)*(jw+jt)*${k.toFixed(3)};}`)}
+/* ---------- textures (canvas) ---------- */
+function jgBarkTex(){if(jgBarkTex.t)return jgBarkTex.t;const t=qCanvasTex(256,512,(x,w,h)=>{const R=sgRnd(404);x.fillStyle="#4a3e33";x.fillRect(0,0,w,h);
+ for(let i=0;i<900;i++){const sx=R()*w,sy=R()*h,l=20+R()*90,c=R()<.5?[28,22,18]:[96,86,72];x.strokeStyle=`rgba(${c[0]},${c[1]},${c[2]},${.25+R()*.35})`;x.lineWidth=1+R()*3;x.beginPath();x.moveTo(sx,sy);x.bezierCurveTo(sx+(R()-.5)*6,sy+l*.3,sx+(R()-.5)*6,sy+l*.6,sx+(R()-.5)*4,sy+l);x.stroke()}
+ for(let i=0;i<120;i++){x.fillStyle=`rgba(${70+R()*40|0},${90+R()*40|0},${50+R()*20|0},${.10+R()*.15})`;x.beginPath();x.ellipse(R()*w,R()*h,4+R()*16,6+R()*30,0,0,6.3);x.fill()}},1);
+ t.wrapS=t.wrapT=THREE.RepeatWrapping;return jgBarkTex.t=t}
+/* a spray of broad leaves on a twig (alpha), the card used for broadleaf crowns and bushes */
+function jgLeafTex(kind){const key="t"+kind;if(jgLeafTex[key])return jgLeafTex[key];
+ const t=qCanvasTex(512,512,(x,w,h)=>{const R=sgRnd(kind==1?77:kind==2?91:55);x.clearRect(0,0,w,h);
+  const leaf=(cx,cy,ang,L,W,col)=>{x.save();x.translate(cx,cy);x.rotate(ang);const g=x.createLinearGradient(0,-W,0,W);g.addColorStop(0,col[0]);g.addColorStop(.5,col[1]);g.addColorStop(1,col[0]);x.fillStyle=g;
+   x.beginPath();x.moveTo(0,0);x.bezierCurveTo(L*.3,-W,L*.75,-W*.9,L,0);x.bezierCurveTo(L*.75,W*.9,L*.3,W,0,0);x.fill();
+   x.strokeStyle="rgba(200,230,150,.25)";x.lineWidth=1.2;x.beginPath();x.moveTo(0,0);x.lineTo(L*.96,0);x.stroke();
+   x.strokeStyle="rgba(0,0,0,.18)";x.lineWidth=.8;for(let s=.15;s<.9;s+=.12){x.beginPath();x.moveTo(L*s,0);x.lineTo(L*(s+.08),-W*.6);x.moveTo(L*s,0);x.lineTo(L*(s+.08),W*.6);x.stroke()}x.restore()};
+  const pal=kind==2?[["#24481c","#3f6e2a"],["#1d3c18","#33612a"],["#2f5520","#4e7d33"]]:kind==1?[["#1f4a22","#3a7136"],["#183d1c","#2e5f2b"],["#2a5a26","#4b8540"]]:[["#2a4f1f","#4a7a2e"],["#1e4019","#3b6627"]];
+  if(kind==3){/* fern frond: long midrib with many leaflets */
+   for(let f=0;f<5;f++){const a=-1.9+f*.5+(R()-.5)*.2;x.save();x.translate(w/2,h*.95);x.rotate(a);const L=h*(.78+R()*.15);x.strokeStyle="#2c4a1a";x.lineWidth=3;x.beginPath();x.moveTo(0,0);x.lineTo(0,-L);x.stroke();
+    for(let s=.08;s<.98;s+=.045){const ll=(1-s)*45+8,c=pal[(R()*pal.length)|0];for(const sd of[-1,1])leaf(0,-L*s,sd>0?-.35-R()*.15:Math.PI+.35+R()*.15,ll,ll*.28,c)}x.restore()}return}
+  const tw="#3a2c1e";x.strokeStyle=tw;x.lineWidth=5;x.beginPath();x.moveTo(w*.5,h);x.quadraticCurveTo(w*.48,h*.6,w*.5,h*.2);x.stroke();
+  for(let i=0;i<9;i++){const yy=h*(.25+i*.08);x.lineWidth=2.5;x.beginPath();x.moveTo(w*.5,yy);x.lineTo(w*(i%2?.78:.22),yy-h*.12);x.stroke()}
+  const N=kind==1?46:38;for(let i=0;i<N;i++){const a=R()*6.283,r=Math.sqrt(R())*w*.36,cx=w*.5+Math.cos(a)*r,cy=h*.45+Math.sin(a)*r*1.05;const L=(kind==2?55:70)+R()*50,c=pal[(R()*pal.length)|0];
+   leaf(cx,cy,a+(R()-.5)*1.4,L,L*(kind==2?.42:.33),c)}},1);
+ return jgLeafTex[key]=t}
+function jgFrondTex(){if(jgFrondTex.t)return jgFrondTex.t;const t=qCanvasTex(256,1024,(x,w,h)=>{const R=sgRnd(612);x.clearRect(0,0,w,h);
+ x.strokeStyle="#4a5a26";x.lineWidth=5;x.beginPath();x.moveTo(w/2,h);x.quadraticCurveTo(w*.52,h*.5,w/2,0);x.stroke();
+ for(let y=h*.97;y>8;y-=9){const t2=1-y/h,L=w*.47*Math.sin(Math.min(1,(1-t2)*1.15)*3.1416*.5+.2)*(t2<.08?t2/.08:1);
+  for(const sd of[-1,1]){const g=x.createLinearGradient(w/2,y,w/2+sd*L,y-30);g.addColorStop(0,"#2e5a1e");g.addColorStop(1,R()<.3?"#4d7a2c":"#3c6a26");x.strokeStyle=g;x.lineWidth=5+R()*2;x.lineCap="round";
+   x.beginPath();x.moveTo(w/2,y);x.quadraticCurveTo(w/2+sd*L*.5,y-14,w/2+sd*L,y-34-R()*10);x.stroke()}}},1);return jgFrondTex.t=t}
+/* ---------- geometry ---------- */
+function jgMerge(parts){let nv=0,ni=0;for(const p of parts){nv+=p.P.length/3;ni+=p.I.length}
+ const P=new Float32Array(nv*3),N=new Float32Array(nv*3),U=new Float32Array(nv*2),I=new Uint32Array(ni);let ov=0,oi=0;
+ for(const p of parts){P.set(p.P,ov*3);N.set(p.N,ov*3);U.set(p.U,ov*2);for(let i=0;i<p.I.length;i++)I[oi+i]=p.I[i]+ov;ov+=p.P.length/3;oi+=p.I.length}
+ const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.BufferAttribute(P,3));g.setAttribute("normal",new THREE.BufferAttribute(N,3));g.setAttribute("uv",new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));g.computeBoundingSphere();return g}
+/* a tapered curved tube along points pts (Vector3) with radii rs; buttress lobes near the root when flare>0 */
+function jgTube(pts,rs,sides,flare){const P=[],N=[],U=[],I=[],n=pts.length;let len=0;const T=new THREE.Vector3(),A=new THREE.Vector3(),B=new THREE.Vector3(),up=new THREE.Vector3(0,1,0),side=new THREE.Vector3(1,0,0);
+ for(let i=0;i<n;i++){if(i<n-1)T.subVectors(pts[i+1],pts[i]).normalize();if(i>0)len+=pts[i].distanceTo(pts[i-1]);
+  A.crossVectors(Math.abs(T.y)>.95?side:up,T).normalize();B.crossVectors(T,A).normalize();
+  for(let s=0;s<=sides;s++){const a=s/sides*6.2832,ca=Math.cos(a),sa=Math.sin(a);let r=rs[i];if(flare&&i<3){const k=(3-i)/3;r*=1+flare*k*k*(.55+.45*Math.pow(Math.abs(Math.sin(a*2.5)),3))}
+   const nx=A.x*ca+B.x*sa,ny=A.y*ca+B.y*sa,nz=A.z*ca+B.z*sa;P.push(pts[i].x+nx*r,pts[i].y+ny*r,pts[i].z+nz*r);N.push(nx,ny,nz);U.push(s/sides*Math.max(1,Math.round(rs[0]*6)),len*.45)}}
+ for(let i=0;i<n-1;i++)for(let s=0;s<sides;s++){const a=i*(sides+1)+s,b=a+sides+1;I.push(a,b,a+1,a+1,b,b+1)}return{P,N,U,I}}
+/* a branch path: from p0 along dir, bending by grav/curl, nSeg points */
+function jgPath(p0,dir,L,nSeg,bend,R){const pts=[p0.clone()],d=dir.clone().normalize(),p=p0.clone();
+ for(let i=1;i<=nSeg;i++){d.x+=(R()-.5)*bend;d.z+=(R()-.5)*bend;d.y+=(R()-.5)*bend*.5;d.normalize();p.addScaledVector(d,L/nSeg);pts.push(p.clone())}return pts}
+/* leaf cards scattered over a sphere-ish cluster around c (normals point outward, so the crown shades round) */
+function jgCards(out,c,rad,n,size,R,flat){const Q=new THREE.Quaternion(),E=new THREE.Euler(),v=new THREE.Vector3(),nn=new THREE.Vector3();
+ for(let i=0;i<n;i++){const u=R()*2-1,th=R()*6.283,s=Math.sqrt(1-u*u);v.set(s*Math.cos(th),u*(flat||.7),s*Math.sin(th));const off=v.clone().multiplyScalar(rad*(.45+R()*.55));
+  const cc=c.clone().add(off);nn.copy(v).normalize();const sz=size*(.75+R()*.5);
+  E.set((R()-.5)*1.6,th+(R()-.5)*.8,(R()-.5)*1.6);Q.setFromEuler(E);
+  const ax=new THREE.Vector3(1,0,0).applyQuaternion(Q).multiplyScalar(sz/2),ay=new THREE.Vector3(0,1,0).applyQuaternion(Q).multiplyScalar(sz/2);
+  const b=out.P.length/3,cn=[[-1,-1,0,0],[1,-1,1,0],[1,1,1,1],[-1,1,0,1]];
+  for(const [a1,a2,uu,vv] of cn){out.P.push(cc.x+ax.x*a1+ay.x*a2,cc.y+ax.y*a1+ay.y*a2,cc.z+ax.z*a1+ay.z*a2);const bn=nn.clone().multiplyScalar(.8).add(new THREE.Vector3(0,.35,0)).normalize();out.N.push(bn.x,bn.y,bn.z);out.U.push(uu,vv)}
+  out.I.push(b,b+1,b+2,b,b+2,b+3)}}
+/* palm fronds: long arched strips from the crown, each a curved ribbon with the frond texture */
+function jgFronds(out,c,n,L,R){for(let f=0;f<n;f++){const a=f/n*6.283+R()*.3,el=.35+R()*.5,W=.55+R()*.15,seg=7,b0=out.P.length/3;
+  const dx=Math.cos(a),dz=Math.sin(a),sx=-dz,sz=dx;
+  for(let i=0;i<=seg;i++){const t=i/seg,hz=L*t,y=Math.sin(el)*hz-(t*t)*L*.55,r=Math.cos(el)*hz,w=W*Math.sin(Math.min(1,t*1.4+.15)*3.1416*.5)*(1-t*.55);
+   const px=c.x+dx*r,py=c.y+y,pz=c.z+dz*r;const droop=-t*.35;
+   for(const sd of[-1,1]){out.P.push(px+sx*w*sd,py+droop*Math.abs(sd)*w,pz+sz*w*sd);out.N.push(0,1,0);out.U.push(sd<0?0:1,1-t)}
+   if(i<seg){const q=b0+i*2;out.I.push(q,q+1,q+3,q,q+3,q+2)}}}}
+/* one tree variant: type 0 tall canopy (buttress roots), 1 round bushy, 2 palm, 3 understory bush / fern */
+function jgTree(type,seed){const R=sgRnd(seed),bark=[],leaf={P:[],N:[],U:[],I:[]},V=(x,y,z)=>new THREE.Vector3(x,y,z);
+ if(type==0){const H=15+R()*5,tr=.42+R()*.12;const tp=jgPath(V(0,0,0),V((R()-.5)*.1,1,(R()-.5)*.1),H*.68,9,.12,R);bark.push(jgTube(tp,tp.map((p,i)=>tr*(1-i/9*.55)),10,1.6));
+  const top=tp[tp.length-1],nb=5+((R()*3)|0);
+  for(let b=0;b<nb;b++){const a=b/nb*6.283+R()*.5,st=tp[Math.max(5,tp.length-1-((R()*3)|0))],L=H*(.28+R()*.14);
+   const bp=jgPath(st,V(Math.cos(a),.75+R()*.45,Math.sin(a)),L,5,.3,R);bark.push(jgTube(bp,bp.map((p,i)=>tr*.45*(1-i/5*.8)),6));
+   const e=bp[bp.length-1];
+   for(let s=0;s<3;s++){const sa=a+(R()-.5)*1.8,sp=jgPath(bp[2+((R()*3)|0)],V(Math.cos(sa),.5+R()*.6,Math.sin(sa)),L*.45,3,.4,R);bark.push(jgTube(sp,sp.map((p,i)=>tr*.16*(1-i/3*.7)),5));
+    jgCards(leaf,sp[sp.length-1],1.7,12,2.4,R,.45)}
+   jgCards(leaf,e.clone().add(V(0,.4,0)),2.4,20,2.8,R,.4)}
+  jgCards(leaf,top.clone().add(V(0,1.2,0)),3,18,3,R,.4)}
+ else if(type==1){const H=8+R()*4,tr=.28+R()*.08;const tp=jgPath(V(0,0,0),V(0,1,0),H*.32,4,.1,R);bark.push(jgTube(tp,tp.map((p,i)=>tr*(1-i/4*.25)),8,.6));
+  const top=tp[tp.length-1];
+  for(let b=0;b<3+((R()*2)|0);b++){const a=b*2.1+R()*.6,bp=jgPath(top,V(Math.cos(a)*.6,1,Math.sin(a)*.6),H*.45,5,.25,R);bark.push(jgTube(bp,bp.map((p,i)=>tr*.6*(1-i/5*.75)),6));
+   for(let s=0;s<4;s++){const sa=a+(R()-.5)*2.2,sp=jgPath(bp[1+((R()*4)|0)],V(Math.cos(sa),.4+R()*.5,Math.sin(sa)),H*.22,3,.4,R);bark.push(jgTube(sp,sp.map((p,i)=>tr*.18*(1-i/3*.7)),4));jgCards(leaf,sp[sp.length-1],1.3,9,1.9,R,.8)}
+   jgCards(leaf,bp[bp.length-1],2,16,2.3,R,.8)}
+  jgCards(leaf,top.clone().add(V(0,H*.45,0)),H*.38,40,2.4,R,.75)}
+ else if(type==2){const H=9+R()*6,lean=V((R()-.5)*.7,1,(R()-.5)*.7);const tp=[];const p=V(0,0,0);for(let i=0;i<=12;i++){const t=i/12;tp.push(p.clone());p.addScaledVector(V(lean.x*(1-t*.6),1,lean.z*(1-t*.6)).normalize(),H/12)}
+  bark.push(jgTube(tp,tp.map((q,i)=>.22*(1-i/12*.35)*(1+.08*Math.sin(i*2.7))),8,.5));jgFronds(leaf,tp[12],9+((R()*4)|0),4.2+R()*1.4,R)}
+ else{const tp=jgPath(V(0,0,0),V(0,1,0),.5,2,.2,R);bark.push(jgTube(tp,[.06,.05,.03],4));jgCards(leaf,V(0,.75,0),.7,14,1.3,R,.6)}
+ const tg=jgMerge(bark),lg=leaf.P.length?jgMerge([leaf]):null;return{trunk:tg,leaf:lg,type}}
+/* materials: bark + leaves with fake moonlight and wind (sway grows with height, leaves also flutter) */
+function jgMats(k){k=k==null?1:k;const key="m"+k;if(JG[key])return JG[key];
+ const wind=(sh,amp,flut)=>{sh.uniforms.jT=JG.U.T;sh.vertexShader="uniform float jT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+  #ifdef USE_INSTANCING
+  vec2 jw=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);
+  #else
+  vec2 jw=vec2(0.);
+  #endif
+  float jh=max(0.,position.y)*.06;float js=sin(jT*.9+jw.x*.13+jw.y*.17)*.6+sin(jT*2.1+jw.x*.5)*.25;
+  transformed.x+=js*jh*jh*${amp.toFixed(3)};transformed.z+=js*jh*jh*${(amp*.6).toFixed(3)};
+  ${flut?"transformed+=normal*sin(jT*4.3+position.x*3.1+position.z*2.7)*.035;":""}`)};
+ const bark=new THREE.MeshLambertMaterial({map:jgBarkTex(),color:0x8a7c6c});bark.onBeforeCompile=sh=>{wind(sh,.5,0);jgMoonFrag(sh,.5*k,0)};bark.customProgramCacheKey=()=>"jgb"+k;
+ const lf=t=>{const m=new THREE.MeshLambertMaterial({map:t,alphaTest:.5,side:THREE.DoubleSide,color:0xd8e8cc});m.onBeforeCompile=sh=>{wind(sh,.6,1);jgMoonFrag(sh,.55*k,.7)};m.customProgramCacheKey=()=>"jgl"+k;return m};
+ return JG[key]={bark,leaf:[lf(jgLeafTex(1)),lf(jgLeafTex(2)),lf(jgFrondTex()),lf(jgLeafTex(3))]}}
+function jgGeos(){if(JG.geos)return JG.geos;const L=[];
+ for(let i=0;i<3;i++)L.push(jgTree(0,100+i));for(let i=0;i<2;i++)L.push(jgTree(1,200+i));for(let i=0;i<2;i++)L.push(jgTree(2,300+i));L.push(jgTree(3,400));
+ /* far LOD of the big trees: every other leaf card, scaled up a little to keep the crown full */
+ for(const t of L){if(!t.leaf||t.type==2){t.leafLo=t.leaf;continue}const g=t.leaf,I=g.index.array,n=I.length/6,keep=[];for(let q=0;q<n;q++)if(q%2==0)for(let j=0;j<6;j++)keep.push(I[q*6+j]);
+  const lo=new THREE.BufferGeometry();for(const a in g.attributes)lo.setAttribute(a,g.attributes[a]);lo.setIndex(keep);lo.boundingSphere=g.boundingSphere;t.leafLo=lo}
+ return JG.geos=L}
+/* plant a list of {x,y,z,t(variant index),s,r,far} into parent par, one InstancedMesh per variant per group key */
+function jgPlant(list,par,k,groupFn){const G=jgGeos(),M=jgMats(k),Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V1=new THREE.Vector3(),V2=new THREE.Vector3();const buckets={};
+ for(const p of list){const key=p.t+"_"+(p.far?1:0)+"_"+(groupFn?groupFn(p):0);(buckets[key]=buckets[key]||[]).push(p)}let n=0;
+ for(const key in buckets){const L=buckets[key],t=G[L[0].t],far=L[0].far;
+  const mk=(geo,mat)=>{if(!geo)return;const im=new THREE.InstancedMesh(geo,mat,L.length),bb=new THREE.Box3();let rm=0;
+   L.forEach((p,i)=>{E.set(p.lx||0,p.r,p.lz||0);Q.setFromEuler(E);Mx.compose(V1.set(p.x,p.y,p.z),Q,V2.set(p.s,p.s,p.s));im.setMatrixAt(i,Mx);bb.expandByPoint(V1);rm=Math.max(rm,p.s)});
+   const g2=new THREE.BufferGeometry();g2.index=geo.index;for(const a in geo.attributes)g2.setAttribute(a,geo.attributes[a]);
+   g2.boundingSphere=new THREE.Sphere(bb.getCenter(new THREE.Vector3()),bb.getSize(new THREE.Vector3()).length()/2+geo.boundingSphere.radius*rm+geo.boundingSphere.center.length()*rm);
+   im.geometry=g2;im.castShadow=im.receiveShadow=false;par.add(im);n++};
+  mk(t.trunk,M.bark);mk(far?t.leafLo:t.leaf,M.leaf[t.type==2?2:t.type==3?3:(L[0].t%2)])}
+ return n}
+/* ---------- terrain mesh: a grid over the whole outdoor area, flat under the building ---------- */
+function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Math.round((z1-z0)/step);
+ const g=new THREE.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);
+ const p=g.attributes.position,C=new Float32Array(p.count*3),uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=woDist(x,z);const y=d<.01?-.04:woH(x,z)-.012;p.setY(i,y);
+  const n=jgFbm(x*.09+2,z*.09+8),k=.75+n*.45;C[i*3]=.62*k;C[i*3+1]=.68*k;C[i*3+2]=.5*k;uv.setXY(i,x/2.4,z/2.4)}
+ g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();
+ const t=qForestFloorTex().clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
+ const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true,color:0x9aa08a});m.onBeforeCompile=sh=>jgMoonFrag(sh,.35,0);m.customProgramCacheKey=()=>"jgt";
+ const me=new THREE.Mesh(g,m);me.receiveShadow=false;me.name="terrain";par.add(me);return me}
+
 /* ===== the real outdoors seen through the windows: ground, grass and pines around the hospital ===== */
 const WOUT={g:null,gu:{value:0}};
 /* building footprint (x0,x1,z0,z1): main block, lobby, power room */
-const WO_FP=[[0,40,0,24],[-10,0,6,18],[-8,0,.6,6]];
+const WO_FP=[[0,40,0,24],[-10,0,6,18],[-8,0,.6,6],[40,57.2,2,20]];
 function woDist(x,z){let d=1e9;for(const [a,b,c,e] of WO_FP){const dx=Math.max(a-x,0,x-b),dz=Math.max(c-z,0,z-e);d=Math.min(d,Math.hypot(dx,dz))}return d}
 /* instanced mesh whose bounds cover its instances, so the whole side is skipped when not in view */
 function woInst(geo,mat,list,fn,par){
@@ -4989,40 +5129,34 @@ function woBuild(){
  const place=(M,x,y,z,ry,sx,sy,sz,rx,rz)=>{E4.set(rx||0,ry,rz||0);Q4.setFromEuler(E4);M.compose(V1.set(x,y,z),Q4,V2.set(sx,sy,sz))};
  /* moonlight: outdoor materials carry their own cool fill (no new light in the hospital) */
  const moon=(m,c)=>{m.emissive=new THREE.Color(c);if(m.map){m.emissiveMap=m.map}return m};
- /* 1. ground: forest floor around the building (pieces that never overlap the hospital floors) */
- {const gt=qForestFloorTex();gt.repeat.set(1,1);const gm=moon(new THREE.MeshStandardMaterial({map:gt,roughness:1,metalness:0,color:0x8a8f78}),0x2a3326);
-  const S=110,pcs=[[-10-S,40+S,-S,0],[-10-S,40+S,24,24+S],[-10-S,-10,0,24],[40,40+S,0,24],[-10,-8,0,6],[-8,0,0,.6],[-10,0,18,24]];
-  for(const [a,b,c,d] of pcs){const w=b-a,h=d-c,t=gt.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(w/2.4,h/2.4);
-   const m=gm.clone();m.map=t;m.emissiveMap=t;const p=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);p.rotation.x=-Math.PI/2;p.position.set((a+b)/2,-.012,(c+d)/2);p.receiveShadow=false;G.add(p)}}
+ /* 1. ground: one rolling terrain mesh around the building (flat and below the floors inside it) */
+ jgTerrain(G,-120,170,-110,135,2);
  /* split everything into four sides so a side out of view is not drawn */
- const side=(x,z)=>{const dx=(x-15)/25,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
+ const side=(x,z)=>{const dx=(x-23.6)/33.6,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
- const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(50+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
+ const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(67.2+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
- /* 2. pines: the real model close to the walls, its clustered LOD further out */
- if(props.pine){
-  const leafM=moon(new THREE.MeshStandardMaterial({color:0x27472f,roughness:.95,metalness:0,side:THREE.DoubleSide}),0x0c1a12),trunkM=moon(new THREE.MeshStandardMaterial({color:0x4a3526,roughness:1,metalness:0}),0x120c08);
-  const near=ring(low?30:42,3.8,10,4.2),all=near.slice();const far=ring(low?150:240,9,48,3.6,all);all.push(...far);
-  const tf=(p,M)=>{p.h=p.h||(9+R()*11+(R()<.12?5:0));p.r=p.r==null?R()*6.28:p.r;p.l=p.l==null?(R()-.5)*.05:p.l;place(M,p.x,0,p.z,p.r,p.h,p.h,p.h,p.l,p.l*.7)};
-  const lg=qLodGeo(props.pine.leaf,.03),tg=qLodGeo(props.pine.trunk,.06);
-  for(const s of bySide(near)){woInst(props.pine.trunk,trunkM,s,tf,G);woInst(props.pine.leaf,leafM,s,tf,G)}
-  for(const s of bySide(far)){woInst(tg,trunkM,s,tf,G);woInst(lg,leafM,s,tf,G)}
-  WOUT.trees=all.length;WOUT.near=near}
+ /* 2. jungle: tall canopy trees, round bushy trees and palms, full detail near the walls, lighter far away; bushes underneath */
+ {const near=ring(low?34:48,4.2,11,4.4),far=ring(low?150:230,10,60,4,near),bush=ring(low?70:120,1.2,9,1.6);
+  const pick=()=>{const r=R();return r<.42?(R()*3|0):r<.72?3+(R()*2|0):5+(R()*2|0)};
+  const L=[];for(const p of near)L.push({x:p.x,z:p.z,t:pick(),far:0});for(const p of far)L.push({x:p.x,z:p.z,t:pick(),far:1});for(const p of bush)L.push({x:p.x,z:p.z,t:7,far:0,b:1});
+  for(const p of L){p.y=woH(p.x,p.z)-.12;p.s=p.b?.8+R()*.9:.8+R()*.45;p.r=R()*6.283;p.lx=(R()-.5)*.06;p.lz=(R()-.5)*.06}
+  jgPlant(L,G,1,p=>side(p.x,p.z));WOUT.trees=near.length+far.length;WOUT.bush=bush.length;WOUT.near=near}
  /* 3. grass: wild clumps thick near the walls, thinning out; a few of the supplied grass cards */
  {/* blade grass, thick against the walls and thinning out into the trees */
-  const F=grsField({x0:-28,x1:58,z0:-18,z1:42,dens:low?34:70,h:[.32,.78],par:G,seed:9192,near:12,maxD:46,emissive:0x0b150b,
+  const F=grsField({x0:-28,x1:76,z0:-18,z1:42,dens:low?50:100,bw:.62,h:[.32,.8],par:G,seed:9192,near:12,maxD:46,emissive:0x030603,moon:.26,y:woH,
    ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<17},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.15,1-(d-7)/10)},hf:(x,z)=>Math.min(1,.55+woDist(x,z)*.12)});
   WOUT.grass=F.total;
-  if(props.gg){const m=props.gg.mat.clone();m.emissive=new THREE.Color(0x0b140a);const C=[];for(let i=0;i<4000&&C.length<(low?300:600);i++){const x=-12-12+R()*74,z=-12+R()*48,d=woDist(x,z);if(d<.5||d>9)continue;C.push({x,z,s:.7+R()*.6,r:R()*6.28})}
-   for(const s of bySide(C))woInst(props.gg.geo,m,s,(b,M)=>place(M,b.x,0,b.z,b.r,b.s,b.s,b.s),G)}}
+  if(props.gg){const m=props.gg.mat.clone();m.emissive=new THREE.Color(0x0b140a);const C=[];for(let i=0;i<4000&&C.length<(low?300:600);i++){const x=-24+R()*92,z=-12+R()*48,d=woDist(x,z);if(d<.5||d>9)continue;C.push({x,z,s:.7+R()*.6,r:R()*6.28})}
+   for(const s of bySide(C))woInst(props.gg.geo,m,s,(b,M)=>place(M,b.x,woH(b.x,b.z),b.z,b.r,b.s,b.s,b.s),G)}}
  /* 4. a few stones */
- if(props.stones)for(const st of props.stones.slice(0,6)){const L=[];for(let i=0;i<400&&L.length<3;i++){const x=-10-14+R()*78,z=-14+R()*52,d=woDist(x,z);if(d<1.5||d>12)continue;L.push({x,z,s:2+R()*2.4,r:R()*6.28})}
-  const m=st.mat.clone();m.emissive=new THREE.Color(0x14181c);for(const s of bySide(L))woInst(st.geo,m,s,(b,M)=>place(M,b.x,0,b.z,b.r,b.s,b.s*.8,b.s),G)}
+ if(props.stones)for(const st of props.stones.slice(0,6)){const L=[];for(let i=0;i<400&&L.length<3;i++){const x=-24+R()*96,z=-14+R()*52,d=woDist(x,z);if(d<1.5||d>12)continue;L.push({x,z,s:2+R()*2.4,r:R()*6.28})}
+  const m=st.mat.clone();m.emissive=new THREE.Color(0x14181c);for(const s of bySide(L))woInst(st.geo,m,s,(b,M)=>place(M,b.x,woH(b.x,b.z)-.05,b.z,b.r,b.s,b.s*.8,b.s),G)}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
  /* 5. the glass: real, thin and a little dirty (it used to be a painted backdrop) */
  woGlass();
- console.log("[outdoors] trees "+WOUT.trees+" grass "+WOUT.grass)}
+ console.log("[outdoors] trees "+WOUT.trees+" bushes "+WOUT.bush+" grass "+WOUT.grass)}
 function woGlass(){
  const dirt=qCanvasTex(256,256,(x,w,h)=>{const Rr=sgRnd(57);x.fillStyle="#ffffff";x.fillRect(0,0,w,h);
   for(let i=0;i<60;i++){const cx=Rr()*w,cy=Rr()*h,r=10+Rr()*50,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(150,150,140,.5)");g.addColorStop(1,"rgba(150,150,140,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
@@ -5035,7 +5169,7 @@ function woGlass(){
 function woStep(dt){
  const G=WOUT.g;if(!G)return;WOUT.gu.value+=dt;
  /* the escape cinematic brings its own forest; underground nothing outside can be seen */
- G.visible=!(QST.out&&QST.out.g&&QST.out.g.visible)&&P.pos.y>-1;try{grsStep()}catch(e){}}
+ G.visible=!(QST.out&&QST.out.g&&QST.out.g.visible)&&P.pos.y>-1;try{jgStep(dt)}catch(e){}try{grsStep()}catch(e){}}
 
 /* ===== collision: no tunnelling through thin walls, no camera inside walls ===== */
 /* move in small steps so a fast frame (or a low frame rate) never carries the body past a wall's middle */
