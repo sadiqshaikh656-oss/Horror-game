@@ -5014,7 +5014,7 @@ function jgMountains(par,cx,cz){const G=new THREE.Group;G.name="mountains";
  par.add(G);return G}
 /* outdoor haze instead of the hospital's dark fog: far things melt into the night sky's horizon colour, so depth reads through the windows */
 function jgHaze(sh){sh.fragmentShader=sh.fragmentShader.replace("#include <fog_fragment>",`#include <fog_fragment>
-  {float jhd=length(vViewPosition);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.014,.021,.036),smoothstep(20.,150.,jhd)*.85);}`)}
+  {float jhd=length(vViewPosition);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.014,.021,.036),smoothstep(25.,210.,jhd)*.78);}`)}
 /* the view-space moon direction shared by every outdoor material */
 function jgStep(dt){JG.U.T.value+=dt;try{JG.U.M.value.copy(JG.moonW).transformDirection(cam.matrixWorldInverse)}catch(e){}}
 /* fake moonlight in the fragment shader: wrap diffuse + translucency, tinted by the surface colour */
@@ -5226,17 +5226,22 @@ function woBuild(){
  /* moonlight: outdoor materials carry their own cool fill (no new light in the hospital) */
  const moon=(m,c)=>{m.emissive=new THREE.Color(c);if(m.map){m.emissiveMap=m.map}return m};
  /* 1. ground: one rolling terrain mesh around the building (flat and below the floors inside it) */
- jgTerrain(G,-120,170,-110,135,2);jgMountains(G,23.6,12);
+ jgTerrain(G,-185,232,-190,214,2.5);jgMountains(G,23.6,12);
  /* split everything into four sides so a side out of view is not drawn */
  const side=(x,z)=>{const dx=(x-23.6)/33.6,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
  const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(67.2+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
- /* 2. trees seen through the windows: the owner's models, real meshes near the walls, flat impostors further out (kept few, for speed) */
- {const near=ring(low?16:26,6,13,5),far=ring(low?110:180,13,90,5,near);let jn=0;const JMAX=low?1:3;
-  const L=[];for(const p of near){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,z:p.z,m,far:0})}for(const p of far)L.push({x:p.x,z:p.z,m:jgPickModel(R,true),far:1});
+ /* 2. dense forest all the way to the horizon: real tree meshes only near the walls, everything further is cheap instanced impostors
+    (4 triangles a tree), grouped in 8 sectors so the part behind the camera is never drawn */
+ {const near=ring(low?14:22,6,13,5),mid=ring(low?140:220,13,55,4.2,near);let jn=0;const JMAX=low?1:3;
+  const L=[];for(const p of near){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,z:p.z,m,far:0})}for(const p of mid)L.push({x:p.x,z:p.z,m:jgPickModel(R,true),far:1});
+  const st=low?6.5:5,CX=23.6,CZ=12;let nf=0;
+  for(let x=CX-195;x<CX+195;x+=st)for(let z=CZ-195;z<CZ+195;z+=st){const px=x+(R()-.5)*st*.9,pz=z+(R()-.5)*st*.9;
+   if(Math.hypot(px-CX,pz-CZ)>195||woDist(px,pz)<55)continue;L.push({x:px,z:pz,m:jgPickModel(R,true),far:1});nf++}
+  const sec=p=>Math.floor(((Math.atan2(p.z-CZ,p.x-CX)+Math.PI)/(2*Math.PI))*8)%8;
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
-  jgPlantModels(L,G,1,p=>side(p.x,p.z));WOUT.trees=near.length+far.length}
+  jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
  {const F=grsField({x0:-26,x1:74,z0:-16,z1:40,dens:low?12:22,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.3,y:woH,haze:1,clump:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<14},wt:(x,z)=>{const d=woDist(x,z);return d<6?1:Math.max(.25,1-(d-6)/10)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
