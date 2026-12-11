@@ -5075,6 +5075,14 @@ function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Ma
  const p=g.attributes.position,C=new Float32Array(p.count*3),uv=g.attributes.uv;
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=woDist(x,z);const y=d<.01?-.04:woH(x,z)-.012;p.setY(i,y);
   const n=jgFbm(x*.09+2,z*.09+8),k=.75+n*.45,gr=d<17?1-Math.max(0,(d-9)/8):0;C[i*3]=(.62-.3*gr)*k;C[i*3+1]=(.68-.2*gr)*k;C[i*3+2]=(.5-.3*gr)*k;uv.setXY(i,x/2.4,z/2.4)}
+ /* no terrain under the hospital: it covered the basement stair openings from above. Triangles fully inside the
+    footprint are dropped; inside corners of edge triangles are pulled onto the wall line so no gap shows outside */
+ if(typeof WO_FP!=="undefined"){const ins=new Uint8Array(p.count);for(let i=0;i<p.count;i++)ins[i]=woDist(p.getX(i),p.getZ(i))<.01?1:0;
+  const I=g.index.array,K=[],snap=new Set();for(let t=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2];if(ins[a]&&ins[b]&&ins[c])continue;K.push(a,b,c);if(ins[a])snap.add(a);if(ins[b])snap.add(b);if(ins[c])snap.add(c)}
+  for(const i of snap){const x=p.getX(i),z=p.getZ(i);let bx=x,bz=z,bd=1e9;
+   for(const [x0,x1,z0,z1] of WO_FP){if(x<x0||x>x1||z<z0||z>z1)continue;for(const [cx,cz] of [[x0-.02,z],[x1+.02,z],[x,z0-.02],[x,z1+.02]]){if(woDist(cx,cz)<.01)continue;const dd=Math.hypot(cx-x,cz-z);if(dd<bd){bd=dd;bx=cx;bz=cz}}}
+   if(bd<1e9){p.setXYZ(i,bx,woH(bx,bz)-.012,bz);uv.setXY(i,bx/2.4,bz/2.4)}}
+  g.setIndex(K)}
  g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();
  const t=qForestFloorTex().clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
  const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true,color:0x9aa08a,fog:false});m.onBeforeCompile=sh=>{jgMoonFrag(sh,.35,0);jgHaze(sh)};m.customProgramCacheKey=()=>"jgt2";
