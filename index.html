@@ -4896,10 +4896,10 @@ function grsBlade(){if(grsBlade.g)return grsBlade.g;const SEG=5,P=[],N=[],I=[];
  for(let i=0;i<SEG;i++){const t=i/SEG,w=.5*Math.pow(1-t,.55);P.push(-w,t,0,w,t,0);N.push(0,1,0,0,1,0)}P.push(0,1,0);N.push(0,1,0);
  for(let i=0;i<SEG-1;i++){const q=i*2;I.push(q,q+1,q+3,q,q+3,q+2)}const q=(SEG-1)*2;I.push(q,q+1,SEG*2);
  const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("normal",new THREE.Float32BufferAttribute(N,3));g.setIndex(I);return grsBlade.g=g}
-function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true,emissive:new THREE.Color(o.emissive||0)});
+function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,vertexColors:true,emissive:new THREE.Color(o.emissive||0),fog:!o.haze});
  const W={value:o.wind||1};
  m.onBeforeCompile=sh=>{sh.uniforms.gT=GRS.T;sh.uniforms.gI=GRS.I;sh.uniforms.gW=W;
-  sh.vertexShader="attribute vec4 iPos;\nattribute vec4 iVar;\nattribute float iY;\nfloat gVn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.55),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.55),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.55),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.55);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
+  sh.vertexShader="varying float vGh;\nattribute vec4 iPos;\nattribute vec4 iVar;\nattribute float iY;\nfloat gVn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);float a=fract(sin(dot(i,vec2(127.1,311.7)))*43758.55),b=fract(sin(dot(i+vec2(1.,0.),vec2(127.1,311.7)))*43758.55),c=fract(sin(dot(i+vec2(0.,1.),vec2(127.1,311.7)))*43758.55),d=fract(sin(dot(i+vec2(1.,1.),vec2(127.1,311.7)))*43758.55);return mix(mix(a,b,f.x),mix(c,d,f.x),f.y);}\nuniform float gT;\nuniform vec4 gI[8];\nuniform float gW;\n"+sh.vertexShader
    .replace("#include <color_vertex>",`
    float hN=position.y,H=iPos.w,cy=cos(iPos.z),sy=sin(iPos.z);
    vec3 gA=vec3(cy,0.,sy),gF=vec3(-sy,0.,cy);
@@ -4923,21 +4923,33 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
    gtip=mix(gtip,gtip*vec3(.8,1.08,.85),iVar.z);gtip=mix(gtip,vec3(.10,.30,.07),step(.78,fract(iVar.w*7.13)));
    gtip*=1.+gust*.14*hN;
    vColor=mix(vec3(.018,.042,.012),gtip,smoothstep(0.,.75,pow(hN,.75)));
+   /* far blades calm down towards the dark turf colour: no glittering specks at a distance */
+   vColor=mix(vColor,vec3(.04,.075,.03),smoothstep(5.,26.,camD)*.8);
+   vGh=hN;
    #endif`)
    .replace("#include <beginnormal_vertex>","vec3 objectNormal=gN;")
    .replace("#include <begin_vertex>","vec3 transformed=gpos;")
 ;
   /* both faces lit the same (normals face up the blade), no dark backs */
-  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);");if(o.moon)jgMoonFrag(sh,o.moon,.75)};
- m.customProgramCacheKey=()=>"grs2"+(o.moon||0);return m}
+  sh.fragmentShader=sh.fragmentShader.replace("#include <normal_fragment_begin>","#include <normal_fragment_begin>\n normal=normalize(vNormal);");
+  /* a soft moon sheen along the waxy blades, strongest towards the tips */
+  sh.fragmentShader="varying float vGh;\nuniform vec3 jM2;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
+   {vec3 gv=normalize(vViewPosition);vec3 gh=normalize(jM2+gv);float gs=pow(max(dot(normal,gh),0.),24.)*.07*vGh;totalEmissiveRadiance+=vec3(.35,.5,.45)*gs;}`);
+  sh.uniforms.jM2=JG.U.M;
+  if(o.moon)jgMoonFrag(sh,o.moon,.75);if(o.haze)jgHaze(sh)};
+ m.customProgramCacheKey=()=>"grs3"+(o.moon||0)+(o.haze?"h":"");return m}
 /* o: {x0,x1,z0,z1,dens (blades per m2), ok(x,z), wt(x,z) 0..1 density, hf(x,z) height factor, h:[min,max], par, mat, chunk, seed, near, maxD} */
 function grsField(o){
  const R=sgRnd(o.seed||5),C=o.chunk||6,T=grsBlade(),mat=o.mat||grsMat(o),F={chunks:[],par:o.par,near:o.near||13,maxD:o.maxD||55};let tot=0;
  for(let cx=o.x0;cx<o.x1;cx+=C)for(let cz=o.z0;cz<o.z1;cz+=C){
   const n0=Math.round(C*C*o.dens),P=[],V=[],Y=[];
-  for(let i=0;i<n0;i++){const x=cx+R()*C,z=cz+R()*C;if(o.ok&&!o.ok(x,z))continue;if(o.wt&&R()>o.wt(x,z))continue;
+  const CL=[];if(o.clump)for(let q=0;q<Math.max(1,n0/16);q++)CL.push([cx+R()*C,cz+R()*C]);
+  for(let i=0;i<n0;i++){let x=cx+R()*C,z=cz+R()*C,ca=null,cr=0;
+   /* most blades grow in tufts: around a tuft centre, leaning outwards */
+   if(CL.length&&R()<.72){const c=CL[(R()*CL.length)|0];ca=R()*6.2832;cr=Math.abs((R()+R()+R()-1.5))*.11;x=c[0]+Math.cos(ca)*cr;z=c[1]+Math.sin(ca)*cr}
+   if(o.ok&&!o.ok(x,z))continue;if(o.wt&&R()>o.wt(x,z))continue;
    const hf=o.hf?o.hf(x,z):1,h=(o.h[0]+(o.h[1]-o.h[0])*Math.pow(R(),1.25))*hf;
-   P.push(x,z,R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),(R()-.25)*.45,R(),R())}
+   P.push(x,z,ca!=null?ca-1.5708+(R()-.5)*.5:R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),ca!=null?.12+cr*2.6+R()*.15:(R()-.25)*.45,R(),R())}
   if(!P.length)continue;
   const g=new THREE.InstancedBufferGeometry();g.index=T.index;g.setAttribute("position",T.attributes.position);g.setAttribute("normal",T.attributes.normal);
   g.setAttribute("iPos",new THREE.InstancedBufferAttribute(new Float32Array(P),4));g.setAttribute("iVar",new THREE.InstancedBufferAttribute(new Float32Array(V),4));g.setAttribute("iY",new THREE.InstancedBufferAttribute(new Float32Array(Y),1));
@@ -4972,7 +4984,10 @@ function jgFbm(x,z){return jgNoise(x,z)*.55+jgNoise(x*2.03+5.2,z*2.03+1.3)*.28+j
 /* terrain height around the hospital: flat against the walls, softly rolling further out, low hills at the edge */
 function woH(x,z){const d=woDist(x,z);if(d<1.5)return 0;const r=Math.min(1,(d-1.5)/12),r2=r*r*(3-2*r);
  let h=(jgFbm(x*.045,z*.045)-.45)*2.1*r2+(jgNoise(x*.18+3,z*.18+7)-.5)*.35*r2;
- if(d>34)h+=Math.pow(Math.min(1,(d-34)/40),1.4)*(5+jgFbm(x*.02+11,z*.02+4)*9);return h}
+ if(d>55)h+=Math.pow(Math.min(1,(d-55)/50),1.6)*(2.5+jgFbm(x*.02+11,z*.02+4)*5);return h}
+/* outdoor haze instead of the hospital's dark fog: far things melt into the night sky's horizon colour, so depth reads through the windows */
+function jgHaze(sh){sh.fragmentShader=sh.fragmentShader.replace("#include <fog_fragment>",`#include <fog_fragment>
+  {float jhd=length(vViewPosition);gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(.03,.045,.075),smoothstep(20.,150.,jhd)*.85);}`)}
 /* the view-space moon direction shared by every outdoor material */
 function jgStep(dt){JG.U.T.value+=dt;try{JG.U.M.value.copy(JG.moonW).transformDirection(cam.matrixWorldInverse)}catch(e){}}
 /* fake moonlight in the fragment shader: wrap diffuse + translucency, tinted by the surface colour */
@@ -5059,30 +5074,41 @@ function jgTerrain(par,x0,x1,z0,z1,step){const nx=Math.round((x1-x0)/step),nz=Ma
  const g=new THREE.PlaneGeometry(x1-x0,z1-z0,nx,nz);g.rotateX(-Math.PI/2);g.translate((x0+x1)/2,0,(z0+z1)/2);
  const p=g.attributes.position,C=new Float32Array(p.count*3),uv=g.attributes.uv;
  for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),d=woDist(x,z);const y=d<.01?-.04:woH(x,z)-.012;p.setY(i,y);
-  const n=jgFbm(x*.09+2,z*.09+8),k=.75+n*.45;C[i*3]=.62*k;C[i*3+1]=.68*k;C[i*3+2]=.5*k;uv.setXY(i,x/2.4,z/2.4)}
+  const n=jgFbm(x*.09+2,z*.09+8),k=.75+n*.45,gr=d<17?1-Math.max(0,(d-9)/8):0;C[i*3]=(.62-.3*gr)*k;C[i*3+1]=(.68-.2*gr)*k;C[i*3+2]=(.5-.3*gr)*k;uv.setXY(i,x/2.4,z/2.4)}
  g.setAttribute("color",new THREE.BufferAttribute(C,3));g.computeVertexNormals();
  const t=qForestFloorTex().clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(1,1);
- const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true,color:0x9aa08a});m.onBeforeCompile=sh=>jgMoonFrag(sh,.35,0);m.customProgramCacheKey=()=>"jgt";
+ const m=new THREE.MeshLambertMaterial({map:t,vertexColors:true,color:0x9aa08a,fog:false});m.onBeforeCompile=sh=>{jgMoonFrag(sh,.35,0);jgHaze(sh)};m.customProgramCacheKey=()=>"jgt2";
  const me=new THREE.Mesh(g,m);me.receiveShadow=false;me.name="terrain";par.add(me);return me}
 
 /* ---------- the owner's tree models (tree_a, tree_jungle, tree_beech): real meshes up close, flat impostors far away ---------- */
 JG.MODELS=[{k:"tree_a",h:[8,12]},{k:"tree_jungle",h:[18,25]},{k:"tree_beech",h:[14,20]}];
-function jgModelMat(src,k){const leafy=src.alphaTest>0||src.transparent||src.side===THREE.DoubleSide&&!!src.map&&src.map.format===THREE.RGBAFormat;
- const m=new THREE.MeshLambertMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():new THREE.Color(1,1,1),side:src.side});
- if(!(src.transparent||src.alphaTest>0))m.color.multiplyScalar(.62);
- if(src.transparent||src.alphaTest>0){m.alphaTest=Math.max(.4,src.alphaTest||0);m.transparent=false;m.depthWrite=true}
+/* average colour of a texture (small canvas sample) */
+function jgAvgCol(tex){try{const im=tex&&tex.image;if(!im)return null;const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(im,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let r=0,g=0,b=0;for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2]}const n=d.length/4;return[r/n/255,g/n/255,b/n/255]}catch(e){return null}}
+/* bark tint: pale (birch-white) bark is pulled to a brown wood colour; already brown bark is only darkened a little */
+function jgBarkTint(src){const a=jgAvgCol(src.map),c=new THREE.Color(.62,.62,.62);if(!a)return c;const L=a[0]*.3+a[1]*.59+a[2]*.11;
+ if(L>.38){const t=[.34,.24,.16];c.setRGB(Math.min(1,t[0]/a[0]),Math.min(1,t[1]/a[1]),Math.min(1,t[2]/a[2]))}return c}
+function jgModelMat(src,k,w){const fl=src.transparent||src.alphaTest>0,out=k>=1;
+ const m=new THREE.MeshLambertMaterial({map:src.map||null,normalMap:src.normalMap||null,color:src.color?src.color.clone():new THREE.Color(1,1,1),side:src.side,fog:!out});
+ if(!fl)m.color.copy(jgBarkTint(src));
+ if(fl){m.alphaTest=Math.max(.4,src.alphaTest||0);m.transparent=false;m.depthWrite=true}
  if(m.normalMap&&src.normalScale)m.normalScale=src.normalScale.clone();
- const tr=(m.alphaTest>0)?.7:0,fl=m.alphaTest>0;
- m.onBeforeCompile=sh=>{sh.uniforms.jT=JG.U.T;sh.vertexShader="uniform float jT;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
+ const tr=fl?.7:0;
+ m.onBeforeCompile=sh=>{sh.uniforms.jT=JG.U.T;sh.vertexShader="uniform float jT;\nvarying vec3 vLP;\nvarying float vHs;\n"+sh.vertexShader.replace("#include <begin_vertex>",`#include <begin_vertex>
   #ifdef USE_INSTANCING
   vec2 jw=vec2(instanceMatrix[3][0],instanceMatrix[3][2]);
   #else
   vec2 jw=vec2(0.);
   #endif
+  vLP=position;vHs=fract(sin(dot(jw,vec2(12.9898,78.233)))*43758.5453);
   float jh=clamp(position.y,0.,1.);float js=sin(jT*.8+jw.x*.13+jw.y*.17)*.6+sin(jT*1.9+jw.x*.5)*.25;
   transformed.x+=js*jh*jh*.009;transformed.z+=js*jh*jh*.006;
-  ${fl?"transformed+=normal*sin(jT*4.1+position.x*90.+position.z*70.)*.0012*jh;":""}`);jgMoonFrag(sh,(fl?.5:.22)*k,tr)};
- m.customProgramCacheKey=()=>"jgm"+k+(fl?"f":"b");return m}
+  ${fl?"transformed+=normal*sin(jT*4.1+position.x*90.+position.z*70.)*.0012*jh;":""}`);
+  sh.fragmentShader="varying vec3 vLP;\nvarying float vHs;\n"+sh.fragmentShader.replace("#include <color_fragment>",`#include <color_fragment>
+  ${fl?`/* leaves: darker deep inside and low in the crown (self-shadowing), each tree a slightly different green */
+   float jr=clamp(length(vLP.xz)/${(Math.max(.05,w*.5)).toFixed(3)},0.,1.);float jao=mix(.38,1.,clamp(jr*.65+smoothstep(.3,1.,vLP.y)*.45,0.,1.));
+   diffuseColor.rgb*=jao*mix(vec3(.86,1.,.84),vec3(1.1,1.04,.86),vHs);`:`diffuseColor.rgb*=mix(.85,1.1,vHs)*mix(.7,1.,smoothstep(0.,.25,vLP.y));`}`);
+  jgMoonFrag(sh,(fl?.5:.22)*k,tr);if(out)jgHaze(sh)};
+ m.customProgramCacheKey=()=>"jgm2"+k+(fl?"f":"b")+w.toFixed(2);return m}
 function jgModels(){if(JG.models!==undefined)return JG.models;JG.models=null;const A=QST.asset||{},out=[];
  for(const d of JG.MODELS){const o=A[d.k];if(!o)continue;try{
   o.updateMatrixWorld(true);const bb=new THREE.Box3();o.traverse(m=>{if(m.isMesh)bb.expandByObject(m)});const H=bb.max.y-bb.min.y,cx=(bb.min.x+bb.max.x)/2,cz=(bb.min.z+bb.max.z)/2;
@@ -5094,7 +5120,7 @@ function jgModels(){if(JG.models!==undefined)return JG.models;JG.models=null;con
   const w=Math.max((bb.max.x-bb.min.x),(bb.max.z-bb.min.z))/H;
   out.push({k:d.k,h:d.h,parts,w,tris:parts.reduce((a,p)=>a+p.geo.index.count/3,0)})}catch(e){console.warn("[jungle] model",d.k,e)}}
  /* impostor textures: each model drawn once, unlit, from the side, into a small transparent texture */
- for(const M of out){try{const sc=new THREE.Scene(),tmp=[];for(const p of M.parts){const bm=new THREE.MeshBasicMaterial({map:p.src.map||null,color:p.src.color?p.src.color.clone():0xffffff,alphaTest:(p.src.alphaTest>0||p.src.transparent)?.45:0,side:THREE.DoubleSide});tmp.push(bm);sc.add(new THREE.Mesh(p.geo,bm))}
+ for(const M of out){try{const sc=new THREE.Scene(),tmp=[];for(const p of M.parts){const fl0=p.src.transparent||p.src.alphaTest>0,bm=new THREE.MeshBasicMaterial({map:p.src.map||null,color:fl0?(p.src.color?p.src.color.clone():0xffffff):jgBarkTint(p.src).multiplyScalar(.9),alphaTest:(p.src.alphaTest>0||p.src.transparent)?.45:0,side:THREE.DoubleSide});tmp.push(bm);sc.add(new THREE.Mesh(p.geo,bm))}
   const hw=M.w/2*1.02,c2=new THREE.OrthographicCamera(-hw,hw,1.01,-.01,.1,20);c2.position.set(0,0,10);
   const rt=new THREE.WebGLRenderTarget(256,512,{minFilter:THREE.LinearMipmapLinearFilter,magFilter:THREE.LinearFilter,generateMipmaps:true,format:THREE.RGBAFormat});
   const oc=new THREE.Color();R.getClearColor(oc);const oa=R.getClearAlpha();R.setRenderTarget(rt);R.setClearColor(0x000000,0);R.clear();R.render(sc,c2);R.setRenderTarget(null);R.setClearColor(oc,oa);
@@ -5106,7 +5132,7 @@ function jgCrossGeo(w){const P=[],N=[],U=[],I=[];for(const a of[0,Math.PI/2]){co
  return jgMerge([{P,N,U,I}])}
 /* list items {x,y,z,m (model index), s (height in metres), r, lx, lz, far}; groupFn splits instances into culling groups */
 function jgPlantModels(list,par,k,groupFn){const MS=jgModels();if(!MS)return 0;k=k==null?1:k;const key="mm"+k;
- if(!JG[key])JG[key]=MS.map(M=>({parts:M.parts.map(p=>({geo:p.geo,mat:jgModelMat(p.src,k)})),imp:M.imp?{geo:jgCrossGeo(M.w),mat:(()=>{const m=new THREE.MeshLambertMaterial({map:M.imp,alphaTest:.5,side:THREE.DoubleSide});m.onBeforeCompile=sh=>jgMoonFrag(sh,.5*k,.5);m.customProgramCacheKey=()=>"jgi"+k;return m})()}:null}));
+ if(!JG[key])JG[key]=MS.map(M=>({parts:M.parts.map(p=>({geo:p.geo,mat:jgModelMat(p.src,k,M.w)})),imp:M.imp?{geo:jgCrossGeo(M.w),mat:(()=>{const m=new THREE.MeshLambertMaterial({map:M.imp,alphaTest:.5,side:THREE.DoubleSide,fog:k<1,color:0x7a7a7a});m.onBeforeCompile=sh=>{jgMoonFrag(sh,.28*k,.3);if(k>=1)jgHaze(sh)};m.customProgramCacheKey=()=>"jgi2"+k;return m})()}:null}));
  const ML=JG[key],Mx=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(),V1=new THREE.Vector3(),V2=new THREE.Vector3(),B={};let n=0;
  for(const p of list){if(p.m>=ML.length)p.m=p.m%ML.length;const kk=p.m+"_"+(p.far&&ML[p.m].imp?1:0)+"_"+(groupFn?groupFn(p):0);(B[kk]=B[kk]||[]).push(p)}
  for(const kk in B){const L=B[kk],ml=ML[L[0].m],far=L[0].far&&ml.imp;
@@ -5166,16 +5192,15 @@ function woBuild(){
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
  const ring=(n,dmin,dmax,sep,pts)=>{const out=[];for(let i=0;i<n*40&&out.length<n;i++){const x=-10-dmax+R()*(67.2+2*dmax),z=-dmax+R()*(24+2*dmax),d=woDist(x,z);if(d<dmin||d>dmax)continue;
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
- /* 2. jungle: the owner's tree models (real meshes near the walls, impostors further out, a few big jungle trees); fern bushes underneath */
- {const near=ring(low?34:48,4.2,11,4.4),far=ring(low?150:230,10,60,4,near),bush=ring(low?70:120,1.2,9,1.6);let jn=0;const JMAX=low?3:8;
+ /* 2. jungle: the owner's tree models (real meshes near the walls, impostors further out, a few big jungle trees) */
+ {const near=ring(low?34:48,4.2,11,4.4),far=ring(low?240:420,10,110,3.8,near);let jn=0;const JMAX=low?3:8;
   const L=[];for(const p of near){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,z:p.z,m,far:0})}for(const p of far)L.push({x:p.x,z:p.z,m:jgPickModel(R,true),far:1});
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
   jgPlantModels(L,G,1,p=>side(p.x,p.z));
-  const Bu=bush.map(p=>({x:p.x,z:p.z,y:woH(p.x,p.z)-.1,t:0,far:0,s:.8+R()*.9,r:R()*6.283}));jgPlant(Bu,G,1,p=>side(p.x,p.z));
-  WOUT.trees=near.length+far.length;WOUT.bush=bush.length;WOUT.near=near}
+  WOUT.trees=near.length+far.length;WOUT.near=near}
  /* 3. grass: wild clumps thick near the walls, thinning out; a few of the supplied grass cards */
  {/* blade grass, thick against the walls and thinning out into the trees */
-  const F=grsField({x0:-28,x1:76,z0:-18,z1:42,dens:low?50:100,bw:.62,h:[.32,.8],par:G,seed:9192,near:12,maxD:46,emissive:0x030603,moon:.26,y:woH,
+  const F=grsField({x0:-28,x1:76,z0:-18,z1:42,dens:low?50:100,bw:.62,h:[.32,.8],par:G,seed:9192,near:12,maxD:46,emissive:0x030603,moon:.26,y:woH,haze:1,clump:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<17},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.15,1-(d-7)/10)},hf:(x,z)=>Math.min(1,.55+woDist(x,z)*.12)});
   WOUT.grass=F.total;
   if(props.gg){const m=props.gg.mat.clone();m.emissive=new THREE.Color(0x0b140a);const C=[];for(let i=0;i<4000&&C.length<(low?300:600);i++){const x=-24+R()*92,z=-12+R()*48,d=woDist(x,z);if(d<.5||d>9)continue;C.push({x,z,s:.7+R()*.6,r:R()*6.28})}
@@ -5187,7 +5212,7 @@ function woBuild(){
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
  /* 5. the glass: real, thin and a little dirty (it used to be a painted backdrop) */
  woGlass();
- console.log("[outdoors] trees "+WOUT.trees+" bushes "+WOUT.bush+" grass "+WOUT.grass)}
+ console.log("[outdoors] trees "+WOUT.trees+" grass "+WOUT.grass)}
 function woGlass(){
  const dirt=qCanvasTex(256,256,(x,w,h)=>{const Rr=sgRnd(57);x.fillStyle="#ffffff";x.fillRect(0,0,w,h);
   for(let i=0;i<60;i++){const cx=Rr()*w,cy=Rr()*h,r=10+Rr()*50,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(150,150,140,.5)");g.addColorStop(1,"rgba(150,150,140,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
