@@ -1398,7 +1398,7 @@ let DIFF=DIFFS[2];
 function qSetDiff(i){DIFF=DIFFS[i]||DIFFS[2];QST.MAXD=DIFF.days}
 window.__dpQuestDyn=[];
 /* the run always has Ashen Mary; the only choice is whether the basement ghost is there too (the clown is retired) */
-let ENEMY=(()=>{try{return localStorage.getItem("dusk_enemy")=="noghost"?"noghost":"ghost"}catch(e){return "ghost"}})();
+let ENEMY="ghost";try{localStorage.removeItem("dusk_enemy")}catch(e){}
 const ENEMIES=[["ghost","With ghost"],["noghost","No ghost"]];
 function nunOff(){return !!DIFF.off}
 function qSetEnemy(k){ENEMY=k;try{localStorage.setItem("dusk_enemy",k)}catch(e){}const e=$("qenemy");if(e)e.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.k==k));try{clReset()}catch(e){}}
@@ -1761,6 +1761,9 @@ function qGfx(){
  /* plaster walls: use the stain texture as relief so the torch rakes across the damp and peeling paint */
  for(const k of ["M_W_Hall","M_W_Ward","M_plaster"])for(const m of all(k)){m.userData.gfx=1;if(!m.map||m.bumpMap)continue;m.bumpMap=m.map;m.bumpScale=.012;m.roughness=Math.max(m.roughness||.9,.86);m.needsUpdate=true}
 }
+/* fullscreen: browsers only allow it from a tap/click, so the first touch on the page and every start press go fullscreen */
+function fsGo(){try{const d=document,e=d.documentElement;if(d.fullscreenElement||d.webkitFullscreenElement)return;const f=e.requestFullscreen||e.webkitRequestFullscreen;if(f){const r=f.call(e,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{})}}catch(e){}}
+{let fs1=0;const h=()=>{if(fs1)return;fs1=1;fsGo()};addEventListener("pointerup",h,true);addEventListener("touchend",h,true);addEventListener("click",h,true);addEventListener("keydown",h,true)}
 function qBuild(){
  if(QST.built)return;QST.built=true;
  try{qGfx()}catch(e){console.error('[gfx]',e)}
@@ -1906,13 +1909,13 @@ function qUI(){
  $("qwa").onclick=()=>{win.classList.add("hide");qClearSave();QST.won=false;st="play";$("hud").classList.remove("hide");$("touch").classList.toggle("hide",!touch);reset();lock()};
  $("qwm").onclick=()=>{win.classList.add("hide");qClearSave();QST.won=false;st="menu";wave=0;$("hud").classList.add("hide");$("touch").classList.add("hide");showMenu(false)};
  /* continue button on the main menu */
- const cb=document.createElement("button");cb.className="btn on go hide";cb.id="qc";$("menu").insertBefore(cb,$("go"));
+ const cb=document.createElement("button");cb.className="btn on go hide";cb.id="qc";/* continue button removed from the menu */
  const dv=document.createElement("div");dv.id="qdiff";dv.innerHTML=DIFFS.map((d,i)=>'<button class="btn qd'+(i==2?' on':'')+'" data-i="'+i+'"><b>'+d.n+'</b><small>'+d.h+'</small></button>').join("");
  $("menu").insertBefore(dv,$("go"));
  {const ev=document.createElement("div");ev.id="qenemy";ev.innerHTML='<span>ASHEN MARY</span>'+ENEMIES.map(([k,n])=>'<button class="btn'+(k==ENEMY?' on':'')+'" data-k="'+k+'">'+n+'</button>').join("");
-  $("menu").insertBefore(ev,dv);ev.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(st=="menu")qSetEnemy(b.dataset.k)}));
+  /* ghost on/off row removed from the menu */ev.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(st=="menu")qSetEnemy(b.dataset.k)}));
   const cs=document.createElement("style");cs.textContent="#qenemy{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:4px 0 2px;max-width:min(760px,96vw)}#qenemy span{font-size:11px;letter-spacing:.25em;opacity:.7;margin-right:4px}#qenemy .btn{margin:0;padding:6px 12px;font-size:13px;min-width:0;letter-spacing:.08em;opacity:.55}#qenemy .btn.on{opacity:1;border-color:#ff2a2a;box-shadow:0 0 12px rgba(255,0,0,.3)}#spov{position:fixed;inset:0;z-index:12;pointer-events:none;display:none;touch-action:none}#spov.on{pointer-events:auto}#spov.on{display:block}#spov .h{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);font:12px Georgia,serif;letter-spacing:.06em;color:#d8cfc0;background:rgba(0,0,0,.55);padding:6px 12px;border-radius:4px;white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}#spov button{pointer-events:auto;position:absolute;right:max(16px,env(safe-area-inset-right));width:52px;height:52px;border-radius:50%;border:1px solid rgba(255,60,60,.7);background:rgba(10,4,4,.78);color:#eee;font:24px/1 Georgia,serif;display:flex;align-items:center;justify-content:center;padding:0;touch-action:none}#spov button[data-z='1']{top:calc(50% - 60px)}#spov button[data-z='-1']{top:calc(50% + 8px)}#spov button[data-c]{top:16px;font-size:20px}#spov .zl{position:absolute;right:max(16px,env(safe-area-inset-right));top:calc(50% + 66px);width:52px;text-align:center;font:11px Georgia,serif;color:#d8cfc0;text-shadow:0 1px 2px #000}body.spinsp #touch>*,body.spinsp #qhud,body.spinsp #qp,body.spinsp #hud>*{visibility:hidden!important}@media (max-height:520px){#qenemy .btn{padding:4px 9px;font-size:11px}}";document.head.appendChild(cs)}
- dv.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(st!="menu")return;qClearSave();QST.cont=null;qSetDiff(+b.dataset.i);startPlay()}));
+ dv.querySelectorAll("button").forEach(b=>b.addEventListener("click",e=>{e.stopPropagation();if(st!="menu")return;fsGo();qClearSave();QST.cont=null;qSetDiff(+b.dataset.i);startPlay()}));
  cb.onclick=()=>{const s=qLoadSave();if(!s)return;QST.cont=s;startPlay()};
  $("go").addEventListener("click",()=>{if(st=="menu"){qClearSave();QST.cont=null}},true);
  $("rs").addEventListener("click",()=>{qClearSave();QST.cont=null},true);
@@ -5255,6 +5258,7 @@ function woBuild(){
  const moon=(m,c)=>{m.emissive=new THREE.Color(c);if(m.map){m.emissiveMap=m.map}return m};
  /* 1. ground: one rolling terrain mesh around the building (flat and below the floors inside it) */
  jgTerrain(G,-185,232,-190,214,2.5);jgMountains(G,23.6,12);
+ 
  /* split everything into four sides so a side out of view is not drawn */
  const side=(x,z)=>{const dx=(x-23.6)/33.6,dz=(z-12)/12;return Math.abs(dx)>Math.abs(dz)?(dx>0?0:1):(dz>0?2:3)};
  const bySide=list=>{const s=[[],[],[],[]];for(const p of list)s[side(p.x,p.z)].push(p);return s};
@@ -5262,7 +5266,7 @@ function woBuild(){
   let ok=true;for(const q of (pts?pts.concat(out):out))if(Math.hypot(q.x-x,q.z-z)<sep){ok=false;break}if(ok)out.push({x,z,d})}return out};
  /* 2. dense forest all the way to the horizon: real tree meshes only near the walls, everything further is cheap instanced impostors
     (4 triangles a tree), grouped in 8 sectors so the part behind the camera is never drawn */
- {const near=ring(low?14:22,6,13,5),mid=ring(low?140:220,13,55,4.2,near);let jn=0;const JMAX=low?1:3;
+ {const near=ring(low?14:22,6,13,5),mid=ring(low?140:220,13,55,4.2,near);let jn=0;const JMAX=low?0:3;
   const L=[];for(const p of near){let m=jgPickModel(R,jn<JMAX);if(m==1)jn++;L.push({x:p.x,z:p.z,m,far:0})}for(const p of mid)L.push({x:p.x,z:p.z,m:jgPickModel(R,true),far:1});
   const st=low?6.5:5,CX=23.6,CZ=12;let nf=0;
   for(let x=CX-195;x<CX+195;x+=st)for(let z=CZ-195;z<CZ+195;z+=st){const px=x+(R()-.5)*st*.9,pz=z+(R()-.5)*st*.9;
@@ -5270,6 +5274,7 @@ function woBuild(){
   const sec=p=>Math.floor(((Math.atan2(p.z-CZ,p.x-CX)+Math.PI)/(2*Math.PI))*8)%8;
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
   jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
+ 
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
  {const F=grsField({x0:-52,x1:100,z0:-42,z1:66,dens:low?6:10,bw:.42,h:[.55,.95],par:G,seed:9192,near:8,maxD:low?34:44,emissive:0x060603,moon:.38,y:woH,haze:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>1.5&&d<40},wt:(x,z)=>{const d=woDist(x,z);return d<9?1:Math.max(.2,1-(d-9)/16)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
@@ -5277,6 +5282,7 @@ function woBuild(){
   const F2=grsField({x0:-12,x1:42,z0:-11,z1:35,dens:low?8:14,bw:.42,h:[.55,.95],par:G,seed:9193,near:8,maxD:low?30:38,emissive:0x060603,moon:.38,y:woH,haze:1,
    ok:(x,z)=>woDist(x,z)>1.5&&inZone(x,z),hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total+F2.total}
+ 
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
  /* 5. the glass: real, thin and a little dirty (it used to be a painted backdrop) */
@@ -5426,9 +5432,19 @@ function woSeal(){
   const pairs=[[a0-.3,a1+.3],[a1+.3,a1+.8],[a0-.3,a0-.8],[a0-.08,a1+.08],[a1+.05,a1+.2],[a0-.05,a0-.2]];
   /* only meshes near this stretch of wall are ray-tested (fast) */
   const cand=[];{const E=5.5,bx=new THREE.Box3(G.xw?new THREE.Vector3(wall-.5,-.2,a0-E):new THREE.Vector3(a0-E,-.2,wall-.5),G.xw?new THREE.Vector3(wall+.5,3.6,a1+E):new THREE.Vector3(a1+E,3.6,wall+.5)),ob=new THREE.Box3();
-   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isSprite||o.name=="sealed_window"||!o.material||Array.isArray(o.material)||o.material===WOUT.glass)return;ob.setFromObject(o);if(ob.intersectsBox(bx))cand.push(o)})}
+   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isSprite||o.name=="sealed_window"||!o.material||Array.isArray(o.material)||o.material===WOUT.glass)return;ob.setFromObject(o);if(ob.intersectsBox(bx))cand.push(o)});
+   /* speed: every ray here ends inside that box, so each candidate is cut down to its triangles touching the box (world space, same material);
+      ray hits are identical but a test costs a few triangles instead of a whole wall mesh */
+   const pv=[new THREE.Vector3(),new THREE.Vector3(),new THREE.Vector3()],tb=new THREE.Box3();
+   for(let ci=0;ci<cand.length;ci++){const o=cand[ci];o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,uv=g.attributes.uv,ix=g.index,n=ix?ix.count:pa.count,flip=o.matrixWorld.determinant()<0,P=[],U=[];
+    for(let t=0;t+2<n;t+=3){const id=[0,1,2].map(j=>ix?ix.getX(t+j):t+j);for(let j=0;j<3;j++)pv[j].fromBufferAttribute(pa,id[j]).applyMatrix4(o.matrixWorld);tb.setFromPoints(pv);if(!tb.intersectsBox(bx))continue;
+     const ord=flip?[0,2,1]:[0,1,2];for(const j of ord){P.push(pv[j].x,pv[j].y,pv[j].z);if(uv)U.push(uv.getX(id[j]),uv.getY(id[j]))}}
+    if(!P.length){cand[ci]=null;continue}
+    const pg=new THREE.BufferGeometry();pg.setAttribute("position",new THREE.Float32BufferAttribute(P,3));if(uv)pg.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));
+    const pm=new THREE.Mesh(pg,o.material);pm.layers.mask=o.layers.mask;pm.userData.src=o;cand[ci]=pm}
+   for(let ci=cand.length-1;ci>=0;ci--)if(!cand[ci])cand.splice(ci,1)}
   const cast2=(dir,al,y)=>{const o=G.xw?new THREE.Vector3(wall+dir*1.2,y,al):new THREE.Vector3(al,y,wall+dir*1.2),d=G.xw?new THREE.Vector3(-dir,0,0):new THREE.Vector3(0,0,-dir);
-   rc.set(o,d);rc.far=1.6;rc.camera=cam;let hs=[];try{hs=rc.intersectObjects(cand,false)}catch(e){}
+   rc.set(o,d);rc.far=1.6;rc.camera=cam;let hs=[];try{hs=rc.intersectObjects(cand,false)}catch(e){}for(const h of hs)h.object=h.object.userData.src;
    hs=hs.filter(h=>h.object.material.name!="M_glass_dark"&&h.uv&&((G.xw?h.point.x:h.point.z)-wall)*dir>-.02&&((G.xw?h.point.x:h.point.z)-wall)*dir<.12&&grsVis(h.object));
    return hs.length?hs[0]:null};
   for(const dir of [-1,1]){
@@ -5477,7 +5493,23 @@ function woSeal(){
 function woStep(dt){
  const G=WOUT.g;if(!G)return;WOUT.gu.value+=dt;
  /* the escape cinematic brings its own forest; underground nothing outside can be seen */
- G.visible=!(QST.out&&QST.out.g&&QST.out.g.visible)&&P.pos.y>-1;try{jgStep(dt)}catch(e){}try{grsStep()}catch(e){}}
+ G.visible=!(QST.out&&QST.out.g&&QST.out.g.visible)&&P.pos.y>-1&&woSeen();if(!G.visible)return;try{jgStep(dt)}catch(e){}try{grsStep()}catch(e){}}
+/* the forest outside is only drawn when one of the open windows (or the exit doorway) is near enough and on screen:
+   inside a ward or a corridor with no window in view its ~300k triangles cost nothing */
+const WO_SEEN=WO_KEEP.concat([[-10,15.75]]);
+function woSeen(){const F=WOUT.fr||(WOUT.fr=new THREE.Frustum()),M=WOUT.frm||(WOUT.frm=new THREE.Matrix4()),S=WOUT.frs||(WOUT.frs=new THREE.Sphere(new THREE.Vector3(),1.7));
+ cam.updateMatrixWorld();M.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);F.setFromProjectionMatrix(M);const c=cam.getWorldPosition(WOUT.cp||(WOUT.cp=new THREE.Vector3()));
+ /* full-height wall boxes only (doors, furniture and low things never hide a window completely) */
+ if(!WOUT.wob||WOUT.wobN!==obs.length){const ds=new Set();try{for(const d of HD)if(d.box)ds.add(d.box)}catch(e){}
+  WOUT.wob=obs.filter(o=>o.x===o.x&&o.z===o.z&&o.x>-900&&!ds.has(o)&&(o.h-(o.y0||0))>2.2&&!o.drw);WOUT.wobN=obs.length;
+  /* three points just inside each opening */
+  WOUT.wsp=WO_SEEN.map(([x,z])=>{const xw=Math.abs(z-Math.round(z/6)*6)>.7&&Math.abs(z)>.7&&Math.abs(z-24)>.7,P=[];
+   if(xw){const inw=woDist(x+.6,z)>0?-1:1;for(const a of[-.5,0,.5])P.push(new THREE.Vector3(x+inw*.4,1.5,z+a))}
+   else{const inw=woDist(x,z+.6)>0?-1:1;for(const a of[-.5,0,.5])P.push(new THREE.Vector3(x+a,1.5,z+inw*.4))}return P})}
+ const D=WOUT.dv||(WOUT.dv=new THREE.Vector3());
+ const los=p=>{D.copy(p).sub(c);const L=D.length();if(L<1e-3)return true;D.divideScalar(L);for(const o of WOUT.wob)if(rayBox(c,D,o)<L)return false;return true};
+ for(let k=0;k<WO_SEEN.length;k++){const [x,z]=WO_SEEN[k],d=Math.hypot(c.x-x,c.z-z);if(d<3.5)return true;if(d>30)continue;S.center.set(x,1.5,z);if(!F.intersectsSphere(S))continue;
+  for(const p of WOUT.wsp[k])if(los(p))return true}return false}
 
 /* ===== collision: no tunnelling through thin walls, no camera inside walls ===== */
 /* move in small steps so a fast frame (or a low frame rate) never carries the body past a wall's middle */
