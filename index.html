@@ -5272,7 +5272,9 @@ function woGlass(){
  console.log("[outdoors] glass panes",n)}
 /* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
    and the opening plastered over with the wall's own inside / outside materials */
-const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[40,15],[-4.3,.53]];
+const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[-4.3,.53]];
+/* windows in inside walls that are closed too: behind the basement stairs, beside the power room, and the two into the east wing */
+const WO_DROP=[[-7,6.05],[.05,5],[40,7],[40,15]];
 function woSeal(){
  const v=new THREE.Vector3(),rc=new THREE.Raycaster(),groups={};let cut=0,kept=0;
  const list=[];scene.traverse(o=>{if(o.isMesh&&o.material&&!Array.isArray(o.material)&&o.material.name=="M_glass_dark")list.push(o)});
@@ -5280,7 +5282,8 @@ function woSeal(){
   for(let t=0;t<n;t+=3){let cx=0,cy=0,cz=0;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);cx+=v.x/3;cy+=v.y/3;cz+=v.z/3}
    /* glass inside the building (office partitions) is not a window to the outside: left alone */
    const exterior=woDist(cx+.6,cz)>0||woDist(cx-.6,cz)>0||woDist(cx,cz+.6)>0||woDist(cx,cz-.6)>0;
-   const ok=!exterior||WO_KEEP.some(([kx,kz])=>Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3);
+   const drop=WO_DROP.some(([kx,kz])=>Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3);
+   const ok=(!exterior&&!drop)||WO_KEEP.some(([kx,kz])=>Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3);
    if(ok){for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j);kept++;continue}
    /* which wall it sits in: the nearest of the building's wall lines */
    const XL=[-10,0,40],ZL=[0,.6,6,18,24],dx=Math.min(...XL.map(L=>Math.abs(cx-L))),dz=Math.min(...ZL.map(L=>Math.abs(cz-L))),xw=dx<dz;
@@ -5309,12 +5312,14 @@ function woSeal(){
     for(let t=0;t<n;t+=3){let inside=true;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);if(!bx.containsPoint(v)){inside=false;break}}
      if(inside)rm++;else for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j)}
     if(rm){g.setIndex(keep);if(!keep.length)o.visible=false}})}
-  const pairs=[[a0-.3,a1+.3],[a1+.3,a1+.8],[a0-.3,a0-.8]];
+  const pairs=[[a0-.3,a1+.3],[a1+.3,a1+.8],[a0-.3,a0-.8],[a0-.08,a1+.08],[a1+.05,a1+.2],[a0-.05,a0-.2]];
   for(const dir of [-1,1]){
    /* scan the wall beside the window from floor to ceiling: bands of one material (tiles, plaster ...) */
    const S=[];for(let y=.25;y<=2.8;y+=.05){for(const [pa1,pa2] of pairs){const hA=cast(dir,pa1,y),hB=hA&&cast(dir,pa2,y);if(hA&&hB&&hA.object.material===hB.object.material){S.push({y,hA,hB,m:hA.object.material});break}}}
    let made=0;
    const bands=[];for(const q of S){const b=bands[bands.length-1];if(b&&b.m===q.m&&q.y-b.last.y<.11){b.last=q;b.list.push(q)}else bands.push({m:q.m,list:[q],last:q})}
+   /* long bands are measured in short pieces (~0.3 m), each with its own mapping: walls made of several meshes with different UV layouts still line up */
+   {const sp=[];for(const b of bands){const L=b.list;if(L.length<=7){sp.push(b);continue}for(let i=0;i<L.length-1;i+=6){const part=L.slice(i,Math.min(L.length,i+7));if(part.length>=2)sp.push({m:b.m,list:part,last:part[part.length-1]})}}bands.length=0;bands.push(...sp)}
    for(const b of bands){const lo=Math.max(y0,b.list[0].y-.025),hi=Math.min(y1,b.last.y+.025);if(hi-lo<.02||b.list.length<2)continue;
     /* affine wall mapping u,v = f(along, y) from four hits at the band's edges */
     const H=[b.list[0].hA,b.list[0].hB,b.last.hA,b.last.hB];const al=hh=>G.xw?hh.point.z:hh.point.x;
