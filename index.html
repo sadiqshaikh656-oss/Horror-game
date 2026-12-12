@@ -4985,13 +4985,14 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
   /* both faces lit the same (normals face up the blade), no dark backs */
   sh.fragmentShader="varying float vGe;\n"+sh.fragmentShader.replace("#include <color_fragment>","#include <color_fragment>\n diffuseColor.rgb*=mix(1.06,.74,vGe*vGe);");
   /* the hospital's room lights hardly reach the grass outside: keep only a little of their direct light (no bright specks through the windows) */
-  sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.35;");
+  sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("#if ( NUM_SPOT_LIGHTS > 0 )","vec3 gPD=reflectedLight.directDiffuse;\n#if ( NUM_SPOT_LIGHTS > 0 )").replace("#if ( NUM_DIR_LIGHTS > 0 )","vec3 gSD=reflectedLight.directDiffuse-gPD;\n#if ( NUM_DIR_LIGHTS > 0 )"))
+   .replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n reflectedLight.directDiffuse=(reflectedLight.directDiffuse-gSD)*.35+gSD*1.25;");
   /* a soft moon sheen along the waxy blades, strongest towards the tips */
   sh.fragmentShader="varying float vGh;\nuniform vec3 jM2;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
    {vec3 gv=normalize(vViewPosition);vec3 gh=normalize(jM2+gv);float gs=pow(max(dot(normal,gh),0.),24.)*.14*vGh;totalEmissiveRadiance+=vec3(.5,.52,.34)*gs;}`);
   sh.uniforms.jM2=JG.U.M;
   if(o.moon)jgMoonFrag(sh,o.moon,.28);if(o.haze)jgHaze(sh)};
- m.customProgramCacheKey=()=>"grs8"+(o.moon||0)+(o.haze?"h":"");return m}
+ m.customProgramCacheKey=()=>"grs9"+(o.moon||0)+(o.haze?"h":"");return m}
 /* o: {x0,x1,z0,z1,dens (blades per m2), ok(x,z), wt(x,z) 0..1 density, hf(x,z) height factor, h:[min,max], par, mat, chunk, seed, near, maxD} */
 function grsField(o){
  const R=sgRnd(o.seed||5),C=o.chunk||6,T=grsBlade(),mat=o.mat||grsMat(o),F={chunks:[],par:o.par,near:o.near||13,maxD:o.maxD||55};let tot=0;
@@ -5272,7 +5273,10 @@ function woBuild(){
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
  {const F=grsField({x0:-52,x1:100,z0:-42,z1:66,dens:low?6:10,bw:.42,h:[.55,.95],par:G,seed:9192,near:8,maxD:low?34:44,emissive:0x060603,moon:.38,y:woH,haze:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>1.5&&d<40},wt:(x,z)=>{const d=woDist(x,z);return d<9?1:Math.max(.2,1-(d-9)/16)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
-  WOUT.grass=F.total}
+  const inZone=(x,z)=>{for(const [kx,kz] of WO_KEEP){if(Math.abs(x-kx)>5.5)continue;if(kz<12){if(z<kz-1.5&&z>kz-10)return true}else if(z>kz+1.5&&z<kz+10)return true}return false};
+  const F2=grsField({x0:-12,x1:42,z0:-11,z1:35,dens:low?8:14,bw:.42,h:[.55,.95],par:G,seed:9193,near:8,maxD:low?30:38,emissive:0x060603,moon:.38,y:woH,haze:1,
+   ok:(x,z)=>woDist(x,z)>1.5&&inZone(x,z),hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
+  WOUT.grass=F.total+F2.total}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
  /* 5. the glass: real, thin and a little dirty (it used to be a painted backdrop) */
@@ -5290,17 +5294,43 @@ function woGlass(){
  try{m.envMap=metalEnv();m.envMapIntensity=.45}catch(e){}
  /* Fresnel: clear looking straight through, a real reflection only at a glancing angle */
  m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <output_fragment>",`{float gfr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),5.);
-   diffuseColor.a=clamp(.012+sampledDiffuseColor.a+gfr*.38,0.,.7);}
-  #include <output_fragment>`)};m.customProgramCacheKey=()=>"glass3";
+   diffuseColor.a=clamp(.012+sampledDiffuseColor.a+gfr*.38+dot(reflectedLight.directSpecular,vec3(.3,.59,.11))*.9,0.,.8);}
+  #include <output_fragment>`).replace("#include <lights_fragment_begin>",THREE.ShaderChunk.lights_fragment_begin.replace("#if ( NUM_SPOT_LIGHTS > 0 )","vec3 gPS=reflectedLight.directSpecular;\n#if ( NUM_SPOT_LIGHTS > 0 )"))
+   .replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n reflectedLight.directSpecular-=gPS;reflectedLight.directDiffuse*=0.;reflectedLight.indirectDiffuse*=.25;")};m.customProgramCacheKey=()=>"glass4";
  /* the slight green-grey of thick float glass: a multiply layer behind the surface tints (and darkens a touch) what is seen through it */
  const tint=new THREE.MeshBasicMaterial({color:0xd6e3df,transparent:true,depthWrite:false,blending:THREE.MultiplyBlending,premultipliedAlpha:false,side:THREE.DoubleSide,toneMapped:false,fog:false});
  m.name="M_glass_real";WOUT.glass=m;let n=0;
  try{woSeal()}catch(e){console.error("[outdoors] seal",e)}
  const tl=[];scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;if(o.material.name=="M_glass_dark"){o.material=m;o.castShadow=false;o.renderOrder=2;n++;tl.push(o)}});
  for(const o of tl){const t=new THREE.Mesh(o.geometry,tint);t.renderOrder=1;t.name="glass_tint";o.add(t)}
+ try{woFrames(tl)}catch(e){console.error("[outdoors] frames",e)}
  console.log("[outdoors] glass panes",n)}
 /* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
    and the opening plastered over with the wall's own inside / outside materials */
+/* the kept windows get a proper glazing: brushed-aluminium beads over the glass edge, a black rubber gasket line
+   on both faces (the pane sits IN the frame, no gap), and a lever handle on the middle mullion */
+function woFrames(tl){
+ const alu=new THREE.MeshStandardMaterial({color:0xa9afb4,metalness:.85,roughness:.34});try{alu.envMap=metalEnv();alu.envMapIntensity=.9}catch(e){}
+ const rub=new THREE.MeshStandardMaterial({color:0x0c0d0e,roughness:.85,metalness:0});
+ /* the model's own frame: brushed metal instead of flat grey */
+ scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.name=="M_aluminum"&&!o.material.userData.wf){const mm=o.material;mm.userData.wf=1;mm.metalness=.8;mm.roughness=Math.max(.32,Math.min(.45,mm.roughness));try{mm.envMap=mm.envMap||metalEnv();mm.envMapIntensity=.85}catch(e){}mm.needsUpdate=true}});
+ const G=new THREE.Group;G.name="window_frames";scene.add(G);const v=new THREE.Vector3();let nw=0;
+ for(const [kx,kz] of WO_KEEP){const mn=new THREE.Vector3(1e9,1e9,1e9),mx=new THREE.Vector3(-1e9,-1e9,-1e9);
+  for(const o of tl){o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count;
+   for(let t=0;t<n;t+=3){let cx=0,cz=0;const P=[];for(let j=0;j<3;j++){const q=new THREE.Vector3().fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);P.push(q);cx+=q.x/3;cz+=q.z/3}
+    if(Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3)for(const q of P){mn.min(q);mx.max(q)}}}
+  if(mn.x>1e8)continue;const xw=(mx.x-mn.x)<(mx.z-mn.z),c=xw?(mn.x+mx.x)/2:(mn.z+mx.z)/2,a0=xw?mn.z:mn.x,a1=xw?mx.z:mx.x,y0=mn.y,y1=mx.y;
+  const ins=xw?(woDist(c+.6,(a0+a1)/2)>0?-1:1):(woDist((a0+a1)/2,c+.6)>0?-1:1);
+  const B=(b0,b1,h0,h1,d0,d1,m)=>{const dd0=Math.min(d0,d1),dd1=Math.max(d0,d1);const me=new THREE.Mesh(new THREE.BoxGeometry(xw?dd1-dd0:b1-b0,h1-h0,xw?b1-b0:dd1-dd0),m);
+   me.position.set(xw?c+(dd0+dd1)/2:(b0+b1)/2,(h0+h1)/2,xw?(b0+b1)/2:c+(dd0+dd1)/2);me.castShadow=false;me.receiveShadow=true;G.add(me)};
+  const ring=(e0,e1,d0,d1,m)=>{B(a0+e0,a1-e0,y1-e1,y1-e0,d0,d1,m);B(a0+e0,a1-e0,y0+e0,y0+e1,d0,d1,m);B(a0+e0,a0+e1,y0+e1,y1-e1,d0,d1,m);B(a1-e1,a1-e0,y0+e1,y1-e1,d0,d1,m)};
+  /* inside: aluminium bead over the edge, then the black gasket line; outside: gasket line */
+  ring(0,.03,ins*.004,ins*.024,alu);ring(.03,.04,ins*.002,ins*.011,rub);ring(0,.014,-ins*.002,-ins*.011,rub);
+  /* middle mullion (the pane is in two halves): gasket both sides + bead, and the lever handle */
+  const am=(a0+a1)/2;B(am-.03,am+.03,y0+.03,y1-.03,ins*.004,ins*.024,alu);B(am-.04,am-.03,y0+.04,y1-.04,ins*.002,ins*.011,rub);B(am+.03,am+.04,y0+.04,y1-.04,ins*.002,ins*.011,rub);
+  const hy=(y0+y1)/2;B(am-.017,am+.017,hy-.05,hy+.05,ins*.024,ins*.034,alu);B(am-.009,am+.009,hy-.095,hy+.012,ins*.034,ins*.05,alu);
+  nw++}
+ console.log("[outdoors] window frames "+nw)}
 const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[-4.3,.53]];
 /* windows in inside walls that are closed too: behind the basement stairs, beside the power room, and the two into the east wing */
 const WO_DROP=[[-7,6.05],[.05,5],[40,7],[40,15]];
