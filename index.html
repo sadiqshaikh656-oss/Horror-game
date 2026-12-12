@@ -1622,7 +1622,7 @@ function qOutBuild(){
  /* blade grass (GRS): dense and tall in the clearing and along the path, kept off the path, the entrance and the building */
  {QST.grassU={value:0};
   const free2=(x,z)=>free(x,z,1.35)&&!(x>outer-4.2&&Math.abs(z-dz)<3.6)&&!inBuilding(x,z,.9);
-  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?16:37,bw:.78,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x050a05,ok:free2,
+  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?10:22,bw:.7,h:[.34,.82],par:O,seed:7701,near:14,maxD:58,emissive:0x060603,ok:free2,
    wt:(x,z)=>{const pz=Math.abs(z-dz);return pz<16&&x>outer-36?1:.55},hf:(x,z)=>{const pz=Math.abs(z-dz);return pz<2.6?.5+pz*.12:1}});
   QST.grassN=F.total}
  if(props.stones&&props.stones.length){const per=lowEnd?3:5;for(const st of props.stones){const g=[];for(let i=0;i<600&&g.length<per;i++){const near=g.length<per*.6,x=near?outer-2-R()*34:outer+1-R()*55,z=near?dz+(R()<.5?-1:1)*(1.7+R()*9):dz-26+R()*52;if(!free(x,z,1.4))continue;g.push({x,z,s:2+R()*2.6,r:R()*6.28,t:R()*.3})}
@@ -4938,7 +4938,7 @@ for(let i=0;i<8;i++)GRS.I.value.push(new THREE.Vector4(0,0,0,0));
 /* one tuft: 3 blades from one root, fanned out with different heights and arches; each blade has 4 rows of
    left / midrib / right vertices and a pointed tip, so it can fold along its midrib. gB = (angle, height, extra arch, root offset) */
 function grsBlade(){if(grsBlade.g)return grsBlade.g;const SEG=4,P=[],N=[],I=[],B=[];
- const BL=[[0,1,0,.0],[2.2,.82,.22,.035],[4.1,.66,.32,.04]];
+ const BL=[[0,1,0,.0],[1.26,.9,.08,.03],[2.5,.8,.12,.035],[3.8,.95,.06,.03],[5.0,.74,.15,.04]];
  for(const b of BL){const o=P.length/3;
   for(let i=0;i<SEG;i++){const t=i/SEG,w=.5*Math.pow(1-t,.6);P.push(-w,t,0,0,t,0,w,t,0);for(let k=0;k<3;k++){N.push(0,1,0);B.push(...b)}}P.push(0,1,0);N.push(0,1,0);B.push(...b);
   for(let i=0;i<SEG-1;i++){const q=o+i*3,n=q+3;I.push(q,q+1,n,q+1,n+1,n,q+1,q+2,n+1,q+2,n+2,n+1)}const q=o+(SEG-1)*3,T=o+SEG*3;I.push(q,q+1,T,q+1,q+2,T)}
@@ -4971,12 +4971,12 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
    #ifdef USE_COLOR
    /* colour: big soft patches (lush / olive / dry), per-blade variation, dark roots, wind waves brighten the tips */
    float gp=gVn(root*.07)*.65+gVn(root*.23+7.)*.35;
-   vec3 gtip=mix(vec3(.13,.31,.07),vec3(.27,.35,.12),smoothstep(.35,.7,gp));gtip=mix(gtip,vec3(.40,.38,.18),smoothstep(.68,.9,gp)*.8);
-   gtip=mix(gtip,gtip*vec3(.8,1.08,.85),iVar.z);gtip=mix(gtip,vec3(.10,.30,.07),step(.78,fract(iVar.w*7.13)));
-   gtip*=(.9+fract(iVar.z+gB.x*.37)*.4)*(1.+gust*.14*hN);gtip=mix(gtip,vec3(.42,.40,.2),step(.9,fract(iVar.w*13.7))*smoothstep(.55,1.,hN)*.8);
-   vColor=mix(vec3(.018,.042,.012),gtip,smoothstep(0.,.75,pow(hN,.75)));
+   vec3 gtip=mix(vec3(.31,.33,.035),vec3(.49,.47,.05),smoothstep(.35,.7,gp));gtip=mix(gtip,vec3(.56,.48,.1),smoothstep(.68,.9,gp)*.6);
+   gtip=mix(gtip,gtip*vec3(.8,1.08,.85),iVar.z);gtip=mix(gtip,vec3(.27,.31,.03),step(.78,fract(iVar.w*7.13)));
+   gtip*=(.9+fract(iVar.z+gB.x*.37)*.4)*(1.+gust*.14*hN);gtip=mix(gtip,vec3(.40,.36,.14),step(.9,fract(iVar.w*13.7))*smoothstep(.55,1.,hN)*.8);
+   vColor=mix(vec3(.10,.06,.018),mix(vec3(.16,.14,.035),gtip,smoothstep(.14,.5,hN)),smoothstep(0.,.25,hN));
    /* far blades calm down towards the dark turf colour: no glittering specks at a distance */
-   vColor=mix(vColor,vec3(.04,.075,.03),smoothstep(3.5,20.,camD)*.82);
+   vColor=mix(vColor,vec3(.10,.095,.02),smoothstep(3.5,20.,camD)*.82);
    vGh=hN;
    #endif`)
    .replace("#include <beginnormal_vertex>","vec3 objectNormal=gN;")
@@ -4988,10 +4988,10 @@ function grsMat(o){o=o||{};const m=new THREE.MeshLambertMaterial({side:THREE.Dou
   sh.fragmentShader=sh.fragmentShader.replace("#include <lights_fragment_end>","#include <lights_fragment_end>\n reflectedLight.directDiffuse*=.35;");
   /* a soft moon sheen along the waxy blades, strongest towards the tips */
   sh.fragmentShader="varying float vGh;\nuniform vec3 jM2;\n"+sh.fragmentShader.replace("#include <emissivemap_fragment>",`#include <emissivemap_fragment>
-   {vec3 gv=normalize(vViewPosition);vec3 gh=normalize(jM2+gv);float gs=pow(max(dot(normal,gh),0.),24.)*.07*vGh;totalEmissiveRadiance+=vec3(.35,.5,.45)*gs;}`);
+   {vec3 gv=normalize(vViewPosition);vec3 gh=normalize(jM2+gv);float gs=pow(max(dot(normal,gh),0.),24.)*.07*vGh;totalEmissiveRadiance+=vec3(.5,.52,.3)*gs;}`);
   sh.uniforms.jM2=JG.U.M;
   if(o.moon)jgMoonFrag(sh,o.moon,.28);if(o.haze)jgHaze(sh)};
- m.customProgramCacheKey=()=>"grs6"+(o.moon||0)+(o.haze?"h":"");return m}
+ m.customProgramCacheKey=()=>"grs7"+(o.moon||0)+(o.haze?"h":"");return m}
 /* o: {x0,x1,z0,z1,dens (blades per m2), ok(x,z), wt(x,z) 0..1 density, hf(x,z) height factor, h:[min,max], par, mat, chunk, seed, near, maxD} */
 function grsField(o){
  const R=sgRnd(o.seed||5),C=o.chunk||6,T=grsBlade(),mat=o.mat||grsMat(o),F={chunks:[],par:o.par,near:o.near||13,maxD:o.maxD||55};let tot=0;
@@ -5003,7 +5003,7 @@ function grsField(o){
    if(CL.length&&R()<.72){const c=CL[(R()*CL.length)|0];ca=R()*6.2832;cr=Math.abs((R()+R()+R()-1.5))*.11;x=c[0]+Math.cos(ca)*cr;z=c[1]+Math.sin(ca)*cr}
    if(o.ok&&!o.ok(x,z))continue;if(o.wt&&R()>o.wt(x,z))continue;
    const hf=o.hf?o.hf(x,z):1,h=(o.h[0]+(o.h[1]-o.h[0])*Math.pow(R(),1.25))*hf;
-   P.push(x,z,ca!=null?ca-1.5708+(R()-.5)*.5:R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),ca!=null?.12+cr*2.6+R()*.15:(R()-.25)*.45,R(),R())}
+   P.push(x,z,ca!=null?ca-1.5708+(R()-.5)*.5:R()*6.2832,h);Y.push(o.y?o.y(x,z):0);V.push((o.bw||1)*(.011+R()*.015),ca!=null?.05+cr*1.5+R()*.08:(R()-.25)*.3,R(),R())}
   if(!P.length)continue;
   const g=new THREE.InstancedBufferGeometry();g.index=T.index;g.setAttribute("position",T.attributes.position);g.setAttribute("normal",T.attributes.normal);g.setAttribute("gB",T.attributes.gB);
   g.setAttribute("iPos",new THREE.InstancedBufferAttribute(new Float32Array(P),4));g.setAttribute("iVar",new THREE.InstancedBufferAttribute(new Float32Array(V),4));g.setAttribute("iY",new THREE.InstancedBufferAttribute(new Float32Array(Y),1));
@@ -5270,7 +5270,7 @@ function woBuild(){
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
   jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
- {const F=grsField({x0:-34,x1:82,z0:-24,z1:48,dens:low?10:18,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.3,y:woH,haze:1,clump:1,
+ {const F=grsField({x0:-34,x1:82,z0:-24,z1:48,dens:low?6:11,bw:.7,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x060603,moon:.38,y:woH,haze:1,clump:1,
    ok:(x,z)=>{const d=woDist(x,z);return d>1.1&&d<22},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.3,1-(d-7)/15)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
