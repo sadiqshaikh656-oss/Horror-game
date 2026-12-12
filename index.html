@@ -1622,7 +1622,7 @@ function qOutBuild(){
  /* blade grass (GRS): dense and tall in the clearing and along the path, kept off the path, the entrance and the building */
  {QST.grassU={value:0};
   const free2=(x,z)=>free(x,z,1.35)&&!(x>outer-4.2&&Math.abs(z-dz)<3.6)&&!inBuilding(x,z,.9);
-  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?5:12,bw:.42,h:[.6,1.15],par:O,seed:7701,near:14,maxD:58,emissive:0x060603,ok:free2,
+  const F=grsField({x0:outer-66,x1:outer+4,z0:dz-36,z1:dz+36,dens:lowEnd?7:15,bw:.42,h:[.45,.85],par:O,seed:7701,near:14,maxD:58,emissive:0x060603,ok:free2,
    wt:(x,z)=>{const pz=Math.abs(z-dz);return pz<16&&x>outer-36?1:.55},hf:(x,z)=>{const pz=Math.abs(z-dz);return pz<2.6?.5+pz*.12:1}});
   QST.grassN=F.total}
  if(props.stones&&props.stones.length){const per=lowEnd?3:5;for(const st of props.stones){const g=[];for(let i=0;i<600&&g.length<per;i++){const near=g.length<per*.6,x=near?outer-2-R()*34:outer+1-R()*55,z=near?dz+(R()<.5?-1:1)*(1.7+R()*9):dz-26+R()*52;if(!free(x,z,1.4))continue;g.push({x,z,s:2+R()*2.6,r:R()*6.28,t:R()*.3})}
@@ -5044,7 +5044,7 @@ function woH(x,z){const d=woDist(x,z);if(d<1.5)return 0;const r=Math.min(1,(d-1.
  return h}
 /* distant mountain ranges all round the horizon: a dark nearer range and a hazier, higher one behind it (night silhouettes, faint moonlit crests) */
 function jgMountains(par,cx,cz){const G=new THREE.Group;G.name="mountains";
- const L=[{R:210,h0:18,h1:50,f:2.6,s:3,col:[.004,.006,.011],top:[.011,.016,.026]},{R:330,h0:40,h1:95,f:1.7,s:9,col:[.010,.015,.026],top:[.019,.026,.04]}];
+ const L=[{R:210,h0:40,h1:105,f:2.6,s:3,col:[.006,.009,.015],top:[.022,.03,.048]},{R:330,h0:85,h1:185,f:1.7,s:9,col:[.013,.019,.032],top:[.034,.045,.068]}];
  for(const l of L.slice().reverse()){const N=360,P=[],C=[],I=[];
   for(let i=0;i<=N;i++){const a=i/N*6.2832,ca=Math.cos(a),sa=Math.sin(a);
    const n=jgFbm(ca*l.f+l.s,sa*l.f+l.s*2),rd=1-Math.abs(jgNoise(ca*l.f*2.4+l.s,sa*l.f*2.4)*2-1);
@@ -5270,8 +5270,8 @@ function woBuild(){
   for(const p of L){p.y=woH(p.x,p.z)-.1;p.s=jgHeight(p.m,R);p.r=R()*6.283;p.lx=(R()-.5)*.05;p.lz=(R()-.5)*.05}
   jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
- {const F=grsField({x0:-34,x1:82,z0:-24,z1:48,dens:low?4:7,bw:.42,h:[1.0,1.6],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x060603,moon:.38,y:woH,haze:1,
-   ok:(x,z)=>{const d=woDist(x,z);return d>1.1&&d<22},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.3,1-(d-7)/15)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
+ {const F=grsField({x0:-52,x1:100,z0:-42,z1:66,dens:low?6:10,bw:.42,h:[.55,.95],par:G,seed:9192,near:8,maxD:low?34:44,emissive:0x060603,moon:.38,y:woH,haze:1,
+   ok:(x,z)=>{const d=woDist(x,z);return d>1.5&&d<40},wt:(x,z)=>{const d=woDist(x,z);return d<9?1:Math.max(.2,1-(d-9)/16)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
@@ -5279,19 +5279,25 @@ function woBuild(){
  woGlass();
  console.log("[outdoors] trees "+WOUT.trees+" grass "+WOUT.grass)}
 function woGlass(){
- /* clean float glass: only a few very faint smudges and a dusty bottom edge, no painted streaks */
- const dirt=qCanvasTex(512,512,(x,w,h)=>{const Rr=sgRnd(57);x.fillStyle="#ffffff";x.fillRect(0,0,w,h);
-  for(let i=0;i<14;i++){const cx=Rr()*w,cy=Rr()*h,r=30+Rr()*80,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(200,200,195,.18)");g.addColorStop(1,"rgba(200,200,195,0)");x.fillStyle=g;x.fillRect(0,0,w,h)}
-  const gb=x.createLinearGradient(0,h*.82,0,h);gb.addColorStop(0,"rgba(190,185,175,0)");gb.addColorStop(1,"rgba(190,185,175,.35)");x.fillStyle=gb;x.fillRect(0,h*.82,w,h*.18)},1);
- const m=new THREE.MeshStandardMaterial({color:0xc4d4d2,map:dirt,transparent:true,opacity:.07,roughness:.04,metalness:0,depthWrite:false,side:THREE.DoubleSide});
- try{m.envMap=metalEnv();m.envMapIntensity=1}catch(e){}
- /* Fresnel: almost invisible looking straight through, mirror-like at a glancing angle (like real glass) */
- m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <output_fragment>",`{float gfr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),5.);float gL=1.-sampledDiffuseColor.r;
-   diffuseColor.a=clamp(.025+gL*.8+gfr*.3,0.,.6);}
-  #include <output_fragment>`)};m.customProgramCacheKey=()=>"glass2";
+ /* clear float glass: transparent map = what sits ON the glass (a faint diagonal sheen, fine dust, light grime at the bottom edge) */
+ const dirt=qCanvasTex(512,512,(x,w,h)=>{const Rr=sgRnd(57);x.clearRect(0,0,w,h);
+  for(let i=0;i<3;i++){const x0=w*(.1+Rr()*.8),bw=30+Rr()*70,g=x.createLinearGradient(x0-bw,0,x0+bw,0);g.addColorStop(0,"rgba(235,242,245,0)");g.addColorStop(.5,"rgba(235,242,245,"+(.035+Rr()*.03)+")");g.addColorStop(1,"rgba(235,242,245,0)");
+   x.save();x.translate(x0,h/2);x.rotate(-.5);x.translate(-x0,-h/2);x.fillStyle=g;x.fillRect(x0-bw,-h,bw*2,h*3);x.restore()}
+  for(let i=0;i<900;i++){x.fillStyle="rgba(210,205,195,"+(.05+Rr()*.12)+")";const r=.4+Rr()*1.2;x.fillRect(Rr()*w,Rr()*h,r,r)}
+  for(let i=0;i<6;i++){const cx=Rr()*w,cy=h*(.3+Rr()*.6),r=18+Rr()*30,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(220,220,215,.035)");g.addColorStop(1,"rgba(220,220,215,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+  const gb=x.createLinearGradient(0,h*.9,0,h);gb.addColorStop(0,"rgba(120,110,95,0)");gb.addColorStop(1,"rgba(120,110,95,.22)");x.fillStyle=gb;x.fillRect(0,h*.9,w,h*.1)},1);
+ const m=new THREE.MeshStandardMaterial({color:0xffffff,map:dirt,transparent:true,opacity:1,roughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
+ try{m.envMap=metalEnv();m.envMapIntensity=.45}catch(e){}
+ /* Fresnel: clear looking straight through, a real reflection only at a glancing angle */
+ m.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace("#include <output_fragment>",`{float gfr=pow(1.-abs(dot(normalize(vNormal),normalize(vViewPosition))),5.);
+   diffuseColor.a=clamp(.012+sampledDiffuseColor.a+gfr*.38,0.,.7);}
+  #include <output_fragment>`)};m.customProgramCacheKey=()=>"glass3";
+ /* the slight green-grey of thick float glass: a multiply layer behind the surface tints (and darkens a touch) what is seen through it */
+ const tint=new THREE.MeshBasicMaterial({color:0xd6e3df,transparent:true,depthWrite:false,blending:THREE.MultiplyBlending,premultipliedAlpha:false,side:THREE.DoubleSide,toneMapped:false,fog:false});
  m.name="M_glass_real";WOUT.glass=m;let n=0;
  try{woSeal()}catch(e){console.error("[outdoors] seal",e)}
- scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;if(o.material.name=="M_glass_dark"){o.material=m;o.castShadow=false;o.renderOrder=2;n++}});
+ const tl=[];scene.traverse(o=>{if(!o.isMesh||!o.material||Array.isArray(o.material))return;if(o.material.name=="M_glass_dark"){o.material=m;o.castShadow=false;o.renderOrder=2;n++;tl.push(o)}});
+ for(const o of tl){const t=new THREE.Mesh(o.geometry,tint);t.renderOrder=1;t.name="glass_tint";o.add(t)}
  console.log("[outdoors] glass panes",n)}
 /* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
    and the opening plastered over with the wall's own inside / outside materials */
