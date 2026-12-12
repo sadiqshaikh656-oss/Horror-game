@@ -4767,20 +4767,63 @@ function pwrCage(){
   const p=new THREE.Mesh(new THREE.PlaneGeometry(X-face,Hh),mesh);p.position.set((face+X)/2,Hh/2,z);G.add(p)}
  G.add(bar(face,X,Hh-.03,Hh+.02,z0,z1));
  {const p=new THREE.Mesh(new THREE.PlaneGeometry(X-face,z1-z0),mesh);p.rotation.x=Math.PI/2;p.position.set((face+X)/2,Hh,dz);G.add(p)}
- /* the gate, hinged on the left post */
+ /* the gate: welded round-tube frame on three barrel hinges */
  const gate=new THREE.Group;gate.position.set(X,0,z0);G.add(gate);PWR.gate=gate;
- const W=z1-z0;
- gate.add(bar(-.025,.025,0,Hh,0,.05));gate.add(bar(-.025,.025,0,Hh,W-.05,W));gate.add(bar(-.025,.025,Hh-.05,Hh,0,W));gate.add(bar(-.025,.025,0,.05,0,W));gate.add(bar(-.02,.02,Hh/2-.02,Hh/2+.02,0,W));
- {const p=new THREE.Mesh(new THREE.PlaneGeometry(W,Hh),mesh);p.rotation.y=Math.PI/2;p.position.set(0,Hh/2,W/2);gate.add(p)}
- /* latch box + the danger sign */
- {const lb=bar(.0,.07,1.05,1.25,W-.16,W-.04);gate.add(lb);
-  const s=new THREE.Mesh(new THREE.PlaneGeometry(.3,.38),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7,side:THREE.DoubleSide}));s.rotation.y=Math.PI/2;s.position.set(.035,1.62,W/2);gate.add(s)}
- /* live cables: from a junction box over the door, down the hinge post and across the gate */
- const cb=new THREE.MeshStandardMaterial({color:0x111214,roughness:.4});
- const jb=bar(face,face+.2,Hh+.1,Hh+.42,dz-1.6,dz-1.25);G.add(jb);
- const c1=[new THREE.Vector3(face+.1,Hh+.1,dz-1.42),new THREE.Vector3(X-.02,Hh-.08,z0+.04),new THREE.Vector3(X+.03,1.9,z0+.06),new THREE.Vector3(X+.04,1.2,z0+.9),new THREE.Vector3(X+.04,.6,z1-.4),new THREE.Vector3(X+.03,.3,z1-.06)];
- const c2=[new THREE.Vector3(face+.14,Hh+.1,dz-1.38),new THREE.Vector3(X-.03,Hh-.12,z0+.08),new THREE.Vector3(X+.035,2.2,z0+.5),new THREE.Vector3(X+.04,2.0,z1-.6),new THREE.Vector3(X+.03,1.45,z1-.08)];
- PWR.wires=[];for(const pts of[c1,c2]){const cv=new THREE.CatmullRomCurve3(pts);const m=new THREE.Mesh(new THREE.TubeGeometry(cv,40,.011,6),cb);G.add(m);PWR.wires.push(cv)}
+ const W=z1-z0,V=(x,y,z)=>new THREE.Vector3(x,y,z),_up=V(0,1,0);
+ const tube=(par,a,b,r,m)=>{const d=b.clone().sub(a),L=d.length();const c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,12),m||st);c.position.copy(a).addScaledVector(d,.5);c.quaternion.setFromUnitVectors(_up,d.normalize());c.castShadow=true;par.add(c);return c};
+ const box=(par,sx,sy,sz,x,y,z,m)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),m||st);b.position.set(x,y,z);b.castShadow=true;par.add(b);return b};
+ const r=.021,gi=.035;
+ tube(gate,V(0,.05,gi),V(0,Hh-.05,gi),r);tube(gate,V(0,.05,W-gi),V(0,Hh-.05,W-gi),r);
+ tube(gate,V(0,Hh-.05,gi),V(0,Hh-.05,W-gi),r);tube(gate,V(0,.07,gi),V(0,.07,W-gi),r);
+ tube(gate,V(0,Hh*.5,gi),V(0,Hh*.5,W-gi),r*.8);
+ tube(gate,V(0,.09,W-gi-.02),V(0,Hh*.5-.03,gi+.02),r*.7);tube(gate,V(0,Hh*.5+.03,W-gi-.02),V(0,Hh-.07,gi+.02),r*.7);
+ {const p=new THREE.Mesh(new THREE.PlaneGeometry(W-gi*2,Hh-.12),mesh);p.rotation.y=Math.PI/2;p.position.set(0,Hh/2,W/2);gate.add(p)}
+ /* fixed corner posts the gate closes against */
+ const rp=.026;tube(G,V(X,0,z0-.045),V(X,Hh,z0-.045),rp);tube(G,V(X,0,z1+.03),V(X,Hh,z1+.03),rp);
+ for(const zz of[z0-.045,z1+.03])box(G,.12,.012,.12,X,.006,zz);
+ /* barrel hinges: one knuckle on the post, one on the gate, a pin through both */
+ for(const y of[.32,Hh*.5,Hh-.32]){
+  const k1=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.075,12),st);k1.position.set(X,y-.04,z0-.006);G.add(k1);
+  const k2=new THREE.Mesh(new THREE.CylinderGeometry(.017,.017,.075,12),st);k2.position.set(0,y+.04,-.006);gate.add(k2);
+  box(G,.012,.07,.04,X,y-.04,z0-.028);box(gate,.012,.07,.04,0,y+.04,.018);
+  const pin=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.2,8),st);pin.position.set(X,y,z0-.006);G.add(pin)}
+ /* wall brackets bolted into the wall */
+ const bolt=new THREE.MeshStandardMaterial({color:0x3e4346,metalness:.85,roughness:.35});
+ for(const zz of[z0,z1])for(const y of[.25,1.25,2.25]){box(G,.06,.09,.07,face+.03,y,zz);
+  for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.009,.009,.012,6),bolt);h.rotation.z=Math.PI/2;h.position.set(face+.066,y+s*.025,zz);G.add(h)}}
+ /* hasp + padlock on the free end, the danger sign */
+ {box(gate,.012,.16,.05,.02,1.18,W-gi);box(G,.012,.05,.03,X+.02,1.2,z1+.02);
+  const brass=new THREE.MeshStandardMaterial({color:0x7a6630,metalness:.8,roughness:.4});
+  box(gate,.03,.06,.05,.05,1.1,W-.01,brass);
+  const sh=new THREE.Mesh(new THREE.TorusGeometry(.017,.004,6,14,Math.PI),st);sh.rotation.y=Math.PI/2;sh.position.set(.05,1.13,W-.01);gate.add(sh);
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(.3,.38),new THREE.MeshStandardMaterial({map:pwrDanger(),roughness:.7,side:THREE.DoubleSide}));s.rotation.y=Math.PI/2;s.position.set(.03,1.62,W/2);gate.add(s)}
+ /* ONE live cable: from the power room board, along the walls, into a junction box over the cage,
+    then across the cage top and onto the gate's outer face */
+ const cb=new THREE.MeshStandardMaterial({color:0x121315,roughness:.55,metalness:.05});
+ let zs=6.07;for(const b of obs)if(Math.abs(b.z-6)<.35&&b.hz<.3&&b.x-b.hx<-8.6&&b.x+b.hx>-8.2&&b.y0==null){zs=b.z+b.hz;break}
+ const cy=2.8,cx=face+.022,px=PWR.R.x0+.022,jz=z0-.2;
+ const path=(pts,rad)=>{const cp=new THREE.CurvePath();let cur=pts[0].clone();
+  for(let i=1;i<pts.length-1;i++){const a=pts[i-1],c=pts[i],b=pts[i+1];const di=c.clone().sub(a).normalize(),dO=b.clone().sub(c).normalize();
+   const rr=Math.min(rad,c.distanceTo(a)/2,c.distanceTo(b)/2);const p1=c.clone().addScaledVector(di,-rr),p2=c.clone().addScaledVector(dO,rr);
+   cp.add(new THREE.LineCurve3(cur,p1));cp.add(new THREE.QuadraticBezierCurve3(p1,c.clone(),p2));cur=p2}
+  cp.add(new THREE.LineCurve3(cur,pts[pts.length-1].clone()));return cp};
+ const run=path([V(PWR.R.x0+.07,2.62,3.2),V(px,2.72,3.4),V(px,cy,3.6),V(px,cy,zs+.022),V(cx,cy,zs+.022),V(cx,cy,jz-.12),V(cx,Hh+.26,jz)],.12);
+ {const L=run.getLength();G.add(new THREE.Mesh(new THREE.TubeGeometry(run,Math.ceil(L*14),.013,6),cb));
+  /* saddle clips every 60 cm */
+  const n=Math.floor(L/.6),cm=new THREE.InstancedMesh(new THREE.BoxGeometry(.034,.034,.016),bolt,n),q=new THREE.Quaternion(),m4=new THREE.Matrix4(),zA=V(0,0,1);
+  for(let i=0;i<n;i++){const t=(i+.5)/n,p=run.getPointAt(t),tg=run.getTangentAt(t);q.setFromUnitVectors(zA,tg);m4.compose(p,q,V(1,1,1));cm.setMatrixAt(i,m4)}G.add(cm);
+  /* sleeves where it passes through the walls */
+  const sl=(x,y,z,ax)=>{const s=new THREE.Mesh(new THREE.CylinderGeometry(.024,.024,.05,10),bolt);s.position.set(x,y,z);if(ax=="z")s.rotation.x=Math.PI/2;G.add(s)};
+  for(const zz of[EXR.z0-.09,EXR.z0+.09])sl(cx,cy,zz,"z");for(const zz of[zs+.01,PWR.R.z1-.01])sl(px,cy,zz,"z")}
+ /* junction box on the wall beside the cage top */
+ {const jb=box(G,.14,.3,.24,face+.07,Hh+.26,jz);const lid=box(G,.006,.27,.21,face+.143,Hh+.26,jz,bolt);
+  const g=new THREE.Mesh(new THREE.CylinderGeometry(.02,.02,.04,10),bolt);g.position.set(face+.1,Hh+.1,jz);G.add(g)}
+ /* drop: out of the box, along the cage top edge, a slack loop, into a clamp on the gate's outer face */
+ const drop=new THREE.CatmullRomCurve3([V(face+.1,Hh+.09,jz),V(face+.16,Hh+.035,z0-.055),V((face+X)/2,Hh+.03,z0-.06),V(X-.08,Hh+.03,z0-.06),V(X+.03,Hh-.12,z0-.07),V(X+.065,Hh-.5,z0+.02),V(X+.05,Hh-.42,z0+.16)]);
+ G.add(new THREE.Mesh(new THREE.TubeGeometry(drop,60,.013,6),cb));
+ {const ins=new THREE.MeshStandardMaterial({color:0x2a2b2d,roughness:.5});box(gate,.04,.075,.06,.035,Hh-.42,.2,ins);
+  for(const s of[-1,1]){const h=new THREE.Mesh(new THREE.CylinderGeometry(.007,.007,.01,6),bolt);h.rotation.z=Math.PI/2;h.position.set(.058,Hh-.42+s*.022,.2);gate.add(h)}}
+ PWR.wires=[drop];
  /* sparks + a cold blue light */
  const sm=new THREE.SpriteMaterial({map:pwrSparkTex(),color:0xbfdcff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
  for(let i=0;i<5;i++){const s=new THREE.Sprite(sm.clone());s.visible=false;s.scale.set(.25,.25,1);G.add(s);PWR.spk.push({s,t:0})}
@@ -4870,7 +4913,7 @@ function pwrStep(dt){
  if(live&&play&&!P.dead&&P.pos.y>-1&&Math.abs(P.pos.z-PWR.cz)<1.4&&P.pos.x<PWR.cx+.42&&P.pos.x>PWR.cx-1)pwrShock();
  if(live&&PWR.wires&&dc<16){
   PWR.crT-=dt;let flash=0;
-  for(const p of PWR.spk){p.t-=dt;if(p.t<=0&&Math.random()<dt*2.2){const cv=PWR.wires[Math.random()*2|0];p.s.position.copy(cv.getPoint(.25+Math.random()*.75));p.t=.05+Math.random()*.12;p.s.scale.setScalar(.12+Math.random()*.25);p.s.material.rotation=Math.random()*6;
+  for(const p of PWR.spk){p.t-=dt;if(p.t<=0&&Math.random()<dt*2.2){const cv=PWR.wires[Math.random()*PWR.wires.length|0];p.s.position.copy(cv.getPoint(.35+Math.random()*.65));p.t=.05+Math.random()*.12;p.s.scale.setScalar(.12+Math.random()*.25);p.s.material.rotation=Math.random()*6;
     if(PWR.crT<=0){PWR.crT=.12;pwrNoise(clamp(.22*(1-dc/12),0,.22),.12+Math.random()*.1,2000+Math.random()*2500,.6)}}
    p.s.visible=p.t>0;if(p.t>0)flash=1}
   if(PWR.L)PWR.L.intensity=flash?1.6+Math.random()*1.2:.25+Math.sin(T*50)*.05}
@@ -5248,7 +5291,7 @@ function woBuild(){
   jgPlantModels(L,G,1,p=>p.far?8+sec(p):side(p.x,p.z));WOUT.trees=L.length}
  /* 3. grass: fewer but taller, wider blades in tufts, packed where the windows look (near the walls); the ground under and beyond is painted as short grass so gaps never show */
  {const F=grsField({x0:-34,x1:82,z0:-24,z1:48,dens:low?10:18,bw:.85,h:[.7,1.3],par:G,seed:9192,near:8,maxD:low?22:28,emissive:0x040804,moon:.3,y:woH,haze:1,clump:1,
-   ok:(x,z)=>{const d=woDist(x,z);return d>.3&&d<22},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.3,1-(d-7)/15)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
+   ok:(x,z)=>{const d=woDist(x,z);return d>1.1&&d<22},wt:(x,z)=>{const d=woDist(x,z);return d<7?1:Math.max(.3,1-(d-7)/15)},hf:(x,z)=>Math.min(1.1,.8+woDist(x,z)*.04)});
   WOUT.grass=F.total}
  /* night sky over it (the sky is only ever seen through the windows; the escape scene saves and restores these) */
  try{skyU.sun.value.set(.25,-.5,.8).normalize();skyU.hor.value.setHex(0x1d2c44);skyU.mid.value.setHex(0x0e192b);skyU.top.value.setHex(0x050a14)}catch(e){}
@@ -5313,31 +5356,52 @@ function woSeal(){
      if(inside)rm++;else for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j)}
     if(rm){g.setIndex(keep);if(!keep.length)o.visible=false}})}
   const pairs=[[a0-.3,a1+.3],[a1+.3,a1+.8],[a0-.3,a0-.8],[a0-.08,a1+.08],[a1+.05,a1+.2],[a0-.05,a0-.2]];
+  /* only meshes near this stretch of wall are ray-tested (fast) */
+  const cand=[];{const E=5.5,bx=new THREE.Box3(G.xw?new THREE.Vector3(wall-.5,-.2,a0-E):new THREE.Vector3(a0-E,-.2,wall-.5),G.xw?new THREE.Vector3(wall+.5,3.6,a1+E):new THREE.Vector3(a1+E,3.6,wall+.5)),ob=new THREE.Box3();
+   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isSprite||o.name=="sealed_window"||!o.material||Array.isArray(o.material)||o.material===WOUT.glass)return;ob.setFromObject(o);if(ob.intersectsBox(bx))cand.push(o)})}
+  const cast2=(dir,al,y)=>{const o=G.xw?new THREE.Vector3(wall+dir*1.2,y,al):new THREE.Vector3(al,y,wall+dir*1.2),d=G.xw?new THREE.Vector3(-dir,0,0):new THREE.Vector3(0,0,-dir);
+   rc.set(o,d);rc.far=1.6;rc.camera=cam;let hs=[];try{hs=rc.intersectObjects(cand,false)}catch(e){}
+   hs=hs.filter(h=>h.object.material.name!="M_glass_dark"&&h.uv&&((G.xw?h.point.x:h.point.z)-wall)*dir>-.02&&((G.xw?h.point.x:h.point.z)-wall)*dir<.12&&grsVis(h.object));
+   return hs.length?hs[0]:null};
   for(const dir of [-1,1]){
-   /* scan the wall beside the window from floor to ceiling: bands of one material (tiles, plaster ...) */
-   const S=[];for(let y=.25;y<=2.8;y+=.05){for(const [pa1,pa2] of pairs){const hA=cast(dir,pa1,y),hB=hA&&cast(dir,pa2,y);if(hA&&hB&&hA.object.material===hB.object.material){S.push({y,hA,hB,m:hA.object.material});break}}}
+   /* scan the wall beside the window from floor to ceiling: bands of one material (skirting, tiles, plaster ...) */
+   const S=[];for(let y=.05;y<=3.3;y+=.05){for(const [pa1,pa2] of pairs){const hA=cast2(dir,pa1,y),hB=hA&&cast2(dir,pa2,y);if(hA&&hB&&hA.object.material===hB.object.material){S.push({y,hA,hB,m:hA.object.material});break}}}
    let made=0;
    const bands=[];for(const q of S){const b=bands[bands.length-1];if(b&&b.m===q.m&&q.y-b.last.y<.11){b.last=q;b.list.push(q)}else bands.push({m:q.m,list:[q],last:q})}
-   /* long bands are measured in short pieces (~0.3 m), each with its own mapping: walls made of several meshes with different UV layouts still line up */
-   {const sp=[];for(const b of bands){const L=b.list;if(L.length<=7){sp.push(b);continue}for(let i=0;i<L.length-1;i+=6){const part=L.slice(i,Math.min(L.length,i+7));if(part.length>=2)sp.push({m:b.m,list:part,last:part[part.length-1]})}}bands.length=0;bands.push(...sp)}
-   for(const b of bands){const lo=Math.max(y0,b.list[0].y-.025),hi=Math.min(y1,b.last.y+.025);if(hi-lo<.02||b.list.length<2)continue;
-    /* affine wall mapping u,v = f(along, y) from four hits at the band's edges */
-    const H=[b.list[0].hA,b.list[0].hB,b.last.hA,b.last.hB];const al=hh=>G.xw?hh.point.z:hh.point.x;
-    const fit=k=>{/* least squares for k(al,y)=p0+p1*al+p2*y */const M=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0];
-     for(const hh of H){const f=[1,al(hh),hh.point.y],t=hh.uv[k];for(let i=0;i<3;i++){r[i]+=f[i]*t;for(let j=0;j<3;j++)M[i][j]+=f[i]*f[j]}}
-     const m=new THREE.Matrix3().set(M[0][0],M[0][1],M[0][2],M[1][0],M[1][1],M[1][2],M[2][0],M[2][1],M[2][2]);if(Math.abs(m.determinant())<1e-9){/* flat in y: use two rows only */return null}
-     m.invert();const e=m.elements;const pr=[e[0]*r[0]+e[3]*r[1]+e[6]*r[2],e[1]*r[0]+e[4]*r[1]+e[7]*r[2],e[2]*r[0]+e[5]*r[1]+e[8]*r[2]];return (A,Y)=>pr[0]+pr[1]*A+pr[2]*Y};
+   const al=hh=>G.xw?hh.point.z:hh.point.x,sc=hh=>G.xw?hh.point.x:hh.point.z;
+   for(const b of bands){if(b.list.length<2)continue;const lo=b.list[0].y-.025,hi=b.last.y+.025;
+    /* one planar mapping for the whole band, fitted on the wall mesh most of its hits landed on */
+    const cnt=new Map();for(const q of b.list)for(const hh of[q.hA,q.hB])cnt.set(hh.object,(cnt.get(hh.object)||0)+1);
+    let ref=null,best=0;for(const [o,c] of cnt)if(c>best){best=c;ref=o}
+    const H=[];for(const q of b.list)for(const hh of[q.hA,q.hB])if(hh.object===ref)H.push(hh);
+    const surf=H.reduce((s2,hh)=>s2+sc(hh),0)/H.length;
+    const key=(G.xw?"x":"z")+wall+"|"+dir+"|"+b.m.uuid+"|"+surf.toFixed(2);
     let fu,fv;
-    if(b.last.y-b.list[0].y<.16){/* thin band (a trim strip): u runs along the wall, v is constant */
-     const h0=b.list[0],A0=al(h0.hA),A1=al(h0.hB),u0=h0.hA.uv.x,u1=h0.hB.uv.x,vv=H.reduce((s3,hh)=>s3+hh.uv.y,0)/4;
-     fu=(A)=>u0+(u1-u0)*(A-A0)/((A1-A0)||1);fv=()=>vv}
-    else{fu=fit("x");fv=fit("y")}if(!fu||!fv)continue;
-    const surf=H.reduce((s2,hh)=>s2+(G.xw?hh.point.x:hh.point.z),0)/4+dir*.004;
-    const P=[],U=[];for(const [A,Y] of [[a0,lo],[a1,lo],[a1,hi],[a0,hi]]){if(G.xw)P.push(surf,Y,A);else P.push(A,Y,surf);U.push(fu(A,Y),fv(A,Y))}
+    if(WOUT.sealMap&&WOUT.sealMap[key]){[fu,fv]=WOUT.sealMap[key]}
+    else{
+     const fit=k=>{const M=[[0,0,0],[0,0,0],[0,0,0]],r=[0,0,0];
+      for(const hh of H){const f=[1,al(hh),hh.point.y],t=hh.uv[k];for(let i=0;i<3;i++){r[i]+=f[i]*t;for(let j=0;j<3;j++)M[i][j]+=f[i]*f[j]}}
+      const m=new THREE.Matrix3().set(M[0][0],M[0][1],M[0][2],M[1][0],M[1][1],M[1][2],M[2][0],M[2][1],M[2][2]);if(Math.abs(m.determinant())<1e-9)return null;
+      m.invert();const e=m.elements;const pr=[e[0]*r[0]+e[3]*r[1]+e[6]*r[2],e[1]*r[0]+e[4]*r[1]+e[7]*r[2],e[2]*r[0]+e[5]*r[1]+e[8]*r[2]];return (A,Y)=>pr[0]+pr[1]*A+pr[2]*Y};
+     if(b.last.y-b.list[0].y<.16){/* thin band (a trim strip): u runs along the wall, v is constant */
+      const h0=b.list[0],A0=al(h0.hA),A1=al(h0.hB),u0=h0.hA.uv.x,u1=h0.hB.uv.x,vv=H.reduce((s3,hh)=>s3+hh.uv.y,0)/H.length;
+      fu=(A)=>u0+(u1-u0)*(A-A0)/((A1-A0)||1);fv=()=>vv}
+     else{fu=fit("x");fv=fit("y")}if(!fu||!fv)continue;
+     (WOUT.sealMap=WOUT.sealMap||{})[key]=[fu,fv]}
+    /* stretch the sheet along the wall to where this surface really ends (corner, door, another material) */
+    const same=(A,Y)=>{const hh=cast2(dir,A,Y);return !!hh&&hh.object.material===b.m&&Math.abs(sc(hh)-surf)<.03};
+    const reach=(start,sg)=>{let last=start,miss=0;for(let A=start+sg*.15;Math.abs(A-start)<5;A+=sg*.15){
+      let ok=true;for(const Y of[lo+.03,(lo+hi)/2,hi-.03])if(!same(A,Y)){ok=false;break}
+      if(ok){last=A;miss=0}else{miss+=.15;if(miss>.46)break}}
+     /* refine the end between the last hit and the next miss */
+     let g0=last,g1=last+sg*.15;for(let i=0;i<5;i++){const m=(g0+g1)/2;let ok=true;for(const Y of[lo+.03,(lo+hi)/2,hi-.03])if(!same(m,Y)){ok=false;break}if(ok)g0=m;else g1=m}return g0};
+    const e0=Math.min(a0,reach(a0,-1)),e1=Math.max(a1,reach(a1,1));
+    const dep=surf+dir*(.004+(WOUT.sealN=(WOUT.sealN||0)+1)%7*.0006);
+    const P=[],U=[];for(const [A,Y] of [[e0,lo],[e1,lo],[e1,hi],[e0,hi]]){if(G.xw)P.push(dep,Y,A);else P.push(A,Y,dep);U.push(fu(A,Y),fv(A,Y))}
     const g=new THREE.BufferGeometry();g.setAttribute("position",new THREE.Float32BufferAttribute(P,3));g.setAttribute("uv",new THREE.Float32BufferAttribute(U,2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
     const nx=G.xw?dir:0,nz=G.xw?0:dir;const nm=g.attributes.normal;if((G.xw?nm.getX(0):nm.getZ(0))*dir<0)g.setIndex([0,2,1,0,3,2]);
     for(let i=0;i<4;i++)nm.setXYZ(i,nx,0,nz);
-    const pm=new THREE.Mesh(g,b.m);pm.name="sealed_window";pm.receiveShadow=true;scene.add(pm);np++;made++}
+    const pm=new THREE.Mesh(g,b.m);pm.name="sealed_window";pm.receiveShadow=ref.receiveShadow;pm.castShadow=false;scene.add(pm);np++;made++}
    /* fallback: a plain sheet of whatever wall material is nearest */
    if(!made){const hh=cast(dir,ca,2.5)||cast(dir,a1+.3,1.5)||cast(dir,a0-.3,1.5);if(!hh)(WOUT.sealMiss=WOUT.sealMiss||[]).push([G.xw?'x':'z',wall,+ca.toFixed(2),dir===out?'out':'in']);if(hh){const pg=new THREE.PlaneGeometry(w,h);const pm=new THREE.Mesh(pg,hh.object.material);
     pm.position.set(G.xw?(hh.point.x+dir*.004):ca,1.5,G.xw?ca:(hh.point.z+dir*.004));pm.rotation.y=G.xw?(dir>0?Math.PI/2:-Math.PI/2):(dir>0?0:Math.PI);pm.name="sealed_window";scene.add(pm);np++}}}}
