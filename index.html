@@ -5307,28 +5307,61 @@ function woGlass(){
  console.log("[outdoors] glass panes",n)}
 /* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
    and the opening plastered over with the wall's own inside / outside materials */
-/* the kept windows get a proper glazing: brushed-aluminium beads over the glass edge, a black rubber gasket line
-   on both faces (the pane sits IN the frame, no gap), and a lever handle on the middle mullion */
+/* the kept windows get real frames: the old flat frame is taken out and replaced by bevelled, mitred profiles
+   (a lining through the wall, an architrave round the opening inside, two sliding sashes with a meeting stile,
+   a rubber glazing seal, a sill board and a lever handle) */
 function woFrames(tl){
- const alu=new THREE.MeshStandardMaterial({color:0xa9afb4,metalness:.85,roughness:.34});try{alu.envMap=metalEnv();alu.envMapIntensity=.9}catch(e){}
+ const pvc=new THREE.MeshStandardMaterial({color:0xd3d5d2,roughness:.42,metalness:0});try{pvc.envMap=metalEnv();pvc.envMapIntensity=.25}catch(e){}
  const rub=new THREE.MeshStandardMaterial({color:0x0c0d0e,roughness:.85,metalness:0});
- /* the model's own frame: brushed metal instead of flat grey */
- scene.traverse(o=>{if(o.isMesh&&o.material&&o.material.name=="M_aluminum"&&!o.material.userData.wf){const mm=o.material;mm.userData.wf=1;mm.metalness=.8;mm.roughness=Math.max(.32,Math.min(.45,mm.roughness));try{mm.envMap=mm.envMap||metalEnv();mm.envMapIntensity=.85}catch(e){}mm.needsUpdate=true}});
- const G=new THREE.Group;G.name="window_frames";scene.add(G);const v=new THREE.Vector3();let nw=0;
+ const met=new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:.3,metalness:.9});try{met.envMap=metalEnv();met.envMapIntensity=.9}catch(e){}
+ const G=new THREE.Group;G.name="window_frames";scene.add(G);let nw=0;
+ const rr=(sh,x0,y0,x1,y1,r)=>{sh.moveTo(x0+r,y0);sh.lineTo(x1-r,y0);sh.quadraticCurveTo(x1,y0,x1,y0+r);sh.lineTo(x1,y1-r);sh.quadraticCurveTo(x1,y1,x1-r,y1);sh.lineTo(x0+r,y1);sh.quadraticCurveTo(x0,y1,x0,y1-r);sh.lineTo(x0,y0+r);sh.quadraticCurveTo(x0,y0,x0+r,y0);return sh};
+ const rc=new THREE.Raycaster();
  for(const [kx,kz] of WO_KEEP){const mn=new THREE.Vector3(1e9,1e9,1e9),mx=new THREE.Vector3(-1e9,-1e9,-1e9);
   for(const o of tl){o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count;
    for(let t=0;t<n;t+=3){let cx=0,cz=0;const P=[];for(let j=0;j<3;j++){const q=new THREE.Vector3().fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);P.push(q);cx+=q.x/3;cz+=q.z/3}
     if(Math.abs(cx-kx)<1.3&&Math.abs(cz-kz)<1.3)for(const q of P){mn.min(q);mx.max(q)}}}
-  if(mn.x>1e8)continue;const xw=(mx.x-mn.x)<(mx.z-mn.z),c=xw?(mn.x+mx.x)/2:(mn.z+mx.z)/2,a0=xw?mn.z:mn.x,a1=xw?mx.z:mx.x,y0=mn.y,y1=mx.y;
-  const ins=xw?(woDist(c+.6,(a0+a1)/2)>0?-1:1):(woDist((a0+a1)/2,c+.6)>0?-1:1);
-  const B=(b0,b1,h0,h1,d0,d1,m)=>{const dd0=Math.min(d0,d1),dd1=Math.max(d0,d1);const me=new THREE.Mesh(new THREE.BoxGeometry(xw?dd1-dd0:b1-b0,h1-h0,xw?b1-b0:dd1-dd0),m);
-   me.position.set(xw?c+(dd0+dd1)/2:(b0+b1)/2,(h0+h1)/2,xw?(b0+b1)/2:c+(dd0+dd1)/2);me.castShadow=false;me.receiveShadow=true;G.add(me)};
-  const ring=(e0,e1,d0,d1,m)=>{B(a0+e0,a1-e0,y1-e1,y1-e0,d0,d1,m);B(a0+e0,a1-e0,y0+e0,y0+e1,d0,d1,m);B(a0+e0,a0+e1,y0+e1,y1-e1,d0,d1,m);B(a1-e1,a1-e0,y0+e1,y1-e1,d0,d1,m)};
-  /* inside: aluminium bead over the edge, then the black gasket line; outside: gasket line */
-  ring(0,.03,ins*.004,ins*.024,alu);ring(.03,.04,ins*.002,ins*.011,rub);ring(0,.014,-ins*.002,-ins*.011,rub);
-  /* middle mullion (the pane is in two halves): gasket both sides + bead, and the lever handle */
-  const am=(a0+a1)/2;B(am-.03,am+.03,y0+.03,y1-.03,ins*.004,ins*.024,alu);B(am-.04,am-.03,y0+.04,y1-.04,ins*.002,ins*.011,rub);B(am+.03,am+.04,y0+.04,y1-.04,ins*.002,ins*.011,rub);
-  const hy=(y0+y1)/2;B(am-.017,am+.017,hy-.05,hy+.05,ins*.024,ins*.034,alu);B(am-.009,am+.009,hy-.095,hy+.012,ins*.034,ins*.05,alu);
+  if(mn.x>1e8)continue;const xw=(mx.x-mn.x)<(mx.z-mn.z),c=xw?(mn.x+mx.x)/2:(mn.z+mx.z)/2,a0=xw?mn.z:mn.x,a1=xw?mx.z:mx.x,y0=mn.y,y1=mx.y,am=(a0+a1)/2;
+  const ins=xw?(woDist(c+.6,am)>0?-1:1):(woDist(am,c+.6)>0?-1:1);
+  /* wall faces either side of the opening */
+  const face=(dir)=>{let best=null;for(const [al,yy] of [[a0-.35,(y0+y1)/2],[a1+.35,(y0+y1)/2],[am,y1+.35]]){const o=xw?new THREE.Vector3(c+dir*1.2,yy,al):new THREE.Vector3(al,yy,c+dir*1.2),d=xw?new THREE.Vector3(-dir,0,0):new THREE.Vector3(0,0,-dir);
+    rc.set(o,d);rc.far=1.25;rc.camera=cam;let hs=[];try{hs=rc.intersectObjects(scene.children,true)}catch(e){}
+    const h=hs.find(h=>h.object.isMesh&&!h.object.isSprite&&!h.object.isInstancedMesh&&grsVis(h.object)&&h.object.material!==WOUT.glass&&h.object.name!="glass_tint");
+    if(h){const dd=((xw?h.point.x:h.point.z)-c)*dir;if(dd>.02&&dd<.6)best=best==null?dd:Math.min(best,dd)}}return best};
+  const di=face(ins)||.12,de=face(-ins)||.12;
+  /* take the old frame, sill and mullion out (small triangles wholly inside the opening's box) */
+  {const v=new THREE.Vector3(),bx=new THREE.Box3(xw?new THREE.Vector3(c-.32,y0-.16,a0-.14):new THREE.Vector3(a0-.14,y0-.16,c-.32),xw?new THREE.Vector3(c+.32,y1+.13,a1+.14):new THREE.Vector3(a1+.14,y1+.13,c+.32));
+   scene.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||o.isSkinnedMesh||o.isSprite||!o.geometry||!o.geometry.attributes.position||o.material===WOUT.glass||o.name=="glass_tint"||o.name=="sealed_window"||G===o.parent)return;
+    const ob=new THREE.Box3().setFromObject(o);if(!ob.intersectsBox(bx))return;o.updateMatrixWorld();const g=o.geometry,pa=g.attributes.position,ix=g.index,n=ix?ix.count:pa.count,keep=[];let rm=0;
+    for(let t=0;t<n;t+=3){let inside=true;for(let j=0;j<3;j++){v.fromBufferAttribute(pa,ix?ix.getX(t+j):t+j).applyMatrix4(o.matrixWorld);if(!bx.containsPoint(v)){inside=false;break}}
+     if(inside)rm++;else for(let j=0;j<3;j++)keep.push(ix?ix.getX(t+j):t+j)}
+    if(rm){if(!g.index){const nn=pa.count;g.setIndex([...Array(nn).keys()]);}g.setIndex(keep);if(!keep.length)o.visible=false}})}
+  /* local frame: x = along the wall, y = up, z = into the room */
+  const ns=xw?-1:1,along=xw?new THREE.Vector3(0,0,1):new THREE.Vector3(1,0,0),nrm=xw?new THREE.Vector3(-1,0,0):new THREE.Vector3(0,0,1);
+  const M=new THREE.Matrix4().makeBasis(along,new THREE.Vector3(0,1,0),nrm);M.setPosition(xw?c:0,0,xw?0:c);
+  /* slab: rounded outline with holes, from depth dA to dB (metres INTO the room from the glass plane, negative = outwards) */
+  const slab=(ox0,oy0,ox1,oy1,holes,dA,dB,bv,m,r)=>{const b=Math.min(bv,(Math.abs(dB-dA))/2.2);const sh=rr(new THREE.Shape(),ox0+b,oy0+b,ox1-b,oy1-b,r||.006);
+   for(const [hx0,hy0,hx1,hy1] of holes){const h=new THREE.Path();h.moveTo(hx0-b,hy0-b);h.lineTo(hx0-b,hy1+b);h.lineTo(hx1+b,hy1+b);h.lineTo(hx1+b,hy0-b);h.lineTo(hx0-b,hy0-b);sh.holes.push(h)}
+   const z0=Math.min(dA,dB)*ins*ns,z1=Math.max(dA,dB)*ins*ns,lo=Math.min(z0,z1),hi=Math.max(z0,z1);
+   const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.001,hi-lo-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(0,0,lo+b);g.applyMatrix4(M);
+   const me=new THREE.Mesh(g,m);me.receiveShadow=true;G.add(me);return me};
+  const W=.06;
+  /* lining through the wall (the reveal) and the architrave round it on the room side */
+  slab(a0-W,y0-W,a1+W,y1+W,[[a0-.005,y0-.005,a1+.005,y1+.005]],-de+.004,di+.004,0,pvc);
+  slab(a0-W-.075,y0-W-.075,a1+W+.075,y1+W+.075,[[a0-W+.004,y0-W+.004,a1+W-.004,y1+W-.004]],di-.004,di+.022,.007,pvc,.004);
+  /* two sliding sashes, the left one on the room side, overlapping at the meeting stile */
+  const S=.055;
+  slab(a0-.02,y0-.02,am+.025,y1+.02,[[a0+S-.02,y0+S-.02,am+.025-S,y1+.02-S]],.012,.058,.008,pvc);
+  slab(am-.025,y0-.02,a1+.02,y1+.02,[[am-.025+S,y0+S-.02,a1+.02-S,y1+.02-S]],-.028,.012,.008,pvc);
+  /* black glazing seal where each pane meets its sash */
+  for(const [h0,h1,d0,d1] of [[a0+S-.02,am+.025-S,.012,.016],[am-.025+S,a1+.02-S,.0,.004]]){
+   slab(h0-.006,y0+S-.02-.006,h1+.006,y1+.02-S+.006,[[h0,y0+S-.02,h1,y1+.02-S]],d0,d1+.003,0,rub)}
+  /* sill board inside, a slim drip sill outside */
+  slab(a0-W-.11,y0-W-.035,a1+W+.11,y0-W+.002,[],di+.004,di+.075,.008,pvc,.008);
+  slab(a0-W-.04,y0-W-.03,a1+W+.04,y0-W+.002,[],-de-.05,-de+.006,.006,pvc,.004);
+  /* lever handle on the meeting stile (room side) */
+  {const hy=(y0+y1)/2,hx=am-.002;slab(hx-.016,hy-.045,hx+.016,hy+.045,[],.058,.068,.003,met,.008);
+   slab(hx-.008,hy-.1,hx+.008,hy+.01,[],.068,.084,.004,met,.006)}
   nw++}
  console.log("[outdoors] window frames "+nw)}
 const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[-4.3,.53]];
