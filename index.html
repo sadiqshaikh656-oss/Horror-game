@@ -5289,6 +5289,8 @@ function woGlass(){
    x.save();x.translate(x0,h/2);x.rotate(-.5);x.translate(-x0,-h/2);x.fillStyle=g;x.fillRect(x0-bw,-h,bw*2,h*3);x.restore()}
   for(let i=0;i<900;i++){x.fillStyle="rgba(210,205,195,"+(.05+Rr()*.12)+")";const r=.4+Rr()*1.2;x.fillRect(Rr()*w,Rr()*h,r,r)}
   for(let i=0;i<6;i++){const cx=Rr()*w,cy=h*(.3+Rr()*.6),r=18+Rr()*30,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(220,220,215,.035)");g.addColorStop(1,"rgba(220,220,215,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+  for(let i=0;i<160;i++){let px=Rr()*w,py=Rr()*h*.4;x.strokeStyle="rgba(200,200,190,"+(.025+Rr()*.05)+")";x.lineWidth=.6+Rr()*1.6;x.beginPath();x.moveTo(px,py);const L=h*(.15+Rr()*.6);for(let k=0;k<8;k++){px+=(Rr()-.5)*3;py+=L/8;x.lineTo(px,py)}x.stroke()}
+  for(let i=0;i<220;i++){x.fillStyle="rgba(200,198,188,"+(.05+Rr()*.1)+")";x.beginPath();x.arc(Rr()*w,Rr()*h,.8+Rr()*2.2,0,6.283);x.fill()}
   const gb=x.createLinearGradient(0,h*.9,0,h);gb.addColorStop(0,"rgba(120,110,95,0)");gb.addColorStop(1,"rgba(120,110,95,.22)");x.fillStyle=gb;x.fillRect(0,h*.9,w,h*.1)},1);
  const m=new THREE.MeshStandardMaterial({color:0xffffff,map:dirt,transparent:true,opacity:1,roughness:.05,metalness:0,depthWrite:false,side:THREE.DoubleSide});
  try{m.envMap=metalEnv();m.envMapIntensity=.45}catch(e){}
@@ -5307,11 +5309,28 @@ function woGlass(){
  console.log("[outdoors] glass panes",n)}
 /* only 7 windows stay (the rest, the one beside the basement stairs included, are bricked up): the glass of a closed window is cut out
    and the opening plastered over with the wall's own inside / outside materials */
+/* old painted aluminium: grey-white paint, chipped to rust in spots, grime in the corners, fine scratches */
+function woRustTex(){if(WOUT.rtex)return WOUT.rtex;const t=qCanvasTex(512,512,(x,w,h)=>{const R=sgRnd(808);x.fillStyle="#b3b7b5";x.fillRect(0,0,w,h);
+  for(let i=0;i<40;i++){const cx=R()*w,cy=R()*h,r=20+R()*70,g=x.createRadialGradient(cx,cy,0,cx,cy,r);g.addColorStop(0,"rgba(90,88,78,"+(.08+R()*.14)+")");g.addColorStop(1,"rgba(90,88,78,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+  for(let i=0;i<90;i++){const cx=R()*w,cy=R()*h,n=4+R()*5|0,r=2+Math.pow(R(),1.8)*9;
+   x.fillStyle="rgba(128,131,130,.9)";x.beginPath();for(let k=0;k<n;k++){const a=k/n*6.283,rr=r*(.6+R()*.7);x.lineTo(cx+Math.cos(a)*rr*1.4,cy+Math.sin(a)*rr)}x.closePath();x.fill();
+   if(R()<.45){const g=x.createRadialGradient(cx,cy,0,cx,cy,r*1.6);g.addColorStop(0,"rgba(122,96,66,.55)");g.addColorStop(1,"rgba(122,96,66,0)");x.fillStyle=g;x.fillRect(cx-r*2,cy-r*2,r*4,r*4)}}
+  for(let i=0;i<120;i++){x.strokeStyle="rgba(70,62,55,"+(.15+R()*.3)+")";x.lineWidth=.6+R();x.beginPath();const sx=R()*w,sy=R()*h;x.moveTo(sx,sy);x.lineTo(sx+(R()-.5)*40,sy+(R()-.5)*10);x.stroke()}
+  for(let i=0;i<40;i++){const sx=R()*w;x.strokeStyle="rgba(112,94,72,"+(.06+R()*.1)+")";x.lineWidth=1+R()*2;x.beginPath();x.moveTo(sx,R()*h);x.lineTo(sx+(R()-.5)*4,R()*h);x.stroke()}
+  const d=x.getImageData(0,0,w,h),a=d.data;for(let i=0;i<a.length;i+=4){const n=(R()-.5)*18;a[i]+=n;a[i+1]+=n;a[i+2]+=n}x.putImageData(d,0,0)},1);
+ t.repeat.set(2.2,2.2);return WOUT.rtex=t}
+/* weathered concrete for the sill */
+function woConcTex(){if(WOUT.ctex)return WOUT.ctex;const t=qCanvasTex(512,256,(x,w,h)=>{const R=sgRnd(909);x.fillStyle="#8f918a";x.fillRect(0,0,w,h);
+  for(let i=0;i<60;i++){const cx=R()*w,cy=R()*h,r=10+R()*60,g=x.createRadialGradient(cx,cy,0,cx,cy,r),k=R()<.6;g.addColorStop(0,k?"rgba(60,62,55,.25)":"rgba(185,185,175,.2)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(cx-r,cy-r,r*2,r*2)}
+  for(let i=0;i<3000;i++){const g=R()*120+60|0;x.fillStyle="rgba("+g+","+g+","+(g-6)+","+(.25+R()*.4)+")";x.fillRect(R()*w,R()*h,1+R()*2,1+R()*2)}
+  for(let i=0;i<14;i++){x.strokeStyle="rgba(45,45,40,.35)";x.lineWidth=.8;x.beginPath();let px=R()*w,py=R()*h;x.moveTo(px,py);for(let k=0;k<6;k++){px+=(R()-.5)*30;py+=(R()-.5)*12;x.lineTo(px,py)}x.stroke()}},1);
+ t.repeat.set(1.4,2.8);return WOUT.ctex=t}
 /* the kept windows get real frames: the old flat frame is taken out and replaced by bevelled, mitred profiles
    (a lining through the wall, an architrave round the opening inside, two sliding sashes with a meeting stile,
    a rubber glazing seal, a sill board and a lever handle) */
 function woFrames(tl){
- const pvc=new THREE.MeshStandardMaterial({color:0xd3d5d2,roughness:.42,metalness:0});try{pvc.envMap=metalEnv();pvc.envMapIntensity=.25}catch(e){}
+ const pvc=new THREE.MeshStandardMaterial({map:woRustTex(),color:0xcfd1cf,roughness:.62,metalness:.3});try{pvc.envMap=metalEnv();pvc.envMapIntensity=.35}catch(e){}
+ const conc=new THREE.MeshStandardMaterial({map:woConcTex(),color:0xb8b8b0,roughness:.95,metalness:0});
  const rub=new THREE.MeshStandardMaterial({color:0x0c0d0e,roughness:.85,metalness:0});
  const met=new THREE.MeshStandardMaterial({color:0xb8bcc0,roughness:.3,metalness:.9});try{met.envMap=metalEnv();met.envMapIntensity=.9}catch(e){}
  const G=new THREE.Group;G.name="window_frames";scene.add(G);let nw=0;
@@ -5345,23 +5364,23 @@ function woFrames(tl){
    const z0=Math.min(dA,dB)*ins*ns,z1=Math.max(dA,dB)*ins*ns,lo=Math.min(z0,z1),hi=Math.max(z0,z1);
    const g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.001,hi-lo-2*b),bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(0,0,lo+b);g.applyMatrix4(M);
    const me=new THREE.Mesh(g,m);me.receiveShadow=true;G.add(me);return me};
-  const W=.06;
-  /* lining through the wall (the reveal) and the architrave round it on the room side */
-  slab(a0-W,y0-W,a1+W,y1+W,[[a0-.005,y0-.005,a1+.005,y1+.005]],-de+.004,di+.004,0,pvc);
-  slab(a0-W-.075,y0-W-.075,a1+W+.075,y1+W+.075,[[a0-W+.004,y0-W+.004,a1+W-.004,y1+W-.004]],di-.004,di+.022,.007,pvc,.004);
+  const W=.07;
+  /* the outer frame, set into the wall a little back from the room face (the plaster reveal shows around it) */
+  slab(a0-W,y0-W,a1+W,y1+W,[[a0-.005,y0-.005,a1+.005,y1+.005]],-.05,Math.max(.07,di-.035),.004,pvc,.002);
   /* two sliding sashes, the left one on the room side, overlapping at the meeting stile */
-  const S=.055;
-  slab(a0-.02,y0-.02,am+.025,y1+.02,[[a0+S-.02,y0+S-.02,am+.025-S,y1+.02-S]],.012,.058,.008,pvc);
-  slab(am-.025,y0-.02,a1+.02,y1+.02,[[am-.025+S,y0+S-.02,a1+.02-S,y1+.02-S]],-.028,.012,.008,pvc);
+  const S=.05;
+  slab(a0-.02,y0-.02,am+.025,y1+.02,[[a0+S-.02,y0+S-.02,am+.025-S,y1+.02-S]],.012,.05,.003,pvc,.002);
+  slab(am-.025,y0-.02,a1+.02,y1+.02,[[am-.025+S,y0+S-.02,a1+.02-S,y1+.02-S]],-.026,.012,.003,pvc,.002);
   /* black glazing seal where each pane meets its sash */
   for(const [h0,h1,d0,d1] of [[a0+S-.02,am+.025-S,.012,.016],[am-.025+S,a1+.02-S,.0,.004]]){
    slab(h0-.006,y0+S-.02-.006,h1+.006,y1+.02-S+.006,[[h0,y0+S-.02,h1,y1+.02-S]],d0,d1+.003,0,rub)}
   /* sill board inside, a slim drip sill outside */
-  slab(a0-W-.11,y0-W-.035,a1+W+.11,y0-W+.002,[],di+.004,di+.075,.008,pvc,.008);
-  slab(a0-W-.04,y0-W-.03,a1+W+.04,y0-W+.002,[],-de-.05,-de+.006,.006,pvc,.004);
+  slab(a0-W-.12,y0-W-.06,a1+W+.12,y0-W+.004,[],-.03,di+.065,.01,conc,.01);
+  slab(a0-W-.05,y0-W-.04,a1+W+.05,y0-W+.002,[],-de-.06,-de+.006,.006,conc,.004);
   /* lever handle on the meeting stile (room side) */
-  {const hy=(y0+y1)/2,hx=am-.002;slab(hx-.016,hy-.045,hx+.016,hy+.045,[],.058,.068,.003,met,.008);
-   slab(hx-.008,hy-.1,hx+.008,hy+.01,[],.068,.084,.004,met,.006)}
+  /* recessed finger pull on the meeting stile */
+  {const hy=(y0+y1)/2,hx=am-.0;slab(hx-.012,hy-.042,hx+.012,hy+.042,[],.05,.056,.002,met,.008);
+   slab(hx-.006,hy-.03,hx+.006,hy+.03,[],.053,.058,0,rub,.005)}
   nw++}
  console.log("[outdoors] window frames "+nw)}
 const WO_KEEP=[[9,0],[27,0],[5,24],[17,24],[35,24],[-4.3,.53]];
