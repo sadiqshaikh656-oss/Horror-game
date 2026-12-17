@@ -6187,9 +6187,16 @@ function survMake(){
  const beam=new THREE.Mesh(survBeamGeo(),new THREE.MeshBasicMaterial({color:0xffe9c8,alphaMap:survBeamTex(),transparent:true,opacity:.11,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));beam.position.z=.12;beam.frustumCulled=false;tor.add(beam);
  const sp=new THREE.SpotLight(0xfff1d6,0,22,.36,.6,1.6);sp.position.z=.13;tor.add(sp);const tg=new THREE.Object3D;tg.position.z=3;tor.add(tg);sp.target=tg;
  g.add(tor);
+ /* soft contact shadow under the feet so he stands on the floor instead of hovering over it */
+ {const sh=new THREE.Mesh(new THREE.PlaneGeometry(.95,.95),new THREE.MeshBasicMaterial({map:survBlobTex(),color:0x000000,transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));sh.rotation.x=-Math.PI/2;sh.position.y=.012;sh.renderOrder=1;g.add(sh)}
  const c={beam,boy:true,surv:true,g,root,B,A,mx,tor,sp,glow,lensM,face:0,k:0,pit:0,upd(dt,v,R){survPose(c,dt,v,R)}};
+ /* bind pose: where the feet touch the ground (the clips lift the pelvis, so the body is re-grounded every frame) */
+ /* start already standing in the idle pose (never a T-pose flash while the weights ramp up) */
+ for(const k of["idle_body",A.rest_arm?"rest_arm":"idle_arm"])if(A[k]){A[k].w=1;A[k].a.setEffectiveWeight(1)}
+ g.updateMatrixWorld(true);c.foot0=survFootLow(c);c.hq0=B.head?B.head.quaternion.clone():null;
  g.visible=false;return c}
 const _sv=new THREE.Vector3(),_sv2=new THREE.Vector3(),_sq=new THREE.Quaternion(),_sE=new THREE.Euler(0,0,0,"YXZ");
+function survFootLow(c){let m=null;for(const n of["foot_l","foot_r","ball_l","ball_r"]){const b=c.B[n];if(!b)continue;b.getWorldPosition(_sv2);const y=_sv2.y-c.g.position.y;if(m==null||y<m)m=y}return m}
 function survPose(c,dt,v,R){
  const cr=!!R.cr,gait=cr?"crouch":v<.3?"idle":v>3.1?"run":"walk";
  const want=R.fl?1:0;c.k+=(want-c.k)*Math.min(1,dt*(want?4.5:3.5));const k=c.k;
@@ -6203,7 +6210,11 @@ function survPose(c,dt,v,R){
  /* gait speed follows the real ground speed so the feet do not slide */
  const ts=gait=="run"?clamp(v/4.6,.75,1.4):gait=="walk"?clamp(v/1.45,.6,1.6):gait=="crouch"?(v<.15?0:clamp(v/1.1,.5,1.5)):1;
  for(const key of[gait+"_body",gait+"_arm"])if(c.A[key])c.A[key].a.timeScale=ts;
- c.mx.update(dt);
+ /* the mixer only writes a bone when its value changes: put the head back to its own pose first, or the look tilt piles up and the head spins */
+ if(c.B.head&&c.hqA)c.B.head.quaternion.copy(c.hqA);
+ c.mx.update(dt);if(c.B.head)c.hqA=c.B.head.quaternion.clone();
+ /* feet on the floor: the lowest foot point sits where it does in the bind pose */
+ c.g.updateMatrixWorld(true);const lo=survFootLow(c);if(lo!=null&&c.foot0!=null){c.root.position.y+=c.foot0-lo;c.root.updateMatrixWorld(true)}
  /* head looks up/down with the player */
  c.pit+=((R.pt||0)-c.pit)*Math.min(1,dt*8);const pt=clamp(c.pit,-.9,.9);
  if(c.B.head){_sq.setFromAxisAngle(_sv.set(1,0,0),pt*.35);c.B.head.quaternion.multiply(_sq)}
@@ -6213,6 +6224,7 @@ function survPose(c,dt,v,R){
   _sE.set(pt*.95,0,0);c.tor.quaternion.setFromEuler(_sE)}
  const vis=clamp((k-.15)/.3,0,1);c.tor.visible=vis>.02;c.tor.scale.setScalar(.4+.6*vis);
  const on=R.fl&&k>.8&&c.g.visible;c.sp.intensity=on?2.2:0;c.glow.visible=on;if(c.beam)c.beam.visible=on;c.lensM.color.setHex(on?0xfff4dc:0x332f28)}
+function survBlobTex(){if(survBlobTex.t)return survBlobTex.t;return survBlobTex.t=qCanvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(0,0,0,1)");g.addColorStop(.45,"rgba(0,0,0,.6)");g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,w,h)},0)}
 function survLensTex(){if(survLensTex.t)return survLensTex.t;return survLensTex.t=qCanvasTex(64,64,(x,w,h)=>{const g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,"rgba(255,255,250,1)");g.addColorStop(.22,"rgba(255,236,200,.75)");g.addColorStop(.55,"rgba(255,210,150,.18)");g.addColorStop(1,"rgba(255,200,140,0)");x.fillStyle=g;x.fillRect(0,0,w,h)},0)}
 function survBeamTex(){if(survBeamTex.t)return survBeamTex.t;return survBeamTex.t=qCanvasTex(4,64,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#fff");g.addColorStop(.25,"#777");g.addColorStop(1,"#000");x.fillStyle=g;x.fillRect(0,0,w,h)},0)}
 /* open cone, apex at the lens, 3.4 m long along +z */
@@ -6332,7 +6344,7 @@ function mpStep(dt){
  /* counted in game time, so a long level load or a busy phone does not end the match */
  MP.quiet=performance.now()-MP.rsAt<1200?0:(MP.quiet||0)+Math.min(dt,.1);
  if(!MP.end&&!MP.esc&&MP.quiet>25)mpFinish("lost");
- MP.sendT-=dt;if(MP.sendT<=0&&MP.tr){MP.sendT=1/12;MP.rs0=mpState();MP.tr.send(MP.rs0);MP.sentAt=performance.now()}
+ MP.sendT-=dt;if(MP.sendT<=0&&MP.tr){MP.sendT=1/20;MP.rs0=mpState();MP.tr.send(MP.rs0);MP.sentAt=performance.now()}
  const R=MP.rs&&MP.rs.g?MP.rs:null;
  /* the power-room door: whoever moved it last wins */
  if(R&&R.pd&&R.pd[1]>(PW2.dSeq|0)){PW2.dSeq=R.pd[1];if(PW2.dOpen!==R.pd[0])pw2DoorSet(R.pd[0])}
@@ -6346,12 +6358,24 @@ function mpFollow(R,dt){
  if(!R)return 0;const t=MP.ap,now=performance.now(),Bf=MP.buf||(MP.buf=[]);
  if(R!==MP.lastR){MP.lastR=R;const l=Bf[Bf.length-1];if(l&&Math.hypot(R.x-l.x,R.z-l.z)>4)Bf.length=0;Bf.push({t:now,x:R.x,y:R.y,z:R.z,yw:R.yw});if(Bf.length>20)Bf.shift()}
  if(!Bf.length){t.set(R.x,R.y,R.z);return 0}
- const rt=now-120;let a=Bf[0],b=null;for(let i=Bf.length-1;i>=0;i--){if(Bf[i].t<=rt){a=Bf[i];b=Bf[i+1]||null;break}}
+ const rt=now-90;let a=Bf[0],b=null;for(let i=Bf.length-1;i>=0;i--){if(Bf[i].t<=rt){a=Bf[i];b=Bf[i+1]||null;break}}
  const ox=t.x,oz=t.z;let yw;
  if(b){const k=(rt-a.t)/Math.max(1,b.t-a.t);t.set(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,a.z+(b.z-a.z)*k);let d=b.yw-a.yw;d=Math.atan2(Math.sin(d),Math.cos(d));yw=a.yw+d*k}
  else{const l=Bf[Bf.length-1],p=Bf[Bf.length-2];if(p&&l.t>p.t){const e=Math.min(.2,(rt-l.t)/1000),s=1000/(l.t-p.t);t.set(l.x+(l.x-p.x)*s*e,l.y,l.z+(l.z-p.z)*s*e)}else t.set(l.x,l.y,l.z);yw=l.yw}
  if(!MP.apInit){MP.apInit=1;MP.av=0}
  MP.ayw=yw;const v=Math.hypot(t.x-ox,t.z-oz)/Math.max(dt,1e-3);MP.av+=(Math.min(v,7)-MP.av)*Math.min(1,dt*8);return MP.av}
+/* a body drawn next to a wall: slide the drawn model back so arms, torch and bat stay out of the wall (the real position is not changed) */
+const _wp={o:new THREE.Vector3(),d:new THREE.Vector3(),r:new THREE.Vector3()};
+function mpWallPush(pos,face,need,out){out.set(0,0,0);if(typeof obs=="undefined")return out;const o=_wp.o.set(pos.x,pos.y+1.05,pos.z);
+ const ray=(a)=>{_wp.d.set(Math.sin(face+a),0,Math.cos(face+a));let t=9;for(const b of obs){if(!(b.x===b.x)||b.x<-900||b.nc&&b.h<1.1)continue;const k=rayBox(o,_wp.d,b);if(k<t)t=k}return t};
+ const f=Math.min(ray(0),ray(.45)*Math.cos(.45),ray(-.45)*Math.cos(.45));if(f>=need)return out;
+ const back=ray(Math.PI),k=Math.max(0,Math.min(need-f,back-.3,.5));out.set(-Math.sin(face)*k,0,-Math.cos(face)*k);return out}
+/* a blow only lands if she is close, facing you and nothing solid is between you */
+function mpBlowHits(gx,gy,gz,gyaw,sx,sy,sz,hid){
+ const dx=sx-gx,dz=sz-gz,d=Math.hypot(dx,dz);if(d>2.5||Math.abs(sy-gy)>1.2)return false;
+ if(d>.35&&(Math.sin(gyaw)*dx+Math.cos(gyaw)*dz)/d<.45)return false;
+ if(hid)return d<2.1;
+ try{return nlos(new THREE.Vector3(gx,gy+1.15,gz),new THREE.Vector3(sx,sy+1.15,sz))}catch(e){return true}}
 /* SURVIVOR: Ashen Mary is the other player */
 function mpNunStep(dt){
  const R=MP.rs&&MP.rs.g?MP.rs:null;
@@ -6369,9 +6393,10 @@ function mpNunStep(dt){
  if(!P.dead&&!HLK.hide&&dist<NUN_R+.5&&dist>1e-4&&dy<1){const k=(NUN_R+.5-dist)/dist;pMove(P.pos,dx*k,dz*k)}
  /* her blow: the other player swung and you are in reach */
  if(R.atk>MP.atkSeen){MP.atkSeen=R.atk;
-  if(!(dy<1.4&&dist<2.7))try{if(NUN.acts&&NUN.acts.attack){nunPlay("attack",.08,1.35,true);MP.nSw=T}pwrNoise(clamp(.22*(1-dist/12),0,.22),.2,700,.8)}catch(e){}
-  if(!P.dead&&!QST.cine&&dy<1.4&&dist<2.7){try{if(HLK.hide)lkReset()}catch(e){}NUN.wait=0;nunCatch()}}
- nunPose(dt);NUN.g.visible=Math.abs(NUN.pos.y-P.pos.y)<2.6||NUN.st=="catch"}
+  const hit=mpBlowHits(R.x,R.y,R.z,R.yw,P.pos.x,P.pos.y,P.pos.z,!!HLK.hide);
+  if(!hit)try{if(NUN.acts&&NUN.acts.attack){nunPlay("attack",.08,1.35,true);MP.nSw=T}pwrNoise(clamp(.22*(1-dist/12),0,.22),.2,700,.8)}catch(e){}
+  if(!P.dead&&!QST.cine&&hit){try{if(HLK.hide)lkReset()}catch(e){}NUN.wait=0;nunCatch()}}
+ nunPose(dt);if(NUN.st!="catch"){mpWallPush(NUN.pos,NUN.face,.85,_wp.r);NUN.g.position.add(_wp.r)}NUN.g.visible=Math.abs(NUN.pos.y-P.pos.y)<2.6||NUN.st=="catch"}
 function mpSurvStep(dt,R){
  if(QST.cine&&QST.cine.type=="escape")MP.esc=1}
 /* GHOST: you are Ashen Mary */
@@ -6402,7 +6427,7 @@ function mpGhostStep(dt,R){
  const c=mpAvatar();
  if(!c)return;
  if(!R){c.g.visible=false;return}
- const v=mpFollow(R,dt);c.g.position.copy(MP.ap);let d=(MP.ayw!=null?MP.ayw:R.yw)-c.face;d=Math.atan2(Math.sin(d),Math.cos(d));c.face+=d*Math.min(1,dt*14);c.g.rotation.y=c.face;
+ const v=mpFollow(R,dt);c.g.position.copy(MP.ap);let d=(MP.ayw!=null?MP.ayw:R.yw)-c.face;d=Math.atan2(Math.sin(d),Math.cos(d));c.face+=d*Math.min(1,dt*14);c.g.rotation.y=c.face;mpWallPush(MP.ap,c.face,.55,_wp.r);c.g.position.add(_wp.r);
  c.g.visible=!R.hid&&!R.won&&Math.abs(MP.ap.y-P.pos.y)<2.6;
  if(c.boy){if(c.g.visible||Math.hypot(MP.ap.x-P.pos.x,MP.ap.z-P.pos.z)<40)c.upd(dt,v,R)}
  else{play(c,v<.3?"idle":v>3.1?"run":"walk",.2,v<.3?1:clamp(v/(v>3.1?4.5:1.6),.6,1.5));c.mx.update(dt);
@@ -6426,7 +6451,7 @@ function mpSwing(){
  if(MP.relT>0||P.dead||MP.end)return;if(T-(MP.atkT||-9)<.85)return;MP.atkT=T;MP.atkN++;MP.sw=0;
  try{pwrNoise(.28,.2,700,.8)}catch(e){}
  /* a hit only counts on the survivor's side (their position is the truth); here: feedback if it looked like a hit */
- const dx=MP.ap.x-P.pos.x,dz=MP.ap.z-P.pos.z;if(MP.rs&&Math.hypot(dx,dz)<2.5&&Math.abs(MP.ap.y-P.pos.y)<1.3){setTimeout(()=>{try{nsbPlay("hit",.9)}catch(e){}shake=Math.max(shake,.06)},170)}}
+ if(MP.rs&&mpBlowHits(P.pos.x,P.pos.y,P.pos.z,yaw,MP.ap.x,MP.ap.y,MP.ap.z,!!MP.rs.hid)){setTimeout(()=>{try{nsbPlay("hit",.9)}catch(e){}shake=Math.max(shake,.06)},170)}}
 /* the hunter's own body in first person: Ashen Mary's real model is placed under the camera (head hidden),
    her right arm is bent by two-bone IK so her real hand, holding her bat, sits in the lower right of the view,
    and the swing is that same hand and arm moving */
@@ -6435,24 +6460,36 @@ function mpGhostVM(dt){
  if(!MP.fb){if(!NUN.ok||!NUN.g||!NUN.bat||!NUN.handR||!NUN.batAx)return;
   const H=NUN.handR,F=H.parent,U=F&&F.parent;if(!U)return;
   MP.fb={H,F,U,ph:0,
-   rest:{h:[.42,-.34,-1],d:[-.4,.9,.05]},wind:{h:[.66,-.08,-.8],d:[.3,.85,.42]},hit:{h:[-.2,-.4,-1.15],d:[-.95,.12,-.28]}};
+   rest:{h:[.66,-.46,-1],d:[-.12,.92,.32]},wind:{h:[.66,-.08,-.8],d:[.3,.85,.42]},hit:{h:[-.2,-.4,-1.15],d:[-.95,.12,-.28]}};
   NUN.g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});
   /* her head and veil meshes (skinned to head/neck) are hidden in her own first-person view */
   MP.fb.hid=[];NUN.g.traverse(o=>{if(!o.isSkinnedMesh)return;const sk=o.geometry.attributes.skinIndex,sw=o.geometry.attributes.skinWeight,bn=o.skeleton.bones;let hw=0,tw=0;
    for(let i=0;i<sk.count;i+=3){const ix=[sk.getX(i),sk.getY(i),sk.getZ(i),sk.getW(i)],w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];for(let c=0;c<4;c++){tw+=w[c];if(/^(head|neck_01|head_leaf)$/.test(bn[ix[c]].name))hw+=w[c]}}
    if(tw&&hw/tw>.6)MP.fb.hid.push(o)});
-  if(!R.__mpfb){R.__mpfb=1;const o=R.render.bind(R);R.render=(sc,c)=>{if(c===cam&&MP.fb&&MP.fb.on)try{mpGhostBodyPlace()}catch(e){}o(sc,c)}}}
- const B=MP.fb;B.on=MP.role=="ghost"&&st=="play"&&!MP.end&&NUN.ok;for(const o of B.hid)o.visible=!B.on;if(!B.on)return;
+  /* her arm and bat are drawn last over a cleared depth buffer (like any first-person weapon), so they never sink into a wall or a locker */
+  if(!R.__mpfb){R.__mpfb=1;const o=R.render.bind(R);R.render=(sc,c)=>{if(!(c===cam&&MP.fb&&MP.fb.on)){o(sc,c);return}
+   try{mpGhostBodyPlace()}catch(e){}mpFbLayers(true);o(sc,c);
+   const ac=R.autoClear,au=R.shadowMap.autoUpdate,bg=sc.background,ml=c.layers.mask;
+   try{R.autoClear=false;R.shadowMap.autoUpdate=false;sc.background=null;R.clearDepth();c.layers.set(6);o(sc,c)}finally{c.layers.mask=ml;sc.background=bg;R.autoClear=ac;R.shadowMap.autoUpdate=au}}}}
+ const B=MP.fb;B.on=MP.role=="ghost"&&st=="play"&&!MP.end&&NUN.ok;for(const o of B.hid)o.visible=!B.on;if(!B.on){mpFbLayers(false);return}
  /* her own animation underneath (legs when looking down), then the fist */
  const sp=Math.hypot(vX,vZ);try{if(sp>3.2)nunPlay("run",.25,clamp(sp/4.2,.7,1.4));else if(sp>.3)nunPlay("walk",.3,clamp(sp/1.35,.7,1.5));else nunPlay("idle1",.35,1)}catch(e){}
  NUN.mx.update(dt);if(NUN.curl)for(const[b,q]of NUN.curl)b.quaternion.copy(q);
+ {const fw=_fb.v.set(0,0,-1).applyQuaternion(cam.quaternion);fw.y=0;const fl=fw.length()||1;fw.multiplyScalar(1/fl);const o=_fb.f.copy(cam.position);o.y-=.25;let t=9;
+  for(const a of[0,.4,-.4]){const c=Math.cos(a),s2=Math.sin(a),d=_fb.e.set(fw.x*c-fw.z*s2,0,fw.x*s2+fw.z*c);for(const b of obs){if(!(b.x===b.x)||b.x<-900)continue;const k=rayBox(o,d,b)*c;if(k<t)t=k}}
+  const tw=clamp((1.05-t)/.6,0,1);B.wall=(B.wall||0)+(tw-(B.wall||0))*Math.min(1,dt*10)}
  B.ph+=dt*Math.min(1.6,sp/2)*6;if(MP.sw!=null){MP.sw+=dt;if(MP.sw>.75)MP.sw=null}}
+/* layer 6 = her own first-person body; lights also join layer 6 so that pass is lit the same */
+function mpFbLayers(on){const B=MP.fb;if(!B)return;if(B.lay!==on){B.lay=on;NUN.g.traverse(o=>{if(o.isMesh||o.isSprite)o.layers.set(on?6:0)})}
+ if(on&&(!B.lt||T-B.lt>1)){B.lt=T;scene.traverse(o=>{if(o.isLight)o.layers.enable(6)})}}
 function mpFbPose(){
  const B=MP.fb,L=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);let h=B.rest.h,d=B.rest.d;
  if(MP.sw!=null){const t=MP.sw;
   if(t<.16){const k=t/.16;h=L(B.rest.h,B.wind.h,k);d=L(B.rest.d,B.wind.d,k)}
   else if(t<.32){const k=(t-.16)/.16,e=k*k;h=L(B.wind.h,B.hit.h,e);d=L(B.wind.d,B.hit.d,e)}
   else if(t<.75){const k=(t-.32)/.43,e=k*k*(3-2*k);h=L(B.hit.h,B.rest.h,e);d=L(B.hit.d,B.rest.d,e)}}
+ /* a wall or locker right in front: the arm comes in close and the bat stands up */
+ const w=B.wall||0;if(w>.01){const L=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);h=L(h,[.36,-.42,-.55],w);d=L(d,[-.25,1,.15],w)}
  return{h,d}}
 function mpGhostBodyPlace(){
  const B=MP.fb,g=NUN.g,V=_fb;cam.updateMatrixWorld();
@@ -6509,7 +6546,7 @@ body.mpghost #mpatk{display:flex}#mpatk svg{width:46%;height:46%;margin-bottom:2
 function mpGhostAim(){
  const R=MP.rs;if(!R||MP.relT>0||P.dead)return null;
  const dx=MP.ap.x-P.pos.x,dz=MP.ap.z-P.pos.z,d=Math.hypot(dx,dz);
- if(d<2.1&&Math.abs(MP.ap.y-P.pos.y)<1.3&&qFacing(MP.ap.x,MP.ap.y+1.1,MP.ap.z,2.3,.55))return{k:"mpatk",t:R.hid?"Drag them out of the locker":"SWING THE BAT"};
+ if(d<2.1&&mpBlowHits(P.pos.x,P.pos.y,P.pos.z,yaw,MP.ap.x,MP.ap.y,MP.ap.z,!!R.hid))return{k:"mpatk",t:R.hid?"Drag them out of the locker":"SWING THE BAT"};
  try{return pw2DoorAim()}catch(e){return null}}
 function mpUse(a){if(a.k!="mpatk")return false;mpSwing();return true}
 function mpObjective(){
