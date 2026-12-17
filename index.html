@@ -4362,7 +4362,7 @@ function spNunBatHand(){const hand=NUN.handR;if(!hand||!hand.parent||NUN.bat)ret
  const grip=Bx.c.clone().addScaledVector(Bx.a,Bx.lo+Bx.L*.14);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc));
  hand.add(g);
  bat.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;[].concat(o.material).forEach(m=>{m.transparent=false;m.alphaTest=.4;m.depthWrite=true;if(m.emissive)m.emissiveIntensity=.12;m.envMapIntensity=.4;m.needsUpdate=true})}});
- NUN.bat=g;console.log("[nun] bat in hand")}
+ NUN.bat=g;NUN.batAx=side.clone();console.log("[nun] bat in hand")}
 function spNunBat(){
  if(NUN.batDone||!NUN.ok||!NUN.g||!QST.asset||!QST.asset.bat)return;NUN.batDone=true;
  try{let hm=null;NUN.g.traverse(o=>{if(o.isMesh&&/hammer/i.test(o.name))hm=o});if(!hm){spNunBatHand();return}
@@ -6408,35 +6408,54 @@ function mpSwing(){
  try{pwrNoise(.28,.2,700,.8)}catch(e){}
  /* a hit only counts on the survivor's side (their position is the truth); here: feedback if it looked like a hit */
  const dx=MP.ap.x-P.pos.x,dz=MP.ap.z-P.pos.z;if(MP.rs&&Math.hypot(dx,dz)<2.5&&Math.abs(MP.ap.y-P.pos.y)<1.3){setTimeout(()=>{try{nsbPlay("hit",.9)}catch(e){}shake=Math.max(shake,.06)},170)}}
+/* the hunter's own body in first person: Ashen Mary's real model is placed under the camera (head hidden),
+   her right arm is bent by two-bone IK so her real hand, holding her bat, sits in the lower right of the view,
+   and the swing is that same hand and arm moving */
+const _fb={v:new THREE.Vector3(),a:new THREE.Vector3(),b:new THREE.Vector3(),c:new THREE.Vector3(),d:new THREE.Vector3(),e:new THREE.Vector3(),q:new THREE.Quaternion(),q2:new THREE.Quaternion(),q3:new THREE.Quaternion()};
 function mpGhostVM(dt){
- if(!MP.vm){const A=QST.asset&&QST.asset.bat;if(!A)return;
-  const bat=A.clone(true);bat.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false;o.renderOrder=3;[].concat(o.material).forEach(m=>{m.depthTest=true})}});
-  bat.updateMatrixWorld(true);const bb=new THREE.Box3().setFromObject(bat),sz=bb.getSize(new THREE.Vector3()),ax=sz.x>sz.y?(sz.x>sz.z?"x":"z"):(sz.y>sz.z?"y":"z");
-  /* which end is the handle: the thinner one */
-  const pts=[];bat.traverse(o=>{if(!o.isMesh)return;const p=o.geometry.attributes.position,st=Math.max(1,p.count/2000|0);for(let i=0;i<p.count;i+=st)pts.push(new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld))});
-  const lo=bb.min[ax],hi=bb.max[ax],L=hi-lo,o2=["x","y","z"].filter(k=>k!=ax),c0=bb.getCenter(new THREE.Vector3());let r0=0,r1=0;
-  for(const q of pts){const t=(q[ax]-lo)/L,r=Math.hypot(q[o2[0]]-c0[o2[0]],q[o2[1]]-c0[o2[1]]);if(t<.15)r0=Math.max(r0,r);if(t>.85)r1=Math.max(r1,r)}
-  const handleLow=r0<r1,k=.78/L;
-  const inner=new THREE.Group;inner.add(bat);bat.scale.multiplyScalar(k);
-  /* grip 12% up from the handle end at the origin; the bat runs up +y */
-  const gp=c0.clone();gp[ax]=handleLow?lo+L*.12:hi-L*.12;bat.position.copy(gp).multiplyScalar(-k);
-  const up=new THREE.Vector3();up[ax]=handleLow?1:-1;inner.quaternion.setFromUnitVectors(up,new THREE.Vector3(0,1,0));
-  const piv=new THREE.Group;piv.add(inner);
-  /* the camera is not part of the scene here: the bat rides a holder that is snapped to the camera right before each render (no lag when turning) */
-  const hold=new THREE.Group;hold.add(piv);scene.add(hold);
-  if(!R.__mpvm){R.__mpvm=1;const o=R.render.bind(R);R.render=(sc,c)=>{const V=MP.vm;if(V&&c===cam&&V.hold.visible){c.updateMatrixWorld();c.matrixWorld.decompose(V.hold.position,V.hold.quaternion,V.hold.scale)}o(sc,c)}}
-  MP.vm={hold,piv,rest:new THREE.Quaternion().setFromEuler(new THREE.Euler(-.35,.25,-.42)),wind:new THREE.Quaternion().setFromEuler(new THREE.Euler(.15,.55,-.95)),hit:new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.25,-.35,.95)),ph:0}}
- const V=MP.vm,ok=MP.role=="ghost"&&st=="play"&&!MP.end;V.hold.visible=ok;if(!ok)return;
- /* keep it in the lower right corner on any screen shape (phones are tall) */
- const th=Math.tan(cam.fov*Math.PI/360),D=.6,hw=D*th*cam.aspect;
- V.ph+=dt*Math.min(1.6,Math.hypot(vX,vZ)/2)*6;const bob=Math.sin(V.ph)*.012,bx=Math.cos(V.ph*.5)*.008;
- const q=V.piv.quaternion,p=V.piv.position;p.set(hw*.6+bx,-D*th*1.02+bob,-D);
- if(MP.sw!=null){MP.sw+=dt;const t=MP.sw;
-  if(t<.16){q.slerpQuaternions(V.rest,V.wind,t/.16);p.x+=.04*t/.16;p.y+=.05*t/.16}
-  else if(t<.32){const k=(t-.16)/.16,e=k*k;q.slerpQuaternions(V.wind,V.hit,e);p.x-=.18*e;p.y-=.04*e}
-  else if(t<.75){const k=(t-.32)/.43,e=k*k*(3-2*k);q.slerpQuaternions(V.hit,V.rest,e);p.x-=.18*(1-e)}
-  else{MP.sw=null;q.copy(V.rest)}}
- else q.copy(V.rest)}
+ if(!MP.fb){if(!NUN.ok||!NUN.g||!NUN.bat||!NUN.handR||!NUN.batAx)return;
+  const H=NUN.handR,F=H.parent,U=F&&F.parent;if(!U)return;
+  MP.fb={H,F,U,ph:0,
+   rest:{h:[.42,-.3,-1],d:[-.32,.55,-.77]},wind:{h:[.8,-.15,-.8],d:[.3,.85,.42]},hit:{h:[-.2,-.4,-1.15],d:[-.95,.12,-.28]}};
+  NUN.g.traverse(o=>{if(o.isMesh){o.frustumCulled=false;o.castShadow=false}});
+  if(!R.__mpfb){R.__mpfb=1;const o=R.render.bind(R);R.render=(sc,c)=>{if(c===cam&&MP.fb&&MP.fb.on)try{mpGhostBodyPlace()}catch(e){}o(sc,c)}}}
+ const B=MP.fb;B.on=MP.role=="ghost"&&st=="play"&&!MP.end&&NUN.ok;if(!B.on)return;
+ /* her own animation underneath (legs when looking down), then the fist */
+ const sp=Math.hypot(vX,vZ);try{if(sp>3.2)nunPlay("run",.25,clamp(sp/4.2,.7,1.4));else if(sp>.3)nunPlay("walk",.3,clamp(sp/1.35,.7,1.5));else nunPlay("idle1",.35,1)}catch(e){}
+ NUN.mx.update(dt);if(NUN.curl)for(const[b,q]of NUN.curl)b.quaternion.copy(q);
+ B.ph+=dt*Math.min(1.6,sp/2)*6;if(MP.sw!=null){MP.sw+=dt;if(MP.sw>.75)MP.sw=null}}
+function mpFbPose(){
+ const B=MP.fb,L=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k);let h=B.rest.h,d=B.rest.d;
+ if(MP.sw!=null){const t=MP.sw;
+  if(t<.16){const k=t/.16;h=L(B.rest.h,B.wind.h,k);d=L(B.rest.d,B.wind.d,k)}
+  else if(t<.32){const k=(t-.16)/.16,e=k*k;h=L(B.wind.h,B.hit.h,e);d=L(B.wind.d,B.hit.d,e)}
+  else if(t<.75){const k=(t-.32)/.43,e=k*k*(3-2*k);h=L(B.hit.h,B.rest.h,e);d=L(B.hit.d,B.rest.d,e)}}
+ return{h,d}}
+function mpGhostBodyPlace(){
+ const B=MP.fb,g=NUN.g,V=_fb;cam.updateMatrixWorld();
+ const cq=cam.quaternion,fw=V.a.set(0,0,-1).applyQuaternion(cq),up=V.b.set(0,1,0).applyQuaternion(cq),rt=V.c.set(1,0,0).applyQuaternion(cq);
+ /* body under the camera: her eyes at the camera */
+ g.visible=true;g.rotation.set(0,yaw,0);g.position.set(cam.position.x,P.pos.y,cam.position.z);g.updateMatrixWorld(true);
+ const hd=NUN.head;if(hd){hd.scale.setScalar(1);g.updateMatrixWorld(true);hd.getWorldPosition(V.d);
+  const hz=_fb.e.set(Math.sin(yaw),0,Math.cos(yaw));
+  g.position.x+=cam.position.x-V.d.x-hz.x*.13;g.position.z+=cam.position.z-V.d.z-hz.z*.13;g.position.y+=cam.position.y-V.d.y-.09;
+  hd.scale.setScalar(.001)}
+ g.updateMatrixWorld(true);
+ /* where the hand and the bat should be, in camera space (scaled to the screen shape) */
+ const P0=mpFbPose(),D=.5,th=Math.tan(cam.fov*Math.PI/360),bob=Math.sin(B.ph)*.012,bx=Math.cos(B.ph*.5)*.008;
+ const T=V.d.copy(cam.position).addScaledVector(rt,P0.h[0]*D*th*cam.aspect+bx).addScaledVector(up,P0.h[1]*D*th+bob).addScaledVector(fw,-P0.h[2]*D);
+ /* two-bone IK: shoulder S, elbow E, hand H */
+ const U=B.U,F=B.F,H=B.H,S=new THREE.Vector3(),E=new THREE.Vector3(),Hp=new THREE.Vector3();U.getWorldPosition(S);F.getWorldPosition(E);H.getWorldPosition(Hp);
+ const a=S.distanceTo(E),b=E.distanceTo(Hp),toT=T.clone().sub(S);let dd=toT.length();dd=clamp(dd,.02,(a+b)*.999);const n=toT.normalize();
+ const pole=rt.clone().multiplyScalar(.55).addScaledVector(up,-.8).addScaledVector(fw,-.15);const perp=pole.sub(n.clone().multiplyScalar(pole.dot(n))).normalize();
+ const ca=clamp((a*a+dd*dd-b*b)/(2*a*dd),-1,1),sa=Math.sqrt(1-ca*ca),Ew=S.clone().addScaledVector(n,a*ca).addScaledVector(perp,a*sa),Hw=S.clone().addScaledVector(n,dd);
+ const aim=(bone,from,to,child)=>{const cur=child.getWorldPosition(new THREE.Vector3()).sub(from).normalize(),want=to.clone().sub(from).normalize();
+  const dq=_fb.q.setFromUnitVectors(cur,want),bw=bone.getWorldQuaternion(_fb.q2),pw=bone.parent.getWorldQuaternion(_fb.q3).invert();bone.quaternion.copy(pw.multiply(dq.multiply(bw)));bone.updateWorldMatrix(false,true)};
+ aim(U,S,Ew,F);F.getWorldPosition(E);aim(F,E,Hw,H);
+ /* turn the hand so the bat points where it should */
+ const want=new THREE.Vector3().addScaledVector(rt,P0.d[0]).addScaledVector(up,P0.d[1]).addScaledVector(fw,-P0.d[2]).normalize();
+ const hw=H.getWorldQuaternion(new THREE.Quaternion()),cur=NUN.batAx.clone().applyQuaternion(hw).normalize();
+ const dq=new THREE.Quaternion().setFromUnitVectors(cur,want),pw=H.parent.getWorldQuaternion(new THREE.Quaternion()).invert();H.quaternion.copy(pw.multiply(dq.multiply(hw)));H.updateWorldMatrix(false,true)}
 function mpGhostUI(R){
  let b=$("mpatk");
  if(!b){const sty=document.createElement("style");sty.textContent=`#mpatk{display:none;position:fixed;z-index:9;right:max(4vw,14px);bottom:calc(66vmin);width:22vmin;height:22vmin;max-width:120px;max-height:120px;border-radius:50%;background:radial-gradient(circle,rgba(30,8,10,.75),rgba(6,2,3,.6));border:2px solid rgba(220,200,180,.55);color:#efe6d8;font:700 13px Georgia,serif;letter-spacing:.12em;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto;touch-action:none;user-select:none;box-shadow:0 0 18px rgba(0,0,0,.7)}
