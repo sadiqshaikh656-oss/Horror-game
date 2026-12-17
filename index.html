@@ -6193,7 +6193,16 @@ function survMake(){
  /* bind pose: where the feet touch the ground (the clips lift the pelvis, so the body is re-grounded every frame) */
  /* start already standing in the idle pose (never a T-pose flash while the weights ramp up) */
  for(const k of["idle_body",A.rest_arm?"rest_arm":"idle_arm"])if(A[k]){A[k].w=1;A[k].a.setEffectiveWeight(1)}
- g.updateMatrixWorld(true);c.foot0=survFootLow(c);c.hq0=B.head?B.head.quaternion.clone():null;
+ /* the soles: the lowest foot vertices of the bind pose (skinned on the CPU each frame to find where the shoes really are) */
+ c.sole=[];root.traverse(m=>{if(!m.isSkinnedMesh)return;const sk=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,pa=m.geometry.attributes.position,bn=m.skeleton.bones,L=[];
+  for(let i=0;i<pa.count;i++){const n=bn[sk.getX(i)].name;if(sw.getX(i)>.5&&/^(foot|ball)_[lr]$/.test(n))L.push([pa.getY(i),i])}
+  if(!L.length)return;for(const side of["_l","_r"]){const S=L.filter(([y,i])=>bn[sk.getX(i)].name.endsWith(side)).sort((a,b)=>a[0]-b[0]).slice(0,8);for(const [,i] of S)c.sole.push([m,i])}});
+ /* the clips are in different units from the mesh: once posed he renders far smaller than his bind pose. Measure his real
+    (skinned) standing height in the idle pose and scale him to 1.8 m */
+ try{mx.update(0);const v=new THREE.Vector3(),H=()=>{g.updateMatrixWorld(true);let mn=1e9,mxY=-1e9;root.traverse(m=>{if(!m.isSkinnedMesh)return;const pa=m.geometry.attributes.position;
+   for(let i=0;i<pa.count;i+=5){v.fromBufferAttribute(pa,i);m.boneTransform(i,v);v.applyMatrix4(m.matrixWorld);if(v.y<mn)mn=v.y;if(v.y>mxY)mxY=v.y}});return mxY-mn};
+  for(let it=0;it<6;it++){const h=H();if(!(h>.05))break;const r=1.8/h;if(Math.abs(r-1)<.01)break;root.scale.multiplyScalar(Math.sqrt(r))}c.H=+H().toFixed(3)}catch(e){console.warn("[surv] size",e)}
+ g.updateMatrixWorld(true);c.hq0=B.head?B.head.quaternion.clone():null;
  g.visible=false;return c}
 const _sv=new THREE.Vector3(),_sv2=new THREE.Vector3(),_sq=new THREE.Quaternion(),_sE=new THREE.Euler(0,0,0,"YXZ");
 function survFootLow(c){let m=null;for(const n of["foot_l","foot_r","ball_l","ball_r"]){const b=c.B[n];if(!b)continue;b.getWorldPosition(_sv2);const y=_sv2.y-c.g.position.y;if(m==null||y<m)m=y}return m}
@@ -6214,7 +6223,8 @@ function survPose(c,dt,v,R){
  if(c.B.head&&c.hqA)c.B.head.quaternion.copy(c.hqA);
  c.mx.update(dt);if(c.B.head)c.hqA=c.B.head.quaternion.clone();
  /* feet on the floor: the lowest foot point sits where it does in the bind pose */
- c.g.updateMatrixWorld(true);const lo=survFootLow(c);if(lo!=null&&c.foot0!=null){c.root.position.y+=c.foot0-lo;c.root.updateMatrixWorld(true)}
+ c.g.updateMatrixWorld(true);if(c.sole.length)for(let it=0;it<3;it++){let lo=1e9;for(const [m,i] of c.sole){_sv2.fromBufferAttribute(m.geometry.attributes.position,i);m.boneTransform(i,_sv2);_sv2.applyMatrix4(m.matrixWorld);if(_sv2.y<lo)lo=_sv2.y}
+  lo-=c.g.position.y;if(Math.abs(lo)<.01)break;c.root.position.y-=lo;c.root.updateMatrixWorld(true)}
  /* head looks up/down with the player */
  c.pit+=((R.pt||0)-c.pit)*Math.min(1,dt*8);const pt=clamp(c.pit,-.9,.9);
  if(c.B.head){_sq.setFromAxisAngle(_sv.set(1,0,0),pt*.35);c.B.head.quaternion.multiply(_sq)}
