@@ -4352,15 +4352,34 @@ function spNunBatHand(){const hand=NUN.handR;if(!hand||!hand.parent||NUN.bat)ret
   let best=null;for(const sg of[1,-1]){const r=curl(sg);const d=tipD();for(const [b,,q0] of r.slice().reverse())b.quaternion.copy(q0);hand.updateWorldMatrix(true,true);if(!best||d<best.d)best={sg,d}}
   NUN.curl=curl(best.sg).map(([b,q])=>[b,q]);hand.updateWorldMatrix(true,true);
   const c=new THREE.Vector3();let n=0;for(const f of fg)for(let j=1;j<=3;j++){const p=loc(f+"_0"+j+"_r");if(p){c.add(p);n++}}c.multiplyScalar(1/n);centre=c.lerp(kn,.2);
+  /* the real hole of her fist, from her actual skin: largest empty circle (seen along the knuckle line) that the fist closes around */
+  try{const ax=side.clone().normalize(),hw=new Set();hand.traverse(o=>{if(o.isBone)hw.add(o.name)});const V=[],tv=new THREE.Vector3(),M=new THREE.Matrix4().copy(hand.matrixWorld).invert();
+   NUN.g.traverse(m=>{if(!m.isSkinnedMesh)return;const sk=m.geometry.attributes.skinIndex,sw=m.geometry.attributes.skinWeight,bn=m.skeleton.bones;m.skeleton.update();
+    for(let i=0;i<sk.count;i++){const ix=[sk.getX(i),sk.getY(i),sk.getZ(i),sk.getW(i)],w=[sw.getX(i),sw.getY(i),sw.getZ(i),sw.getW(i)];let h=0;for(let c=0;c<4;c++)if(hw.has(bn[ix[c]].name))h+=w[c];
+     if(h<.5)continue;tv.fromBufferAttribute(m.geometry.attributes.position,i);m.boneTransform(i,tv);V.push(tv.clone().applyMatrix4(m.matrixWorld).applyMatrix4(M))}});
+   const kd=fg.map(f=>loc(f+"_01_r")).filter(Boolean).map(v=>v.dot(ax)),a0=Math.min(...kd),a1=Math.max(...kd),u=1/hs.x/100; /* u = 1 cm in hand units */
+   const S=V.filter(v=>{const t=v.dot(ax);return t>a0-.4*u&&t<a1+.4*u});
+   const e1=new THREE.Vector3(1,0,0);if(Math.abs(e1.dot(ax))>.9)e1.set(0,1,0);e1.addScaledVector(ax,-e1.dot(ax)).normalize();const e2=new THREE.Vector3().crossVectors(ax,e1);
+   const P2=S.map(v=>[v.dot(e1),v.dot(e2)]),c0=[centre.dot(e1),centre.dot(e2)];let best=null;
+   for(let gx=-16;gx<=16;gx++)for(let gy=-16;gy<=16;gy++){const px=c0[0]+gx*.25*u,py=c0[1]+gy*.25*u;let mn=1e9;const sec=new Array(12).fill(0);
+    for(const q of P2){const dx=q[0]-px,dy=q[1]-py,d=Math.hypot(dx,dy);if(d<mn)mn=d;if(d<5*u)sec[Math.floor((Math.atan2(dy,dx)+Math.PI)/(2*Math.PI)*12)%12]=1}
+    if(sec.reduce((x,y)=>x+y,0)>=10&&(!best||mn>best.r))best={x:px,y:py,r:mn}}
+   if(best&&best.r>.4*u){const m=(a0+a1)/2;centre=e1.clone().multiplyScalar(best.x).addScaledVector(e2,best.y).addScaledVector(ax,m);NUN.fistR=best.r;NUN.fistN=S.length}}catch(e){console.warn("[nun] fist hole",e)}
   const T1=loc("thumb_02_r");
   for(const j of[2,3]){const b=B["thumb_0"+j+"_r"];if(!b)continue;b.updateWorldMatrix(true,false);const axW=F.clone().transformDirection(hand.matrixWorld),pq=b.parent.getWorldQuaternion(new THREE.Quaternion()).invert(),axL=axW.applyQuaternion(pq).normalize();
    const q0=b.quaternion.clone(),qs=[.55,-.55].map(a=>new THREE.Quaternion().setFromAxisAngle(axL,a).multiply(q0));let bq=null,bd=1e9;
    for(const q1 of qs){b.quaternion.copy(q1);hand.updateWorldMatrix(true,true);const d=loc("thumb_04_leaf_r")?loc("thumb_04_leaf_r").distanceTo(centre):0;if(d<bd){bd=d;bq=q1}}
    b.quaternion.copy(bq);NUN.curl.push([b,bq])}
   hand.updateWorldMatrix(true,true)}catch(e){console.warn("[nun] fist",e);NUN.curl=null}
- const q=new THREE.Quaternion().setFromUnitVectors(Bx.a,side);const g=new THREE.Group;g.add(bat);g.quaternion.copy(q);g.scale.setScalar(sc);
- const grip=Bx.c.clone().addScaledVector(Bx.a,Bx.lo+Bx.L*.14);g.position.copy(centre).sub(grip.clone().applyQuaternion(q).multiplyScalar(sc));
- hand.add(g);
+ /* the handle is made exactly as thick as her closed fist: measure the handle at the grip, then thin/thicken the bat across its axis (length stays 0.82 m) */
+ const gt=Bx.lo+Bx.L*.14,sl=Q.filter(v=>Math.abs(v.clone().sub(Bx.c).dot(Bx.a)-gt)<Bx.L*.03);
+ const gc=new THREE.Vector3();sl.forEach(v=>gc.add(v));if(sl.length)gc.multiplyScalar(1/sl.length);else gc.copy(Bx.c).addScaledVector(Bx.a,gt);
+ const rr=sl.map(v=>{const d=v.clone().sub(gc);d.addScaledVector(Bx.a,-d.dot(Bx.a));return d.length()}).sort((x,y)=>x-y);const hR=(rr.length?rr[Math.floor(rr.length*.6)]:Bx.L*.02)*.82/Bx.L;
+ const fR=NUN.fistR?NUN.fistR*hs.x:.011,want=Math.max(.007,fR*1.04),kr=clamp(want/hR,.3,1.8);
+ const r0=new THREE.Group,s0=new THREE.Group,g=new THREE.Group,qa=new THREE.Quaternion().setFromUnitVectors(Bx.a,new THREE.Vector3(0,1,0));
+ r0.add(bat);r0.quaternion.copy(qa);r0.position.copy(gc.clone().applyQuaternion(qa).negate());s0.add(r0);s0.scale.set(kr,1,kr);g.add(s0);
+ g.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),side.clone().normalize());g.scale.setScalar(sc);g.position.copy(centre);
+ hand.add(g);NUN.batFit={handleCm:+(hR*200).toFixed(2),holeCm:+(fR*200).toFixed(2),k:+kr.toFixed(2),n:NUN.fistN||0};
  bat.traverse(o=>{if(o.isMesh){o.castShadow=false;o.frustumCulled=false;[].concat(o.material).forEach(m=>{m.transparent=false;m.alphaTest=.4;m.depthWrite=true;if(m.emissive)m.emissiveIntensity=.12;m.envMapIntensity=.4;m.needsUpdate=true})}});
  NUN.bat=g;NUN.batAx=side.clone();console.log("[nun] bat in hand")}
 function spNunBat(){
