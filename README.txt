@@ -1,4 +1,4 @@
-Dusk Protocol - Hospital Annex (split build) + Evil Nun enemy
+The Hospital Ward - Hospital Annex (split build) + Evil Nun enemy
 
 index.html            the game - open this
 assets/models/        3D models (GLB data, base64)       *.js
